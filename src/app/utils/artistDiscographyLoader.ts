@@ -10,7 +10,7 @@ import {
   getTrackImage,
   type GraphTrack,
 } from '../services/musicGraph';
-import { getDeezerArtistTopTracks } from '../services/musicGraph/deezer';
+import { getDeezerAlbumTracks, getDeezerArtistAlbums, getDeezerArtistTopTracks } from '../services/musicGraph/deezer';
 import { graphTrackToSearchResult } from '../services/discover/discoverFeed';
 import { normalizeName } from '../services/musicGraph/normalize';
 import { displayArtistName } from './stringUtils';
@@ -134,6 +134,24 @@ export const loadArtistDiscographyWithCache = async (
   return tracks.length > 0 ? tracks : cached?.tracks || [];
 };
 
+/** Deezer's top tracks for one artist id; small artists have none, so use their newest album. */
+async function loadDeezerIdPopular(name: string, limit: number, deezerId: number): Promise<GraphTrack[]> {
+  try {
+    const tops = await getDeezerArtistTopTracks(name, limit, deezerId);
+    if (tops.length > 0) return tops;
+    const albums = await getDeezerArtistAlbums(name, deezerId, 6);
+    const collected: GraphTrack[] = [];
+    for (const album of albums) {
+      collected.push(...(await getDeezerAlbumTracks(album.id)));
+      if (collected.length >= limit) break;
+    }
+    return collected.slice(0, limit);
+  } catch {
+    // fall back to Last.fm
+  }
+  return [];
+}
+
 /** Fast Popular list from Last.fm/Deezer — enrich missing art via Deezer covers. */
 export async function loadArtistPopularTracks(
   artistName: string,
@@ -141,7 +159,10 @@ export async function loadArtistPopularTracks(
   deezerId?: number
 ): Promise<SearchResult[]> {
   const lookupName = displayArtistName(artistName);
-  const tracks = await getArtistTopTracks(lookupName, limit);
+  // Last.fm answers by name, so namesakes get merged ("MAS" the Danish rapper vs an ambient act).
+  // With a resolved Deezer id, Popular comes from that exact artist; Last.fm is the fallback.
+  const byId = deezerId != null ? await loadDeezerIdPopular(lookupName, limit, deezerId) : [];
+  const tracks = byId.length > 0 ? byId : await getArtistTopTracks(lookupName, limit);
 
   // Last.fm tops rarely ship real artwork; overlay Deezer album covers by title, then per-track search.
   let deezerTops: GraphTrack[] = [];

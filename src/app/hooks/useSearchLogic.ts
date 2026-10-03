@@ -130,6 +130,29 @@ function isPlaceholderOrEmpty(url?: string) {
   return url.includes('unsplash.com') || url === '';
 }
 
+type MusicBrainzArtist = { name?: string; score?: number };
+
+/**
+ * MusicBrainz is searched by name, so namesakes come back side by side (MAS: a German beatmaker at 86,
+ * a Danish rapper at 84). Take a match only when it clearly stands out; otherwise show no country/tags
+ * rather than another artist's.
+ */
+function pickMusicBrainzArtist<T extends MusicBrainzArtist>(artists: T[], name: string, allowFuzzy: boolean): T | undefined {
+  const wanted = name.trim().toLowerCase();
+  const byScore = (a: T, b: T) => (b.score ?? 0) - (a.score ?? 0);
+  const exact = artists.filter((a) => (a.name || '').toLowerCase().trim() === wanted && (a.score ?? 0) >= 85).sort(byScore);
+  if (exact.length > 0) {
+    const [top, next] = exact;
+    return !next || (top.score ?? 0) - (next.score ?? 0) >= 8 ? top : undefined;
+  }
+  if (!allowFuzzy) return undefined;
+  const fuzzy = artists.filter((a) => {
+    const n = (a.name || '').toLowerCase();
+    return (a.score ?? 0) >= 85 && (n.includes(wanted) || wanted.includes(n));
+  });
+  return fuzzy.length === 1 ? fuzzy[0] : undefined;
+}
+
 export function useSearchLogic({
   setAppState,
   setSongData,
@@ -273,11 +296,7 @@ export function useSearchLogic({
         const artists = data.artists || [];
         const queryLower = queryVal.toLowerCase();
 
-        const matchedArtist = artists.find((artist: any) => {
-          const nameLower = (artist.name || '').toLowerCase().trim();
-          const score = artist.score || 0;
-          return score >= 85 && nameLower === queryLower;
-        });
+        const matchedArtist = pickMusicBrainzArtist(artists, queryVal, false);
 
         if (matchedArtist && active) {
           const tagsList = (matchedArtist.tags || [])
@@ -512,14 +531,7 @@ export function useSearchLogic({
       .then(async (mbRes) => {
         if (!mbRes.ok || generation !== profileGenRef.current) return;
         const mbData = await mbRes.json();
-        const matchedArtist = (mbData.artists || []).find((a: any) => {
-          const nLower = (a.name || '').toLowerCase();
-          const nameLower = displayArtist.name.trim().toLowerCase();
-          return (
-            (a.score || 0) >= 85 &&
-            (nLower === nameLower || nLower.includes(nameLower) || nameLower.includes(nLower))
-          );
-        });
+        const matchedArtist = pickMusicBrainzArtist(mbData.artists || [], displayArtist.name, true);
         if (!matchedArtist) return;
         const tagsList = (matchedArtist.tags || [])
           .filter((t: any) => (t.count || 0) > 0)

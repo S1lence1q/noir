@@ -172,7 +172,7 @@ export function getArtistInfo(
 
 export function getArtistBio(artist: string): Promise<ArtistBio | undefined> {
   return requestCached(
-    `artist-bio-v1:${artistKey(artist)}`,
+    `artist-bio-v2:${artistKey(artist)}`,
     TTL.info,
     async () => {
       const lastFmBio = await getLastFmArtistBio(artist);

@@ -180,8 +180,7 @@ function clearCachedData() {
     if (!key) continue;
     if (
       key.startsWith('noir_apple_chart_') ||
-      key.startsWith('noir_discography_v2_') ||
-      key === 'noir_discography_index_v2' ||
+      key.startsWith('noir_discography_') ||
       key.startsWith('noir_artist_img_')
     ) {
       keysToRemove.push(key);

@@ -127,7 +127,7 @@ Principle: motion explains cause → effect (where did it go, what changed). One
 - [x] 🟡 Tab title shows the playing song ("Title · Artist", NOIR when paused); lock screen / OS media UI gets position (`setPositionState`).
 
 ### Open (noted 2026-10-01)
-- [ ] 🔴 Artist profile for **Mas** shows the wrong artist (a different act with a similar name). Find out why identity resolution picks it (search ranking in `utils/api/artistHelpers.ts`, `ArtistIdentity`) and fix it.
+- [x] 🔴 Artist profile for **Mas** (Danish rapper, Deezer 327806) showed other acts. Cause: Popular came from Last.fm by name (an ambient namesake), the bio from the Wikipedia page "MAS" (a Bolivian party), country/tags from the first MusicBrainz hit (French/German acts). Fix: Popular comes from the resolved Deezer id (top tracks, else newest albums; Last.fm only as fallback); Wikipedia summaries must read as music pages; MusicBrainz meta only when one exact match clearly stands out (`pickMusicBrainzArtist`, gap ≥ 8 points), otherwise none. Bio/discography caches bumped. Verified: Popular = Drømmer, 7 DAGE OM UGEN, FAT DET!; no bogus bio, no wrong country. Also fixed: Settings › Clear cached data now clears the current discography cache.
 - [ ] 🟡 Lyrics coverage: lrclib has few/no synced lyrics for newer Danish artists (D1ma's new songs, Wicky, Gilli, Branco, Specktors, Rasmus Seebach...). Second source added: Apple Music (via iTunes Search + Paxsenix) — see `design/LYRICS_ENHANCEMENT_PLAN.md` §0. Re-measure with real titles from the library (D1ma's new songs, Wicky...) and note what is still missing.
 
 ### Later
