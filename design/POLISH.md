@@ -107,6 +107,7 @@ Principle: motion explains cause → effect (where did it go, what changed). One
 
 - [x] 🟡 Phone artist hero: portrait on top fading into the colour field, name below it (was text across the face).
 - [x] 🟡 Song rows on touch/phone: hover-only actions reserved ≥ 96 px, so titles truncated at ~8 chars. Touch shows the always-visible More menu only; phone grid hugs it; duration hidden.
+- [x] ⚪ Settings redone (2026-10-03): open sections like Home (no boxed cards or icons), one centred column max 720 px (two columns read as messy), Graphics as two live previews (Heat / Grain from a played song, painted stand-in cover when history is empty), Autoplay segmented, no Volume row (the bar has it), no Extra lyrics switch (always on), Clear play history asks inline (Delete / Cancel), Charts region one compact row defaulting to the browser's region (`readProfileCountry()`), all copy in `strings.settings`. Settings page title sits left of the centred column; the one page whose content does not start at the title's left edge.
 - [x] ⚪ Settings sliders collapsed to ~0 px at tablet and phone width (a % width inside a shrink-wrapped control). Real width now (260 px, shrinks); phone stacks label over slider.
 ### Phase G — Platform (broad pass)
 - [x] 🔴 Shortcut map promised ↑↓ volume, M mute, ←→ seek, Q queue — none were wired. Now: ←/→ seek 5 s, ⌘/Ctrl ←/→ prev/next, ⌘/Ctrl ↑/↓ volume (plain ↑/↓ keep scrolling), M mute, Q Next up, L lyrics; map rewritten to match. Relative `elva-seek-by` / `elva-volume-by` / `elva-toggle-mute` events in the core.
