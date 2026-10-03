@@ -1,6 +1,6 @@
 # POLISH — the single punch list
 
-*Owner: Opus (creative direction). Last updated: 2026-09-29.*
+*Owner: Opus (creative direction). Last updated: 2026-10-04.*
 Single source of truth for "not done yet". Tickets are for features; this is for finish.
 Severity: 🔴 broken · 🟡 feels off · ⚪ finish. Check a box only when the surface meets the Definition of Done.
 
@@ -11,6 +11,18 @@ The punch list is clear (phases A–G, T22, D5, motion pass). Candidates for the
 3. Identity: two-name duos not on the `SINGLE_ACTS` list still split ("Andy & Lucas") — resolve against the graph instead of a list.
 4. Discover / Home at phone width: shelves and tiles pass, but no dedicated pass yet on long lists and cards.
 Motion vocabulary lives in `utils/motionPresets.ts` (`MOTION.tap/exit/panel/scene/settle` + the doc comment) and `utils/actionMotion.ts` (fly-to-queue, favorite burst).
+
+### Audit 2026-10-04 (live site walk-through)
+- [x] 🔴 CORS-proxy fallbacks (`allorigins`, `corsproxy.io`) removed from `robustFetch`: blocked/403, and they saw every search query. Direct fetch only. Five dead Piped/Invidious instances dropped. Checked: only `api.piped.private.coffee` answers with CORS headers, and one of its `/streams` calls returned 500.
+- [ ] 🔴 Piped/Invidious is a single point of failure for search, discographies and stream metadata. Real fix: our own free Cloudflare Worker proxy (needs the user's Cloudflare account).
+- [x] 🟡 Discover Genres showed artist names ("Kim Larsen"): tags that repeat a played artist are skipped (`isArtistNameTag`).
+- [x] 🟡 Discover "Artists you might like" repeated variants of a played artist ("Kim Larsen & Kjukken", "Kim Larsen Og Bellami"): variants of a seed artist are filtered.
+- [ ] 🟡 Library takes ~1.2–1.3 s before content paints after the tab click (measured on Library only; Home/Discover unreliable).
+- [ ] ⚪ Your sound with no listens shows "0 min · 2-day streak" and a heat figure while Top artists/tracks say "Not enough listens yet".
+- [ ] ⚪ Discover: personal sections (Genres, Artists, Because you play) follow one artist after a single play; Genres/Artists stream in late and the page grows.
+- [ ] ⚪ Chart title "Shakira" vs "Shakira & Burna Boy" on Discover; About text for "Kim Larsen & Kjukken" is the person's bio.
+- Not reproduced: empty "Latest from artists you play" heading (shelves reveal in ~50 ms; likely a screenshot artefact). Single Rock Mix card centred is the intended fan layout.
+- Dropped by the user: phone/iOS items from "Next up" (#1, #4) and lyrics coverage.
 
 ## Definition of Done (per surface)
 All 6 states · nothing jumps · enter **and** exit motion · reduced motion · keyboard · copy in `strings.ts` · works at phone width · no fallback flash.

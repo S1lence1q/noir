@@ -1,17 +1,13 @@
+/** Checked 2026-10-04: only private.coffee answers with CORS headers; the others are flaky and kept in case they recover. */
 export const PIPED_INSTANCES = [
   'https://api.piped.private.coffee',
   'https://pipedapi.kavin.rocks',
   'https://pipedapi.leptons.xyz',
-  'https://pipedapi.nosebs.ru',
-  'https://api.piped.yt',
-  'https://pipedapi.darkness.services',
 ];
 
 export const INVIDIOUS_INSTANCES = [
-  'https://invidious.fdn.fr',
   'https://inv.nadeko.net',
   'https://invidious.privacyredirect.com',
-  'https://yt.artemislena.eu',
   'https://invidious.io.lol',
 ];
 

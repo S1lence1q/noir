@@ -108,15 +108,22 @@ const SKIP_TAGS = new Set([
   'under 2000 listeners',
 ]);
 
-async function collectTopTags(artists: string[], limit = 4): Promise<string[]> {
+/** "Kim Larsen" is a name, not a genre: Last.fm tags often repeat the artist (or a close variant). */
+function isArtistNameTag(tag: string, artistKeys: string[]): boolean {
+  const key = normalizeName(tag);
+  return artistKeys.some((name) => name === key || (name.length >= 4 && key.includes(name)) || (key.includes(' ') && name.includes(key)));
+}
+
+async function collectTopTags(artists: string[], limit = 4, exclude: string[] = artists): Promise<string[]> {
   const scores = new Map<string, number>();
+  const artistKeys = exclude.map(normalizeName).filter((name) => name.length >= 3);
 
   await Promise.all(
     artists.map(async (artist, artistIndex) => {
       const tags = await getArtistTags(artist);
       tags.forEach((tag, tagIndex) => {
         const key = tag.trim().toLowerCase();
-        if (!key || SKIP_TAGS.has(key) || key.length < 2) return;
+        if (!key || SKIP_TAGS.has(key) || key.length < 2 || isArtistNameTag(key, artistKeys)) return;
         const weight = (artists.length - artistIndex) * (tags.length - tagIndex);
         scores.set(key, (scores.get(key) ?? 0) + weight);
       });
@@ -176,11 +183,14 @@ async function buildArtistsLike(
 
   const seen = new Set<string>();
   const cards: DiscoverArtistCard[] = [];
+  const seedKeys = seedArtists.map(normalizeName).filter((name) => name.length >= 4);
+  // "Kim Larsen & Kjukken" / "Kim Larsen Og Bellami" are not new to someone who plays Kim Larsen.
+  const isVariantOfSeed = (key: string) => seedKeys.some((seed) => key.startsWith(`${seed} `) || seed.startsWith(`${key} `));
 
   for (const batch of batches) {
     for (const { artist, seed } of batch) {
       const key = normalizeName(artist.name);
-      if (!key || known.has(key) || seen.has(key)) continue;
+      if (!key || known.has(key) || seen.has(key) || isVariantOfSeed(key)) continue;
       seen.add(key);
       cards.push({
         ...artist,
@@ -265,7 +275,7 @@ async function buildDiscoverFeed(events: ReadonlyArray<ListeningEvent>): Promise
   const [newReleases, artistsLike, topTags] = await Promise.all([
     buildNewReleases(seedNames),
     buildArtistsLike(seedNames, known),
-    collectTopTags(seedNames.slice(0, 5)),
+    collectTopTags(seedNames.slice(0, 5), 4, seedNames),
   ]);
 
   // "danish" and "denmark" are one genre: keep the first of each look-alike pair.

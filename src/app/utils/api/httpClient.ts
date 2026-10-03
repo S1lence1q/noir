@@ -25,35 +25,19 @@ export const fetchWithTimeout = async (
   }
 };
 
+/**
+ * Direct fetch with a timeout. There are no CORS-proxy fallbacks on purpose: the public ones
+ * (allorigins, corsproxy.io) are blocked or answer 403, and they would see every search query.
+ * Instances that don't send CORS headers simply fail and the race moves on to the next one.
+ */
 export const robustFetch = async (
   url: string,
   signal?: AbortSignal,
   _skipProxies: boolean = false
 ): Promise<Response> => {
-  try {
-    const response = await fetchWithTimeout(url, { signal });
-    if (response.ok) return response;
-  } catch (e) {
-    console.warn(`Direct fetch failed for ${url}:`, e);
-  }
-
-  try {
-    const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
-    const response = await fetchWithTimeout(proxyUrl, { signal });
-    if (response.ok) return response;
-  } catch (e) {
-    console.warn(`AllOrigins proxy fetch failed for ${url}:`, e);
-  }
-
-  try {
-    const proxyUrl = `https://corsproxy.io/?url=${encodeURIComponent(url)}`;
-    const response = await fetchWithTimeout(proxyUrl, { signal });
-    if (response.ok) return response;
-  } catch (e) {
-    console.warn(`corsproxy.io fetch failed for ${url}:`, e);
-  }
-
-  throw new Error(`Failed to fetch ${url} directly or via proxies.`);
+  const response = await fetchWithTimeout(url, { signal });
+  if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
+  return response;
 };
 
 export const fetchFromFirstSuccessfulInstance = async <T extends unknown>(
