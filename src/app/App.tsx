@@ -1596,7 +1596,9 @@ export default function App() {
               libraryFocus.section === 'favorites' &&
               !libraryOpenPlaylistId
             }
-            selectedPlaylistId={selectedArtist || selectedPlaylist ? null : libraryOpenPlaylistId}
+            selectedPlaylistId={
+              selectedArtist || selectedPlaylist || activeTab !== 'myhub' ? null : libraryOpenPlaylistId
+            }
             onOpenFavorites={openLibraryFavorites}
             onOpenPlaylist={openLibraryPlaylist}
             onDropSongToPlaylist={handleDropSongToPlaylist}

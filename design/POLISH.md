@@ -17,7 +17,7 @@ Motion vocabulary lives in `utils/motionPresets.ts` (`MOTION.tap/exit/panel/scen
 Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who builds it.)
 
 **1 · Correctness** (S, Sonnet)
-- [ ] 🔴 Sidebar keeps a playlist `aria-current="page"` on Home/Discover/Settings after you visited it: `App.tsx:1599` passes `libraryOpenPlaylistId` regardless of tab. Pass it only when `activeTab === 'myhub'` and no overlay is open.
+- [x] 🔴 Sidebar keeps a playlist `aria-current="page"` on Home/Discover/Settings after you visited it: `App.tsx:1599` passes `libraryOpenPlaylistId` regardless of tab. Pass it only when `activeTab === 'myhub'` and no overlay is open.
 - [ ] 🔴 Discover Spotlight at 1024 px: copy column is 0 px wide (title, Play, Open invisible). Below 1200 px stack Spotlight full width with the two chart rows under it.
 - [ ] 🟡 History day headings use the browser locale ("søndag"): `NoirHistoryView.tsx:33–34` → `'en-GB'`; check `favoriteUtils.ts:71` too.
 - [ ] ⚪ Cold start: disabled "Start listening" is full white; disabled = white-alpha .1 fill, tertiary text.
