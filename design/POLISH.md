@@ -7,7 +7,7 @@ Severity: 🔴 broken · 🟡 feels off · ⚪ finish. Check a box only when the
 ## Next up (handoff, 2026-09-29 evening)
 The punch list is clear (phases A–G, T22, D5, motion pass). Candidates for the next pass, in order:
 1. Real-device check on a phone (iOS Safari): tab bar safe area, mini-bar, long-press vs the More menu, Now Playing stacked layout.
-2. Pause the old song the moment a new one is tapped while its stream resolves (bar already shows `pendingSong`; needs a pause path in `usePlaybackCore` that doesn't break the next autoplay).
+2. ~~Pause the old song the moment a new one is tapped~~ — measured 2026-10-05 (artist Popular row without a cached stream, only one live Piped instance): the old song plays ~1.5 s after the tap, then ~1 s gap, then the new song starts. Not worth it: a pause would fight the keep-alive watchdog in `usePlaybackCore` (it resumes a paused YT player while `isPlaying`), so the fix needs a guarded pause path and there are no tests. Revisit only if stream resolution gets slow again (e.g. Piped fully down).
 3. Identity: two-name duos not on the `SINGLE_ACTS` list still split ("Andy & Lucas") — resolve against the graph instead of a list.
 4. Discover / Home at phone width: shelves and tiles pass, but no dedicated pass yet on long lists and cards.
 Motion vocabulary lives in `utils/motionPresets.ts` (`MOTION.tap/exit/panel/scene/settle` + the doc comment) and `utils/actionMotion.ts` (fly-to-queue, favorite burst).
