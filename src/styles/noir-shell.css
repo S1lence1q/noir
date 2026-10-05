@@ -5682,7 +5682,7 @@ button.noir-now-playing-source:hover {
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1200px) {
   .noir-discover-top {
     grid-template-columns: minmax(0, 1fr);
   }
