@@ -91,5 +91,5 @@ Build a shell prototype (no page content) and test:
 
 ## Related
 
-- [02-architecture.md](../02-architecture.md) — structural model
+- [archive/02-architecture.md](../archive/02-architecture.md) — structural model (archived; built)
 - [01-principles.md](../01-principles.md) — solid interface principle

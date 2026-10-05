@@ -1,6 +1,6 @@
 # Design Principles
 
-> **Type:** Reference · **Status:** Current · **Reviewed:** 2026-10-06 · Creative north star; stable.
+> **Type:** Reference · **Status:** Current · **Reviewed:** 2026-10-06 · Creative north star; Level 3 and the type/colour lines corrected 2026-10-06 to match `05`.
 
 ## North star
 
@@ -39,11 +39,11 @@ Provides mood without disrupting usability. Can sit behind or around content.
 
 ### Level 3 — Expressive graphics
 
-Large compositions, unusual typography, 3D objects, abstract shapes, editorial visuals.
+One bold shape on a flat field with grain, or a graphic drawn from your data (see `05-visual-language.md`). Not editorial typography, not 3D scenes — both were tried and rejected.
 
-Used selectively: Home, Discover, featured content, empty states, larger editorial sections, artwork environments, selected transitions.
+Used selectively: the Home hero, collection covers, Your sound, empty states, Now Playing atmosphere.
 
-**Target:** Integrated graphics (approach B) — graphics as a recurring part of Elva's identity.
+**Target:** Integrated graphics (approach B) — graphics as a recurring part of NOIR's identity.
 
 **Fallback:** Atmospheric graphics only (approach A) — if expressive graphics hurt clarity, performance, or feel gimmicky, simplify.
 
@@ -51,7 +51,7 @@ Do not force Level 3 everywhere just because it is the ambition.
 
 ## Surfaces and transparency
 
-- Solid black / deep charcoal as the default foundation
+- Solid black as the default foundation (tints are white alpha, never opaque greys)
 - Elevated surfaces for panels, cards, and modules
 - Clear separation between application layers
 - Controlled depth through surface levels, not blur
@@ -61,7 +61,7 @@ Do not force Level 3 everywhere just because it is the ambition.
 
 ## Color
 
-Base palette: black, deep charcoal, off-white / muted white typography.
+Base palette: black, off-white / muted white typography.
 
 Color should come from context, not a permanent SaaS accent:
 
@@ -82,7 +82,7 @@ We do not want:
 
 Functional UI: readable, restrained hierarchy.
 
-Expressive typography (oversized numbers, display text, cropped type, monospace micro-labels) belongs in graphic/editorial areas — not on every control and list row.
+UI type only. Oversized numbers, cropped type and magazine layouts were rejected (`05` rule 4).
 
 ## Motion
 
@@ -133,14 +133,4 @@ Spotify and Apple Music feel like applications because of structure and hierarch
 
 ## What stays open
 
-These will be resolved through building, not upfront documentation:
-
-- Exact navigation grouping and labels
-- Which pages get Level 3 graphics first
-- Specific accent behavior per section
-- Display typography choices
-- Compact player control density
-- Transition choreography into fullscreen
-- Exact surface token values
-
-Make informed decisions. Do not pretend uncertainty does not exist.
+The items once listed here (navigation, which pages get graphics, accent behaviour, compact bar density, transition into the expanded player, surface tokens) are decided and built. Open work lives in `POLISH.md`.

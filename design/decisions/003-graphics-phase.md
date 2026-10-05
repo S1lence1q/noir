@@ -2,7 +2,7 @@
 
 > **Type:** Decision (ADR) · **Status:** see its own Status line · **Reviewed:** 2026-10-06 · Decisions are history by nature; the Status line says if it still binds.
 
-**Status:** Started, not locked. Do **after** player-in-canvas unless a placement bug is blocking. See [archive/04-north-star.md](../archive/04-north-star.md) (archived) Phase 2.
+**Status:** Superseded 2026-10-06. Kept for history. The plate wave on Discover, editorial rank typography and AI-generated JPEG assets were all dropped; the binding graphics rules are `05-visual-language.md` ("Lesson: one object, one field") and D1 in `POLISH.md`. See [archive/04-north-star.md](../archive/04-north-star.md) (archived) Phase 2.
 
 ## Where we are now
 

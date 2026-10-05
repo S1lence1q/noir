@@ -2,7 +2,7 @@
 
 > **Type:** Decision (ADR) · **Status:** see its own Status line · **Reviewed:** 2026-10-06 · Decisions are history by nature; the Status line says if it still binds.
 
-**Status:** Deferred — redesign in Figma before implementation.
+**Status:** Superseded 2026-10-06. The chart PNGs are gone; charts use mix symbols on a fixed field (DK = Ember bars, Global = Cobalt globe, `NoirMixCover`). No Figma pass is planned.
 
 ## Problem
 

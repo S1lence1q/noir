@@ -1,6 +1,6 @@
 # 08 — Craft: states, copy, motion, micro-interactions
 
-> **Type:** Rules · **Status:** Current (binding) · **Reviewed:** 2026-10-06 · States, copy, motion, checklist.
+> **Type:** Rules · **Status:** Current (binding) · **Reviewed:** 2026-10-06 · States, copy, motion, checklist. Motion table, keyboard row and queue-end prompt corrected 2026-10-06.
 
 **Status:** Standard (2026-09-27). Every ticket must pass the checklist at the bottom.
 
@@ -38,7 +38,7 @@ This is what makes the app feel "thought through". It is not polish for later; i
 - Graphic: small vector asterisk (16 px) before the title.
 
 **Queue about to end** (≤ 1 track left, 20 s before end, only if autoplay setting is "Ask")
-- Toast-card above compact bar: `Queue ends soon. Keep playing similar songs?` **Keep playing** · **No thanks**. Checkbox `Don't ask again`.
+- Toast-card above compact bar: `Queue ends soon. Keep playing similar songs?` **Keep playing** · **Not now**. No checkbox: after Keep playing a toast offers **Always** (learned preference).
 
 **No search results**
 - `Nothing for "{query}".` + `Try a shorter search or check the spelling.` + recent searches list.
@@ -77,7 +77,11 @@ Extend `src/app/utils/motionPresets.ts` (easings + reduced motion already exist)
 |-------|----------|------|-----|
 | `tap` | 120 ms | `EASE_OUT_SMOOTH` | Press, toggle, hover in |
 | `panel` | 280 ms | `EASE_PREMIUM` | Menus, toasts, panels, list add/remove |
-| `scene` | 450 ms | `EASE_PREMIUM` | Page change, Now Playing open/close |
+| `scene` | 450 ms | `EASE_PREMIUM` | Layout moves: Now Playing open/close, cover flight, stage reflow |
+| `exit` | 140 ms | `EASE_OUT_SMOOTH` | Things leaving: step back, never a drop |
+| `settle` | spring 260 / 34 | — | Objects that arrive and rest: side rail, toast, sheets |
+
+Page changes use the CSS `noir-settle-group` (8 px rise, 40 ms stagger). The vocabulary and any newer tokens live in the doc comment of `MOTION` in `motionPresets.ts` — that comment wins if this table falls behind.
 
 - No bounce, except the asterisk (small overshoot when favoriting).
 - Things enter from where they come from (a menu from its button, a toast from the bar).
@@ -100,7 +104,7 @@ Extend `src/app/utils/motionPresets.ts` (easings + reduced motion already exist)
 | Drag a song to sidebar playlist | Playlist row highlights; drop → toast `Added to {name}` |
 | Volume | Dragging/scrolling on the bar slider shows `55` next to it; fades 800 ms after release. Click speaker = mute/unmute |
 | Right-click any song | Opens the shared song menu (same as "…") |
-| Keyboard | Space play/pause · ←/→ seek 5 s · ⇧←/⇧→ prev/next · ⌘K search · ⌘N new playlist · L lyrics · ? shortcuts |
+| Keyboard | Space play/pause · ←/→ seek 5 s · ⌘←/⌘→ prev/next · ⌘↑/⌘↓ volume · M mute · ⌘K search · ⌘N new playlist · L lyrics · Q Next up · ? shortcuts |
 
 ## 6. Shared song menu (one component everywhere)
 

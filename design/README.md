@@ -22,16 +22,16 @@
 | [`08-craft.md`](./08-craft.md) | **Rules** | The six states, copy, motion, micro-interactions, checklist. |
 | [`decisions/`](./decisions/) | **Rules** (history by nature) | One ADR per decision; each has its own Status line. |
 | [`01-principles.md`](./01-principles.md) | Reference | Creative north star, graphics hierarchy. |
-| [`02-architecture.md`](./02-architecture.md) | Reference | Shell model (sidebar / canvas / compact bar / Now Playing in canvas). |
 | [`06-product-vision.md`](./06-product-vision.md) | Reference | The engine/features vision (largely realized). |
 | [`LYRICS_ENHANCEMENT_PLAN.md`](./LYRICS_ENHANCEMENT_PLAN.md) | Reference | Read **§0 and §0b only**: lyrics sources, what was tried and ruled out, parked ideas. |
 | [`REVIEW_BRIEF.md`](./REVIEW_BRIEF.md) | Brief | Kick-off brief for a full design review (what to read, how to review, what to produce). |
+| [`REVIEW_2026-10-06.md`](./REVIEW_2026-10-06.md) | Review (snapshot) | The full design review: verdict, themes, per-screen tables, graphics map, motion audit, flows, ranked plan. Its items live in `POLISH.md` → Review 2026-10-06; archive this file when they are built. |
 | [`boards/`](./boards/), [`references/`](./references/) | Reference | Direction boards (A+B chosen) and mood references. |
 | [`audit/`](./audit/) | Reference | Screenshots from the 2026-09-27 audit; **old UI**, use only to see what changed. |
 
 ## Archive (do not use as current)
 
-[`archive/`](./archive/) holds: `04-north-star` (superseded goal/phases), `07-roadmap` (all phases done), `09-surface-audit` (screens that have since been redone), `STATES_AUDIT` (gaps since closed), `tickets/` (finished ticket specs), and the long changelog prose from the old PROJECT_STATE.
+[`archive/`](./archive/) holds: `02-architecture` (the pre-build shell plan, now built), `04-north-star` (superseded goal/phases), `07-roadmap` (all phases done), `09-surface-audit` (screens that have since been redone), `STATES_AUDIT` (gaps since closed), `tickets/` (finished ticket specs), and the long changelog prose from the old PROJECT_STATE.
 
 ## Upkeep rules (the system)
 

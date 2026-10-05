@@ -2,17 +2,88 @@
 
 > **Type:** State + Rules · **Status:** Current (kept true on every fix) · **Reviewed:** 2026-10-06
 
-*Owner: Opus (creative direction). Last updated: 2026-10-04.*
+*Owner: Opus (creative direction). Last updated: 2026-10-06.*
 Single source of truth for "not done yet". Tickets are for features; this is for finish.
 Severity: 🔴 broken · 🟡 feels off · ⚪ finish. Check a box only when the surface meets the Definition of Done.
 
-## Next up (handoff, 2026-09-29 evening)
-The punch list is clear (phases A–G, T22, D5, motion pass). Candidates for the next pass, in order:
-1. Real-device check on a phone (iOS Safari): tab bar safe area, mini-bar, long-press vs the More menu, Now Playing stacked layout.
-2. ~~Pause the old song the moment a new one is tapped~~ — measured 2026-10-05 (artist Popular row without a cached stream, only one live Piped instance): the old song plays ~1.5 s after the tap, then ~1 s gap, then the new song starts. Not worth it: a pause would fight the keep-alive watchdog in `usePlaybackCore` (it resumes a paused YT player while `isPlaying`), so the fix needs a guarded pause path and there are no tests. Revisit only if stream resolution gets slow again (e.g. Piped fully down).
-3. Identity: two-name duos not on the `SINGLE_ACTS` list still split ("Andy & Lucas") — resolve against the graph instead of a list.
-4. Discover / Home at phone width: shelves and tiles pass, but no dedicated pass yet on long lists and cards.
+## Next up
+Build order: **Review 2026-10-06** below (batches 1–15, reasoning in `REVIEW_2026-10-06.md`).
+Parked, not scheduled:
+- Pause the old song the moment a new one is tapped — measured 2026-10-05: old song plays ~1.5 s, ~1 s gap, then the new one. A pause would fight the keep-alive watchdog in `usePlaybackCore`; revisit only if stream resolution gets slow again.
+- Identity: two-name duos not on the `SINGLE_ACTS` list still split ("Andy & Lucas") — resolve against the graph instead of a list.
 Motion vocabulary lives in `utils/motionPresets.ts` (`MOTION.tap/exit/panel/scene/settle` + the doc comment) and `utils/actionMotion.ts` (fly-to-queue, favorite burst).
+
+### Review 2026-10-06 (full design review — reasoning and per-screen tables in `REVIEW_2026-10-06.md`)
+Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who builds it.)
+
+**1 · Correctness** (S, Sonnet)
+- [ ] 🔴 Sidebar keeps a playlist `aria-current="page"` on Home/Discover/Settings after you visited it: `App.tsx:1599` passes `libraryOpenPlaylistId` regardless of tab. Pass it only when `activeTab === 'myhub'` and no overlay is open.
+- [ ] 🔴 Discover Spotlight at 1024 px: copy column is 0 px wide (title, Play, Open invisible). Below 1200 px stack Spotlight full width with the two chart rows under it.
+- [ ] 🟡 History day headings use the browser locale ("søndag"): `NoirHistoryView.tsx:33–34` → `'en-GB'`; check `favoriteUtils.ts:71` too.
+- [ ] ⚪ Cold start: disabled "Start listening" is full white; disabled = white-alpha .1 fill, tertiary text.
+
+**2 · Playing state everywhere** (M, Sonnet)
+- [ ] 🟡 Mark the playing row on artist Popular, Favorites, user playlists, History, Jump back in and search results (only chart/mix/album pages do today); hero play buttons (artist, Favorites, playlist) show pause when their collection is the `queueSource`.
+
+**3 · Back works + one header** (M, Opus)
+- [ ] 🔴 Browser Back (mouse button, swipe) leaves NOIR and stops playback: push a history entry per tab / overlay / Library sub-page / Now Playing, walk back on `popstate`, guard the first entry.
+- [ ] 🟡 One page header (`NoirPageScaffold`): title only (drop Library's subtitle), same top offset; back link in the overlay-header position naming its destination ("← Library"); overlay header title fades in only after the hero scrolls out.
+
+**4 · Own object, two materials** (L, Opus) — write `decisions/006` first
+- [ ] 🟡 Rule: the Heat/Grain theme changes the material, never the object. Home hero Grain = the spray mark as dither on the song's field (not the cover as grain).
+- [ ] 🟡 History hero gets its own object: a play-count form (limbs = plays this week), Heat (today's `NoirHistoryHeat`) and Grain (halftone). No more cover grain / smooth pink gradient.
+- [ ] 🟡 Settings › Graphics previews show the Home hero object in each material.
+- [ ] 🟡 Now Playing atmosphere: cap its lightness (≈ L 20 %, bottom 40 % black-led) — a white cover turns the canvas mid-grey today.
+
+**5 · Artwork** (M, Sonnet)
+- [ ] 🟡 Save `thumbnail` on every listen event; lazily backfill old events (Deezer search by artist + title, cached once per song).
+- [ ] 🟡 Song-row missing-art fallback = Ink field + small bone mark (one look); coloured fallbacks only for collections.
+
+**6 · Discover front page** (M, Opus)
+- [ ] 🟡 Replace "Moving now" (chart ranks 2–7, duplicates the chart) with **Climbing**: daily snapshot of the baked charts in localStorage, the 6 biggest climbers / new entries across DK + Global with "▲ n" / "New"; hidden until a snapshot exists. Spotlight = biggest climber, fallback #1.
+- [ ] 🟡 Max 2 "Because you play" rows; New-from-similar between them, Artists you might like after.
+- [ ] 🟡 Artist circles use real portraits (`getArtistImage`), drop entries that aren't artists ("På Slaget 12"); canonical names ("Tv-2" → "TV-2").
+
+**7 · Home calm pass** (S, Opus)
+- [ ] 🟡 One fixed section order (Jump back in · Because you play · Your mixes · Latest from artists you play · Artists you play); daypart changes only the greeting.
+- [ ] ⚪ Remove "Your library" (repeats the sidebar) — **ask the user first**, it edits the 2026-10-02 Home list.
+- [ ] 🟡 Shelves: quiet ‹ › edge buttons on shelf hover, smooth one-page scroll (mouse users can't scroll them today).
+- [ ] ⚪ "Start listening" empty card: copy to `strings.home`, scaffold type (no uppercase-tracked label, no 2.35 rem heading); fix the stale "line grows from midnight" comment.
+
+**8 · Library: follow + save** (L, Opus design → Sonnet build)
+- [ ] 🟡 Follow on the artist hero, Save on album pages; Library grid adds Artists (portraits) and Albums (covers) after Favorites + playlists, filter chips Playlists · Artists · Albums.
+- [ ] ⚪ Mix header menu: "Save as playlist" (copies today's tracks, toast with Undo).
+
+**9 · Search scope** (M, Sonnet)
+- [ ] 🟡 Palette groups: In your library (local, instant: playlists, songs in favorites/playlists/history) · Artist · Songs · Albums.
+- [ ] ⚪ "Recent" → "Recently played".
+
+**10 · Export / Import** (M, Sonnet)
+- [ ] 🟡 Settings › Library: Export (one JSON: favorites, playlists, history, settings) and Import (merge, toast with count).
+
+**11 · Motion tokens, no blur** (M, Sonnet)
+- [ ] ⚪ Tokens `MOTION.reveal` (0.32 s premium), `swap` (0.26 s), `pop` (spring 500/30), `tuck` (overlay close) + `stagger(i, 0.03, cap 0.24)`; CSS `--noir-dur-tap/hover`; replace the ~98 raw durations and 20 raw springs in `components/shell`.
+- [ ] 🟡 Remove the six `backdrop-filter: blur` (`.noir-cold-start-bar`, sidebar + queue over Grain NP, `.noir-playback-loading-veil`, `.noir-stats-tile-rank`, `.noir-shortcuts-root`): floating = black + 12 % hairline, scrims solid black ≈ .85.
+
+**12 · Copy sweep** (S, Sonnet)
+- [ ] ⚪ ~35 inline strings → `strings.ts` (`AppSidebar` headings/tips, palette labels/aria, `NoirPlaybackLoading`, overlay "Back", bar aria-labels, Home start card); delete dead legacy groups.
+- [ ] ⚪ `displayTitle()` strips " - 2011 - Remaster", "(Remastered)" etc. for display (mix pages, Replay).
+- [ ] ⚪ Dead graphics: `NoirGraphicAccent` is imported in `NoirLibraryView` but never rendered; it is the only user of `assets/noir/brand-plate-wave.jpeg`, `empty-halftone-cloud.jpeg`, `brand-spray-asterisk.png`. Delete the component, the import and the three files.
+
+**13 · First-song safety** (S, Sonnet)
+- [ ] 🟡 Cold start: in the app pane the station built and the first song sat paused with no message. Verify on noir.arkivet.xyz in Chrome; if real, show "Your station is ready · Play" when playback isn't running 2 s after a user-started station.
+
+**14 · Collection parity + cover flight** (M, Opus)
+- [ ] ⚪ Favorites and playlist pages share header and columns: no "PLAYLIST" eyebrow, Sort (Custom / Recently added / Title / Artist), Date added, duration.
+- [ ] ⚪ Library grid: New playlist last. Mixes without rank numbers. No row hairlines on chart/mix pages.
+- [ ] 🟡 Cover flight: grid card / sidebar thumb → collection page header (`layoutId`, `MOTION.scene`), reverse on Back.
+- [ ] ⚪ Empty playlist panel: a "Suggested" tab once the playlist has a song (radio from its tracks).
+
+**15 · Small personal touches** (S, Sonnet)
+- [ ] ⚪ Artist hero line "N plays · since Mon" from listening data (nothing when 0).
+- [ ] ⚪ History: play button on each day heading ("Play Tuesday").
+- [ ] ⚪ Discography skips the item shown as Latest release; Popular "Show all N" counts after the refined fetch.
+- [ ] ⚪ Your sound: Top artists use portraits; Top tracks lose the rank printed on the cover; Replay scrim solid black, no blur.
 
 ### Audit 2026-10-04 (live site walk-through)
 - [x] 🔴 CORS-proxy fallbacks (`allorigins`, `corsproxy.io`) removed from `robustFetch`: blocked/403, and they saw every search query. Direct fetch only. Five dead Piped/Invidious instances dropped. Checked: only `api.piped.private.coffee` answers with CORS headers, and one of its `/streams` calls returned 500.
@@ -26,10 +97,10 @@ Motion vocabulary lives in `utils/motionPresets.ts` (`MOTION.tap/exit/panel/scen
 - [x] 🟡 Type safety net: `typescript` 7 + `@types/react`/`react-dom` 18 as devDependencies, `tsconfig.json` (strict, noEmit), `npm run typecheck`. First run: 32 errors, all fixed — run it before committing. Real bugs it found: the search palette's artist card had an empty sub-label (`strings.artist.goToArtist` didn't exist), `timeout: 2500` in a fetch options object was ignored (MusicBrainz lookup waited 4 s), the Library `history` section wasn't in the section-change type, a `useEffect` cleanup returned a boolean.
 - [x] ⚪ `CompactPlayerBar` nested the artist `<button>` inside the "open Now Playing" `<button>` (React `validateDOMNesting` warning). Now `.noir-compact-now` is a div: the cover is a mouse-only button, the title is the keyboard/screen-reader button whose hit area is stretched over the text block (`.noir-compact-open::after`), the artist button sits above it (z-index). Verified: geometry identical (cover 64×64, title 12 px right of it), cover and title open Now Playing, the artist button wins hit-testing at its own centre, the gap between title and artist falls to the title, no new nesting warnings.
 - Not reproduced: empty "Latest from artists you play" heading (shelves reveal in ~50 ms; likely a screenshot artefact). Single Rock Mix card centred is the intended fan layout.
-- Dropped by the user: phone/iOS items from "Next up" (#1, #4) and lyrics coverage.
+- Dropped by the user: phone/iOS checks and lyrics coverage.
 
 ## Definition of Done (per surface)
-All 6 states · nothing jumps · enter **and** exit motion · reduced motion · keyboard · copy in `strings.ts` · works at phone width · no fallback flash.
+All 6 states · nothing jumps · enter **and** exit motion · reduced motion · keyboard · copy in `strings.ts` · works at 1024 px wide · no fallback flash. (Phone width is out of scope.)
 
 ---
 
@@ -109,7 +180,7 @@ Principle: motion explains cause → effect (where did it go, what changed). One
 - [x] Favorite: the pressed heart pops and the NOIR mark (same five arms) springs from it in ember.
 - [x] Play ↔ pause: `NoirPlayPauseIcon` morphs triangle halves ↔ bars (bar + Home hero).
 - [x] Track change in Now Playing: deck slide by queue direction (next → from right, prev → from left).
-- [x] Detail overlay close: steps back (fade + scale .99, 200 ms) instead of dropping away like a sheet.
+- [x] Detail overlay close: steps back instead of dropping away like a sheet. *Changed 2026-10-01 (`75c8e394`): the page now tucks down into a rounded card (≈ 330 ms ease-in, y 7 %, scale .94); to be named `MOTION.tuck` (Review batch 11).*
 - [x] Lyrics breathing dots hold mid-breath while paused (`animation-play-state`).
 - [x] 🟡 "Track switch stall": not the main thread (LoAF: no frame > 50 ms on next / new track, NP + lyrics open). The new title waited behind `AnimatePresence mode="wait"` (old title's 280 ms exit first) in the bar, NP and Home hero; the bar also re-animated when the artwork URL changed. Now `popLayout` (new title in ~20 ms, fully in ~100 ms; old steps out on top in 140 ms), bar keyed on title+artist. Plus: a tapped song whose stream is still resolving shows in the bar at once (`pendingSong`, quiet sweep on the track).
 - [x] Tab/page change: content settles in (fade + 8 px rise, sections staggered 40 ms). CSS primitive `noir-settle-group` (direct children stagger, capped at 240 ms) / `noir-settle` in `noir-shell.css`, `backwards` fill so motion/react transforms aren't held. On Home idle, Discover, Library (+ Favorites / playlist grid), Settings, scaffold header. Old page exits in 120 ms.
@@ -140,13 +211,3 @@ Principle: motion explains cause → effect (where did it go, what changed). One
 - [x] Motion pass: audited shell durations/springs. Outliers (creation spring, volume charge, home object, artist hero entrance) are deliberate expressive beats — kept. Exits unified on a new `MOTION.exit` token (140 ms ease-out, step back); the vocabulary (enter / exit / page settle / popLayout text swaps / one expressive beat) is documented at the top of `MOTION`.
 
 ---
-
-## Delegation-ready (small, mechanical — fine for Gemini)
-
-### G1 — Toast copy into strings.ts — **DONE**
-Legacy calls still pass hardcoded English to `toast.*` (facade in `src/app/utils/toast.ts`):
-`App.tsx`, `hooks/useSearchLogic.ts`, `hooks/usePlaybackCore.ts`, `components/shell/noir/NoirSearchPalette.tsx`.
-- Move every message into `strings.ts` (new `strings.toast` group). Short, dry, no exclamation marks.
-- Replace `toast.x(...)` with `noirToast({ text, description })` in those four files.
-- Don't touch `Queue.tsx`, `queue/QueueUpNext.tsx`, `CustomLyricsModal.tsx` unless they're rendered in the NOIR shell (check first).
-- Acceptance: `grep -rn "toast\." src/app` only hits the facade; build passes.

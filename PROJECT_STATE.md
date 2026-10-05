@@ -2,7 +2,7 @@
 
 > **Type:** State · **Status:** Current (update §4 in the same commit as any screen change) · **Reviewed:** 2026-10-06 · Doc map and upkeep rules: `design/README.md`.
 
-*Last updated: 2026-10-06 (restructured; §4 now lists what exists, the changelog prose is archived)*
+*Last updated: 2026-10-06 (§2 now links to the rule docs; design review in `design/REVIEW_2026-10-06.md`)*
 *Repository:* `S1lence1q/noir` · *Live Production:* https://noir.arkivet.xyz/
 
 ---
@@ -20,23 +20,9 @@
 
 ---
 
-## 2. Core Design Rules & Principles (from Opus docs)
+## 2. Design rules
 
-Defined in `design/01-principles.md`, `design/05-visual-language.md`, `design/08-craft.md`, and `design/HANDOFF.md`:
-
-### Visual Language & Surfaces
-1. **Clean black UI:** Base foundation is pure black. Tints are strictly **white-alpha on black** (`rgba(255,255,255, .04–.10)`). Opaque greys (`#111`, `#1a1a1a`) read as "off" and are forbidden.
-2. **Floating surfaces:** `--noir-black` + `1px rgba(255,255,255, 0.12)` hairline + deep shadow (`.noir-menu`, `.noir-toast`, `.noir-search-palette`).
-3. **No editorial style:** Editorial typography (giant numbers, cropped type, magazine layouts) = **NO**. UI type only.
-4. **One graphic beat per screen:** Graphics only appear where they represent something (brand, what is playing, collection, data). Graphics sit next to or above content, never behind text.
-5. **Color from context:** Base UI is black with off-white type. Color comes from artwork and sound identity, never from permanent SaaS marketing accents. Max one color world per cover; never gradients between worlds.
-
-### Stability & Craft
-1. **Nothing may jump:** Layouts must stay rock-solid when adding, removing, or loading items. Search fields must not move, lists must not shift under the cursor, headers must not flash.
-2. **Animation matters:** No basic snap-fades. Shared-element cover flight between compact bar and canvas (`scene`), soft shuffle settle (blur/opacity ease-in), and panel entries.
-3. **List separation:** Two similar-looking lists stacked = confusing. Always separate "what's in it" from "where to find more" (e.g. playlist side-panel pattern, charts without duplicate Top 10 lists).
-4. **Tone of voice:** Short, dry, warm English. No exclamation marks, no marketing buzzwords. Buttons are verbs (**Add 10**, **Start radio**, **Clear**). All copy in `src/app/constants/strings.ts`.
-5. **6 Mandatory states:** Every screen designs empty, loading (exact-shape skeletons, no list spinners), partial, error, offline, and done/success (toast with Undo).
+Not restated here (one place per kind of truth): taste and do/don't in `design/HANDOFF.md`, visual rules in `design/05-visual-language.md`, states/copy/motion in `design/08-craft.md`, binding decisions D1–D5 in `design/POLISH.md`.
 
 ---
 
@@ -44,7 +30,6 @@ Defined in `design/01-principles.md`, `design/05-visual-language.md`, `design/08
 
 - **Build Pipeline:** `npm run build` (`prefetch:charts` + `vite build`) completes cleanly in ~1.5 seconds.
 - **Deployment:** Automated via `.github/workflows/deploy.yml` on push to `main` → https://noir.arkivet.xyz/.
-- **Branch Status:** `main` clean and synchronized with `origin/main`.
 - **Zero Costs:** Static build on GitHub Pages, direct CORS/JSONP APIs, local IndexedDB caching.
 
 ---
@@ -134,7 +119,7 @@ src/
 All open work, bugs and finish items: **`design/POLISH.md`** (single punch list, binding decisions D1–D5, the last audit).
 Ideas worth keeping, not scheduled:
 
-- **Graphics theme everywhere:** Stats week hero and Artist hero only have the Heat look; give them a Grain version so the Settings choice means something on every screen.
+- **Graphics theme everywhere:** the Heat/Grain choice should mean something on every hero — but as a material on each surface's own object, not the cover as grain (Review 2026-10-06 T2, POLISH batch 4).
 - **Taste portrait:** your taste as one halftone/heat image (genres + top artists shape a field in their colours), possibly on Your sound. Data-made graphic, NOIR's signature.
 - **Sleep timer:** only without UI noise (a quiet entry in the player menu).
 - **Rediscover hero** (History): a song played often but not heard for 3+ weeks. Dropped: too little history to show.

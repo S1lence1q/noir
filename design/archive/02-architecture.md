@@ -1,6 +1,6 @@
 # Application Architecture
 
-> **Type:** Reference · **Status:** Updated 2026-10-06 · **Reviewed:** 2026-10-06 · Shell model; the "legacy MusicPlayer overlay" it used to describe is gone.
+> ⚠️ **ARCHIVED 2026-10-06 — historical, not current.** The pre-build plan for the shell. Its open questions are all answered and several guesses are wrong today (volume is in the bar, `FluidBackground` is gone, sidebar navigation is built). What exists: `PROJECT_STATE.md` §4. State names (`landing`, `nowPlayingOpen`, tab ids): `HANDOFF.md`.
 
 Working architectural model for the UI redesign. This describes **intent and structure**, not final implementation details. Details will be refined as we build and validate screens.
 

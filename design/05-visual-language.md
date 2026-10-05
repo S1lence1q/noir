@@ -1,6 +1,6 @@
 # 05 — Visual language
 
-> **Type:** Rules · **Status:** Current (binding) · **Reviewed:** 2026-10-06 · Visual direction; change it only by a decision.
+> **Type:** Rules · **Status:** Current (binding) · **Reviewed:** 2026-10-06 · Visual direction; change it only by a decision. Slots and technique tables brought in line with the app on 2026-10-06 (see `REVIEW_2026-10-06.md` §4 for the full graphics map).
 
 **Status:** Locked direction (2026-09-27). Chosen from boards in `design/boards/`.
 **Decision:** Board A (Dither) is the base language + Board B's spray asterisk and spray wave + Board C only in the sidebar brand.
@@ -21,10 +21,10 @@ Everything graphic is made of grain: ordered dither, halftone, spray, film noise
 
 | Technique | Looks like | Used for |
 |-----------|-----------|----------|
-| **Dither** | 1-bit ordered dither / halftone of a real image (`Statue Dithering`, `Cloud`) | Mix covers, chart covers, playlist covers, artist hero, stats cards |
+| **Dither** | 1-bit ordered dither / halftone of a real image (`Statue Dithering`, `Cloud`) | Replay / stats cards, missing-art fallbacks for collections (D1). Mixes, charts and playlists moved to the symbol and creature below |
 | **Spray** | Solid form with dissolving, sprayed edges (`Pin fra Pins by you`, `Shape Pin`) | Asterisk mark (large) |
 | **Grain field** | Flat color field with visible noise | Background of dither covers only |
-| **Cinematic** | Existing plate wave photo | Sidebar brand only. |
+| **Cinematic** | Plate wave photo | Retired: the sidebar brand is the wordmark + vector mark. The JPEG is unused (cleanup in POLISH Review batch 12) |
 | **Heat** | A blurred shape mapped through a heat ramp (cream rim → peach → lavender core) on a cobalt grain field (ref: blurred figures on blue) | Data drawn as a form: Your sound › your week |
 | **Heat figure** | A small blurred creature (body + limbs) through the collection's world ramp, grain on top | User playlist covers: seeded by playlist id, one limb per ~3 songs (empty = egg), so it grows as you fill it |
 | **Mix symbol** | One spray-edged symbol that says what the mix is (for you = ring with a dot, rap = gold chain link, Nordic countries = their real crosses edge-to-edge, lo-fi = moon…; fixed fields spread over all seven colours), black or bone on one palette field — the Favorites recipe | Mixes and genres (`NoirMixCover`, map in `RULES`); unknown genres get an asterisk sibling. Gallery: Home with `?covers` |
@@ -74,11 +74,11 @@ Rules:
 
 | Slot | Graphic | Notes |
 |------|---------|-------|
-| Sidebar brand | Plate wave (keep) + asterisk | Unchanged; this works |
-| Collection covers (mix / playlist / chart / favorites) | Dither cover | Everywhere a collection is shown: cards, sidebar thumbnails, headers |
-| Artist hero | Dithered artist photo on a color field | Artist page header |
+| Sidebar brand | `N O I R` wordmark + vector asterisk | No image |
+| Collection covers | Mix/chart symbol, playlist creature, Favorites asterisk | Everywhere a collection is shown: cards, sidebar thumbnails, headers |
+| Artist hero | Real artist portrait beside a colour field (D1: real objects stay real) | Artist page header |
 | Now Playing | Artwork-derived atmosphere (blurred artwork + color wash) — **keep, user-approved 2026-09-27**. No spray wave (decision 005) | Fades in after the cover flight lands |
-| Home greeting | One dither object (e.g. top artist of the week, dithered) | Small, to the right of the greeting. Optional per day |
+| Home hero | One object on the playing song's palette field (today: the spray mark, turning slowly while playing) | The one big beat on Home; Heat/Grain changes its material, not the object (Review 2026-10-06, T2) |
 | Stats / Replay | Bone cards with dither images | Only here is Bone allowed |
 | Empty states + loading | Spray asterisk or halftone cloud | Low-key, centered |
 
@@ -88,8 +88,8 @@ Rules:
 
 What lands: a flat field + ONE simple, bold shape + grain (the playlist creature, the Favorites
 asterisk). Readable at 22 px and at 400 px. What doesn't: scenes — many parts, 3D shading,
-cover-derived colours, data squeezed into the picture. The Home hero is being chosen from
-three one-object candidates (song creature / the mark / liquid monogram).
+cover-derived colours, data squeezed into the picture. The Home hero uses the mark (chosen
+over the song creature and the liquid monogram).
 
 ## Rules
 
