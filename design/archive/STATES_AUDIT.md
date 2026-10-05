@@ -1,5 +1,7 @@
 # The six states: audit
 
+> ⚠️ **ARCHIVED 2026-10-06 — historical snapshot, not current.** Describes the app as it was when written. Current truth: offline, search-error and artist-error states now exist (`NoirStateNotice`, `useOnline`, `searchFailed`); the gaps listed here were closed. Remaining state gaps are tracked in `design/POLISH.md`.
+
 Read from the code (not every state was triggered in the browser). ✅ exists · ◐ partly · ✗ missing · – doesn't apply (local data only).
 
 | Screen | Empty | Loading | Partial | Error | Offline | Done |

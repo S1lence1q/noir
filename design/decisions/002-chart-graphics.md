@@ -1,5 +1,7 @@
 # 002 — Chart artwork graphics (deferred)
 
+> **Type:** Decision (ADR) · **Status:** see its own Status line · **Reviewed:** 2026-10-06 · Decisions are history by nature; the Status line says if it still binds.
+
 **Status:** Deferred — redesign in Figma before implementation.
 
 ## Problem

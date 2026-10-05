@@ -1,6 +1,8 @@
 # 07 — Roadmap
 
-**Status:** Current (2026-09-27). Replaces the phase list in `04-north-star.md` (its "big goal" still stands).
+> ⚠️ **ARCHIVED 2026-10-06 — historical snapshot, not current.** Describes the app as it was when written. Current truth: every phase here is done (see `design/archive/tickets/README.md` for the ticket log); what is left lives in `design/POLISH.md`.
+
+**Status when written:** Current (2026-09-27). Replaces the phase list in `04-north-star.md` (its "big goal" still stands).
 
 ## Tracks
 

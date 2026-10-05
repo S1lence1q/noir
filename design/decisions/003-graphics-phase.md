@@ -1,6 +1,8 @@
 # 003 — Graphics phase (after shell)
 
-**Status:** Started, not locked. Do **after** player-in-canvas unless a placement bug is blocking. See [04-north-star.md](../04-north-star.md) Phase 2.
+> **Type:** Decision (ADR) · **Status:** see its own Status line · **Reviewed:** 2026-10-06 · Decisions are history by nature; the Status line says if it still binds.
+
+**Status:** Started, not locked. Do **after** player-in-canvas unless a placement bug is blocking. See [archive/04-north-star.md](../archive/04-north-star.md) (archived) Phase 2.
 
 ## Where we are now
 

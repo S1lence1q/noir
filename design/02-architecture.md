@@ -1,5 +1,7 @@
 # Application Architecture
 
+> **Type:** Reference · **Status:** Updated 2026-10-06 · **Reviewed:** 2026-10-06 · Shell model; the "legacy MusicPlayer overlay" it used to describe is gone.
+
 Working architectural model for the UI redesign. This describes **intent and structure**, not final implementation details. Details will be refined as we build and validate screens.
 
 ## High-level model
@@ -18,18 +20,19 @@ Working architectural model for the UI redesign. This describes **intent and str
 │  └────────────────────────────────────────────────┘  │
 └─────────────────────────────────────────────────────┘
 
-              ↓ expand (target — Phase 1)
+              ↓ expand (built)
 
-Same shell. Canvas becomes now-playing. Do not cover the window.
+Same shell. Canvas becomes now-playing. The window is never covered.
 
-Today (legacy): `ready` mounts MusicPlayer over the entire app. See [04-north-star.md](./04-north-star.md).
+The audio engine is `components/PlaybackEngine.tsx` (hidden, always mounted); the old full-window
+`MusicPlayer` overlay was deleted in October 2026.
 ```
 
 See [decisions/000-shell-vs-player.md](./decisions/000-shell-vs-player.md) for the rationale behind shell-first as our current hypothesis.
 
 ## App shell
 
-The shell is the foundation of Elva — not the fullscreen player.
+The shell is the foundation of NOIR — not the fullscreen player.
 
 ### Zones
 
@@ -83,19 +86,18 @@ Visible when a track is active and the user is browsing the app.
 
 Should feel like application chrome — solid, integrated — not a floating glass pill.
 
-### Expanded player (target)
+### Expanded player (built)
 
-Now-playing **in the canvas**. Sidebar and compact bar stay. Same app, deeper view.
-
-The existing `MusicPlayer` is still a full-window overlay (`appState === 'ready'`). That is the next structural change, not a visual restyle of glass/WebGL first.
+Now-playing **in the canvas** (`NoirNowPlayingView`). Sidebar and compact bar stay. Same app, deeper view.
+The cover flies between bar and canvas as one shared element (`layoutId="np-cover"`).
 
 ### Mode switching
 
-- **Play a track** → start in shell with compact player (hypothesis; today auto-expands to fullscreen)
-- **Expand** → transition to existing fullscreen player
-- **Collapse** → return to shell with playback continuing
+- **Play a track** → stays in the shell; the compact bar shows it
+- **Expand** → Now Playing in the canvas (cover flight)
+- **Collapse** → back to the page you were on, playback continuing
 
-The codebase already has partial support for this (`landing` / `ready` states, hidden mounted player, `LandingMiniPlayerPill`). The redesign formalizes shell as primary and fullscreen as optional depth.
+State names in code are legacy: `landing` = shell, `nowPlayingOpen` = expanded, tabs `search` (Home) / `discover` / `myhub` (Library) / `settings`.
 
 ## Content pages
 

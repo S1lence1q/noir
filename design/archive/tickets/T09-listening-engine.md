@@ -1,4 +1,6 @@
 # T09 — Listening events + taste profile
+
+> ⚠️ **ARCHIVED 2026-10-06 — historical snapshot, not current.** Describes the app as it was when written. Current truth: this is a finished ticket's original spec; check the code and `PROJECT_STATE.md` for what exists.
 **Phase:** 6 · **Depends on:** — (can run in parallel with everything) · **Golden sample:** — · **Size:** M
 
 ## Goal

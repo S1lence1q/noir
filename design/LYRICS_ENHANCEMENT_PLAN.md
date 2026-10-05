@@ -1,4 +1,6 @@
 # NOIR — Lyrics Engine Enhancement & Synced Lyrics Roadmap
+
+> **Type:** Reference · **Status:** §0 current, rest historical · **Reviewed:** 2026-10-06 · Read §0 and §0b only; §1+ is the original (Gemini) plan, partly superseded.
 **Document Version:** 1.0.0  
 **Target Reviewer:** AI Architect / Senior Full-Stack Engineer  
 **Scope:** Architecture, Data Providers, Title Sanitization, Music Video Desync Solutions, and Multi-Provider Fallback.

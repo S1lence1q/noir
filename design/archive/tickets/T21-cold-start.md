@@ -1,4 +1,6 @@
 # T21 — Cold start (pick 3 artists)
+
+> ⚠️ **ARCHIVED 2026-10-06 — historical snapshot, not current.** Describes the app as it was when written. Current truth: this is a finished ticket's original spec; check the code and `PROJECT_STATE.md` for what exists.
 **Phase:** 15 · **Depends on:** T09, T10, T12 · **Golden sample:** empty Next up / Favorites cover · **Size:** M
 
 ## Goal

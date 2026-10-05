@@ -1,6 +1,8 @@
 # ADR 000: Shell-first vs player-centric architecture
 
-**Status:** Validated for shell. **Superseded for expand behavior** — see [04-north-star.md](../04-north-star.md) Phase 1.  
+> **Type:** Decision (ADR) · **Status:** see its own Status line · **Reviewed:** 2026-10-06 · Decisions are history by nature; the Status line says if it still binds.
+
+**Status:** Validated for shell. **Superseded for expand behavior** — see [archive/04-north-star.md](../archive/04-north-star.md) (archived) Phase 1.  
 **Date:** 2026-03-02 (updated 2026-09-03)
 
 ## Context

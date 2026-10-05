@@ -1,5 +1,7 @@
 # 08 — Craft: states, copy, motion, micro-interactions
 
+> **Type:** Rules · **Status:** Current (binding) · **Reviewed:** 2026-10-06 · States, copy, motion, checklist.
+
 **Status:** Standard (2026-09-27). Every ticket must pass the checklist at the bottom.
 
 This is what makes the app feel "thought through". It is not polish for later; it ships with every feature.

@@ -1,5 +1,7 @@
 # 05 — Visual language
 
+> **Type:** Rules · **Status:** Current (binding) · **Reviewed:** 2026-10-06 · Visual direction; change it only by a decision.
+
 **Status:** Locked direction (2026-09-27). Chosen from boards in `design/boards/`.
 **Decision:** Board A (Dither) is the base language + Board B's spray asterisk and spray wave + Board C only in the sidebar brand.
 

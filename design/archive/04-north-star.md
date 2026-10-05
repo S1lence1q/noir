@@ -1,7 +1,9 @@
 # 04 — North star and roadmap
 
-**Status:** Current product goal (2026-09-03)  
-**Use with:** [HANDOFF.md](./HANDOFF.md), [01-principles.md](./01-principles.md)
+> ⚠️ **ARCHIVED 2026-10-06 — historical snapshot, not current.** Describes the app as it was when written. Current truth: goal in `design/01-principles.md` and `PROJECT_STATE.md` §1; open work in `design/POLISH.md`. Its phase list was replaced by `07-roadmap.md` and is all done.
+
+**Status when written:** Current product goal (2026-09-03)  
+**Use with:** [HANDOFF.md](../HANDOFF.md), [01-principles.md](../01-principles.md)
 
 ## The big goal
 

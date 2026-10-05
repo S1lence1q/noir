@@ -1,4 +1,6 @@
 # T04 — Playlists redesign
+
+> ⚠️ **ARCHIVED 2026-10-06 — historical snapshot, not current.** Describes the app as it was when written. Current truth: this is a finished ticket's original spec; check the code and `PROJECT_STATE.md` for what exists.
 **Phase:** 4 · **Depends on:** T01, T02, T03, T06 · **Golden sample:** chart page layout (`NoirDetailOverlay` / chart view) · **Size:** L (may be split into T04a page, T04b create/rename, T04c drag)
 
 ## Goal

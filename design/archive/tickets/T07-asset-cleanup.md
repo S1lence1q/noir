@@ -1,5 +1,7 @@
 # T07 — Asset cleanup
 
+> ⚠️ **ARCHIVED 2026-10-06 — historical snapshot, not current.** Describes the app as it was when written. Current truth: this is a finished ticket's original spec; check the code and `PROJECT_STATE.md` for what exists.
+
 > **Status:** **DONE.** Plate wave / cloud under `src/assets/noir/`; cinematic JPEG gone; legacy `DiscoverView` + `top_hits_*.png` removed (Discover is only `NoirDiscoverView`). Keep `atmosphere-warm.jpeg` (fallback + Stats). Untracked originals stay untracked.
 **Phase:** 3 · **Depends on:** T06 · **Golden sample:** — · **Size:** S
 

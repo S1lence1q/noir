@@ -1,5 +1,7 @@
 # Design Principles
 
+> **Type:** Reference · **Status:** Current · **Reviewed:** 2026-10-06 · Creative north star; stable.
+
 ## North star
 
 **A precise music application wrapped around expressive visual worlds.**

@@ -1,5 +1,7 @@
 # Tickets
 
+> ⚠️ **ARCHIVED 2026-10-06 — historical snapshot, not current.** Describes the app as it was when written. Current truth: ticket status below is frozen at 2026-10-03 and partly wrong (e.g. T22 is done). The workflow it describes (one ticket per chat) is still a good pattern for small tasks; open work lives in `design/POLISH.md`.
+
 One ticket = one chat = one focused change (1–4 files ideally).
 
 ## Rules for the implementing model

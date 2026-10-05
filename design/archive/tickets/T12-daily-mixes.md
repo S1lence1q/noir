@@ -1,4 +1,6 @@
 # T12 — Daily mixes + Home shelf
+
+> ⚠️ **ARCHIVED 2026-10-06 — historical snapshot, not current.** Describes the app as it was when written. Current truth: this is a finished ticket's original spec; check the code and `PROJECT_STATE.md` for what exists.
 **Phase:** 9 · **Depends on:** T06, T09, T10 · **Golden sample:** dither covers · **Size:** L
 
 ## Goal

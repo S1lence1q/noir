@@ -1,5 +1,7 @@
 # 005 — No spray wave in Now Playing
 
+> **Type:** Decision (ADR) · **Status:** see its own Status line · **Reviewed:** 2026-10-06 · Decisions are history by nature; the Status line says if it still binds.
+
 **Status:** Decided (2026-09-27). Idea parked, not deleted.
 
 ## What happened

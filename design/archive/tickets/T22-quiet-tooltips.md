@@ -1,4 +1,6 @@
 # T22 — Quiet tooltips (search + deferred help copy)
+
+> ⚠️ **ARCHIVED 2026-10-06 — historical snapshot, not current.** Describes the app as it was when written. Current truth: this is a finished ticket's original spec; check the code and `PROJECT_STATE.md` for what exists.
 **Phase:** later · **Depends on:** — · **Golden sample:** — · **Size:** M
 
 ## Goal

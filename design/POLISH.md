@@ -1,5 +1,7 @@
 # POLISH — the single punch list
 
+> **Type:** State + Rules · **Status:** Current (kept true on every fix) · **Reviewed:** 2026-10-06
+
 *Owner: Opus (creative direction). Last updated: 2026-10-04.*
 Single source of truth for "not done yet". Tickets are for features; this is for finish.
 Severity: 🔴 broken · 🟡 feels off · ⚪ finish. Check a box only when the surface meets the Definition of Done.

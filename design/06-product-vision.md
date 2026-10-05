@@ -1,11 +1,13 @@
 # 06 — Product vision: from player to personal music experience
 
+> **Type:** Reference · **Status:** Largely realized · **Reviewed:** 2026-10-06 · The engine/features it describes exist; see `PROJECT_STATE.md` for what is built.
+
 **Status:** Direction (2026-09-27).
 **Constraints:** Personal project. Browser only (no Electron). Zero running costs. Local-first; everything stored in the browser.
 
 ## The goal
 
-Today: a player that can play music and show a chart.
+Then (2026-09-27): a player that could play music and show a chart. (Since built; see `PROJECT_STATE.md`.)
 Target: an app that **knows you** — it continues when the queue ends, suggests artists like the ones you love, builds mixes for you, and shows you your listening. Like Spotify's Home/Discover: one coherent experience that *does something*.
 
 ## The engine (invisible, but everything depends on it)

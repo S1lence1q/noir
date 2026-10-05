@@ -1,4 +1,6 @@
 # T14 — Now Playing: one object, not two
+
+> ⚠️ **ARCHIVED 2026-10-06 — historical snapshot, not current.** Describes the app as it was when written. Current truth: this is a finished ticket's original spec; check the code and `PROJECT_STATE.md` for what exists.
 **Phase:** 10 · **Depends on:** T07 (glow removed) · T10 only for part C · **Golden sample:** motion tokens + empty Next up · **Size:** M (A+B), S (C), later (D)
 
 ## Goal

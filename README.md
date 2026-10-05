@@ -91,3 +91,9 @@ Works on my machine 👍
 ---
 
 **[⬆ Back to top](#noir)**
+
+---
+
+## Project docs
+
+Design rules, current state and the open punch list live in [`design/`](./design/README.md) (start there; it says which documents are current). Rules for AI sessions are in [`CLAUDE.md`](./CLAUDE.md); the build state is in [`PROJECT_STATE.md`](./PROJECT_STATE.md).

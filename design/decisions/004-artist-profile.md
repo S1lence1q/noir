@@ -1,5 +1,7 @@
 # 004 — Artist profile: speed + correct identity
 
+> **Type:** Decision (ADR) · **Status:** see its own Status line · **Reviewed:** 2026-10-06 · Decisions are history by nature; the Status line says if it still binds.
+
 **Status:** Implemented in client (2026-09-27) — `services/artistIdentity/*`, Popular-first profile load, identity-keyed SWR discography cache, disambiguation UI. Backend cache still optional (see artist identity plan Fase 3).  
 **User pain:** Opening an artist (e.g. search “Kundo” → profile) still feels slow, and we still **guess** whether it is the right artist profile. That guessing is exhausting; identity confidence matters as much as load time.
 

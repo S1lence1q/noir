@@ -1,27 +1,28 @@
-# NOIR — Agent handoff
+# NOIR — Handoff
 
-Read this first in a new chat.
+> **Type:** Rules · **Status:** Current · **Reviewed:** 2026-10-06 · Rewritten 2026-10-06: the old "what is done / next" lists are gone (see `PROJECT_STATE.md` §4 and `POLISH.md`).
 
-**If you were given a ticket:** read `tickets/README.md` (rules) and then only that ticket. The ticket links to the docs you need.
+**Read this first in a new chat.** Then, depending on the job:
 
-**If you are the creative director / planning / reviewing:** this file → `tickets/README.md` (status + owners) → `05-visual-language.md` → `08-craft.md` → `06-product-vision.md` → `07-roadmap.md` → `09-surface-audit.md`.
+- **Building or fixing something:** `POLISH.md` (what is open + binding decisions D1–D5) → `05-visual-language.md` → `08-craft.md`.
+- **Reviewing / directing design:** also `REVIEW_BRIEF.md`.
+- **Wondering whether a doc is current:** `design/README.md` (status table + upkeep rules). Anything under `archive/` is history.
 
 ## Product
 
-**NOIR** is the UI identity. The repo is still `Elva-redesign`; playback stack is Elva. Do not put "Elva" in chrome.
+**NOIR** is the UI identity. The repo is still `Elva-redesign`; the playback stack is inherited from Elva. Do not put "Elva" in chrome.
 
 **North star:** a precise music app wrapped around expressive visual worlds. Clean black UI; graphic objects made of grain, generated from the music itself. Aiming for Spotify-level Home/Discover (personal, alive), not just a player + a chart.
 
-**Constraints:** personal project, **browser only** (no Electron), zero running costs, local-first.
+**Constraints:** personal project, **browser only** (no Electron build in use), zero running costs, local-first.
 
-## How we work (user preferences — important)
+## How we work
 
-- User speaks Danish; answer in Danish. UI copy is English.
-- **Creative director model (Opus) builds the hard/visual work** (graphics, animation, UX-heavy screens). Cheaper models (Luna/Grok) get mechanical, clearly-specced tickets. See owners in `tickets/README.md`.
-- **Save limit:** user takes screenshots themselves. Do not run the browser. Be economical; read only what you need.
-- Build (`npm run build`) after every change; **commit after every finished step** (user has allowed commits).
-- **Never `git add src`** — `src/Plate Wave Recreation Image.jpeg`, `src/abstract cloud like form.jpeg` are untracked originals and must stay untracked. (`src/Cinematic Dark Music Background.jpeg` was deleted in T07; its only copy is `src/assets/noir/atmosphere-warm.jpeg` — never delete that file.) Stage `src/app src/styles design` explicitly.
-- User reacts to screenshots; iterate quickly. When something "feels off", assume a real problem and find the cause.
+- The user speaks Danish; answer in Danish. UI copy is English.
+- **Opus leads design and makes the call** (graphics, animation, UX-heavy screens); decide, don't list options. Smaller models get tightly specced, mechanical tasks.
+- **Verify in the browser** (`localhost:5173`, usually already running). Front the pane and check `document.visibilityState` before measuring or taking screenshots — a hidden pane throttles animations and produces false "slow/blank" findings. Measure motion by sampling in JS, not by screenshot.
+- `npm run typecheck` and `npm run build` before every commit; commit each verified chunk with **explicit paths**; **never push** unless the user says so.
+- When something "feels off", assume a real problem and find the cause.
 
 ## User taste learned (honor these)
 
@@ -36,39 +37,16 @@ Read this first in a new chat.
 - **Similar artists** do **not** live permanently under the NP title block (parked; revisit artist-page / on-demand).
 - Closing NP: fade title/queue/atmosphere immediately (`useIsPresent`); keep cover flight slot intact (no CSS transform/filter on `layoutId="np-cover"`; AppShell exit opacity stays 1).
 
-## What is done (2026-09-27)
+### Graphics taste (learned by trial and rejection, 2026-09-30 → 10-02)
 
-Shell, player-in-canvas, compact bar, Cmd+K search, queue flow, local files (earlier work), plus this session:
-
-- **Design system docs:** `05`–`09`, tickets T01–T14, boards in `design/boards/`, references mapped
-- **Golden samples:** `NoirMark` (asterisk), `NoirToast` + `noirToast()`, inline volume in the bar, empty Next up with Add 10 / Shuffle all + Undo
-- **T05 / T05b:** Empty Next up (golden). Next up header Shuffle/Clear + Playing from under header. Queue ends soon toast above compact bar (NP open or closed); Settings autoplay ask/on/off; Keep playing → radio.
-- **T01** grid/type/accent; song-row grid scoped to `.noir-song-grid`
-- **T06 dither covers:** `NoirDitherCover` + `utils/ditherCover.ts`
-- **T04 playlists:** `playlistStore`, `NoirUserPlaylistPage` (rename, whole-row drag, add panel, fly-to-list). Drag settle restored (scale 1.02 + 120 ms layout; don't set `layout: { duration: 0 }` again)
-- **T08** Mark: sidebar + Library empty spray + search loading spin
-- **T09–T12, T11:** listening/taste, musicGraph, radio/autoplay, daily mixes + Home
-- **T14 A+B:** cover flight bar ↔ canvas; bar identity hidden while open; atmosphere after landing
-- **T14 C:** `Playing from {source}` (Popular from artist). Soft Shuffle. **Lyrics beside cover** (`L` / meta link). **Queue bar button toggles** Next up rail. Similar parked; D parked.
-- **T17:** Library **Your sound** (week/month minutes, top artists/tracks, clock, streak) + **NOIR Replay** (Bone story cards + Save image)
-- **T21:** Cold start — Home **Pick 3 artists** (DK chart + search) seeds taste so mixes/Discover aren’t empty
-- **Home:** greeting + Continue + dithered object, Jump back in, library shelf, artist circles
-- **Discover:** taste feed shelves + chart cards (no redundant Top 10 under Charts)
-- **Artist page:** dithered poster, Popular, dedupe; identity via Last.fm/MusicBrainz/Deezer; reopen same profile does not reload
-- **Compact bar:** Close fades on the left (does not steal cover slot); queue opens only when closed; title/artist underline scoped separately
-- **T07:** Asset cleanup **DONE** — legacy Discover + `top_hits_*.png` removed; slot graphics under `src/assets/noir/`.
-- **Browser tab:** title `NOIR` + asterisk favicon (`public/favicon.svg`, linked from `index.html`).
-- **⌘N** new playlist + listed in shortcuts map
-- **Deploy:** GitHub Pages via `.github/workflows/deploy.yml` on push to `main` → live at https://noir.arkivet.xyz/ (repo `S1lence1q/noir`). Needs repo secret `VITE_LASTFM_API_KEY` (optional `VITE_YOUTUBE_API_KEY`). **Elva** is frozen at `S1lence1q/elva` → https://elva.arkivet.xyz/ (pre-NOIR). Do not push NOIR work to `elva`. Charts on Pages: baked at build (`scripts/prefetch-charts.mjs` → `public/charts/`); Apple RSS has no browser CORS. Deezer on Pages: JSONP (Vite `/deezer` proxy is dev-only).
-
-## Next (in order)
-
-1. Polish Stats / Replay from screenshots (tags shelf later; richer Replay art) — atmosphere parked.
-2. Parked later: Similar artists (artist page / on-demand), spray wave (decision 005), NP graphic slot (T14 D).
+- **What works:** ONE simple bold shape on a flat colour field with grain, readable at 22 px (the playlist creature, the Favorites asterisk, the seed sign on first run). Data-made graphics that mean something: Your sound's heat week and halftone listening clock ("something others don't have").
+- **What was rejected:** multi-part "scenes" (24 h heat line as hero, 3D plate wave, dither ribbon, halftone river, glow strands); a palette-colour "plate" or halftone bloom behind a real cover on Now Playing (it stays dark, led by the cover); borrowing one surface's graphic for another ("stolen" — each surface gets its own object); banners for mixes (read as a whole category, saved for a future browse page); six saturated squares in a row ("loud").
+- **Home:** calm, ONE big graphic beat (the hero); richness comes from real cover art, not more generated graphics. **Motion is slow and soft**; fast or jumpy animation was rejected. Hover motion goes on an inner element, never the hit target (moving it made hover flicker).
+- **Decisions:** when several options are good, the user wants a decision with a reason, not another list.
 
 ## Do / don't
 
-**Do:** `--noir-*` tokens; `MOTION` tokens + `withReducedMotion`; copy in `strings.ts`; toasts with Undo for reversible actions; one graphic beat per screen; keep `MusicPlayer` mounted (audio engine).
+**Do:** `--noir-*` tokens; `MOTION` tokens + `withReducedMotion`; copy in `strings.ts`; toasts with Undo for reversible actions; one graphic beat per screen; keep `PlaybackEngine` mounted (audio engine).
 
 **Don't:** glassmorphism/backdrop blur; opaque grey surfaces; editorial type; paste JPEG graphics; text printed on covers; AnimatePresence exit-waits around shared-layout elements (caused a double title); `overflow: hidden` on ancestors of flying elements (clipped the cover flight); fade the whole NP layer on exit (kills cover flight — fade chrome only).
 
@@ -80,16 +58,20 @@ Shell, player-in-canvas, compact bar, Cmd+K search, queue flow, local files (ear
 | Views | `src/app/components/shell/noir/*` (Home, Discover, Library, UserPlaylistPage, PlaylistView, ArtistView, NowPlaying, Settings, SearchPalette) |
 | Graphics | `NoirDitherCover.tsx`, `NoirFavoritesCover.tsx`, `NoirMark.tsx`, `utils/ditherCover.ts` |
 | Feedback | `NoirToast.tsx` (`noirToast`), `utils/hudUtils.ts` (legacy forwarder) |
-| Data | `utils/playlistStore.ts`, `utils/elvaStorage.ts`, `utils/localTrackStorage.ts`, `services/listening/*`, `services/musicGraph/*`, `services/discover/discoverFeed.ts`, `services/mixes/dailyMixes.ts`, `services/radio/buildRadio.ts`, `services/artistIdentity/*` |
+| Data | `utils/playlistStore.ts`, `utils/noirStorage.ts`, `utils/localTrackStorage.ts`, `services/listening/*`, `services/musicGraph/*`, `services/discover/discoverFeed.ts`, `services/mixes/dailyMixes.ts`, `services/radio/buildRadio.ts`, `services/artistIdentity/*` |
 | Lyrics | `hooks/useLyrics.ts`, `utils/lyricsUtils.ts`, `shell/noir/NoirLyricsColumn.tsx` (beside cover in NP) |
 | Stats / Replay | `services/listening/statsSummary.ts`, `shell/noir/NoirStatsView.tsx`, `NoirReplayStory.tsx` (Library → Your sound) |
 | Tokens / motion / copy | `src/styles/noir-shell.css`, `utils/motionPresets.ts`, `constants/strings.ts` |
 | Orchestration | `src/app/App.tsx` (listens to `noir-open-favorites`, `noir-open-playlist`, `elva-open-search-palette`) |
-| Hidden audio engine | `src/app/components/MusicPlayer.tsx` |
+| Hidden audio engine | `src/app/components/PlaybackEngine.tsx` + `hooks/usePlaybackCore.ts` |
 
-## State names (legacy)
+## State names (legacy, still in code)
 
 `landing` = shell · `nowPlayingOpen` = expanded player in canvas · tabs: `search` (Home), `discover`, `myhub` (Library), `settings`.
+
+## Deploy
+
+**Deploy:** GitHub Pages via `.github/workflows/deploy.yml` on push to `main` → live at https://noir.arkivet.xyz/ (repo `S1lence1q/noir`). Needs repo secret `VITE_LASTFM_API_KEY` (optional `VITE_YOUTUBE_API_KEY`). **Elva** is frozen at `S1lence1q/elva` → https://elva.arkivet.xyz/ (pre-NOIR). Do not push NOIR work to `elva`. Charts on Pages: baked at build (`scripts/prefetch-charts.mjs` → `public/charts/`); Apple RSS has no browser CORS. Deezer on Pages: JSONP (Vite `/deezer` proxy is dev-only).
 
 ## Standing user decisions
 

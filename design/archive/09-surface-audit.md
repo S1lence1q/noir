@@ -1,6 +1,8 @@
 # 09 — Surface audit
 
-**Status:** 2026-09-27. Based on screenshots in `design/audit/Noir/`.
+> ⚠️ **ARCHIVED 2026-10-06 — historical snapshot, not current.** Describes the app as it was when written. Current truth: Home, Discover, Library, playlists, Now Playing, Settings and the artist page have all been redone since 2026-09-27. Screens are described in `PROJECT_STATE.md` §4; open finish work in `design/POLISH.md`.
+
+**Status when written:** 2026-09-27. Based on screenshots in `design/audit/Noir/`.
 **Verdicts:** KEEP · POLISH · REDESIGN · KILL
 
 ## The big picture (applies everywhere)

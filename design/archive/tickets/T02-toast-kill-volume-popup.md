@@ -1,4 +1,6 @@
 # T02 — Toast system + kill volume popup
+
+> ⚠️ **ARCHIVED 2026-10-06 — historical snapshot, not current.** Describes the app as it was when written. Current truth: this is a finished ticket's original spec; check the code and `PROJECT_STATE.md` for what exists.
 **Phase:** 2 · **Depends on:** — · **Golden sample:** THIS IS ONE (built by Opus) · **Size:** M
 
 ## Goal

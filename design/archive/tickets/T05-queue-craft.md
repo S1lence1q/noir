@@ -1,5 +1,7 @@
 # T05 — Queue craft: empty queue + "queue ends soon"
 
+> ⚠️ **ARCHIVED 2026-10-06 — historical snapshot, not current.** Describes the app as it was when written. Current truth: this is a finished ticket's original spec; check the code and `PROJECT_STATE.md` for what exists.
+
 > **Status:** **DONE.** Empty Next up (golden). Next up header: `Next up · N` + Shuffle / Clear + `Playing from {source}` under header. Queue ends soon: toast-card above compact bar (works with NP closed); autoplay ask/on/off in Settings; Keep playing → radio append (T11).
 **Phase:** 5 · **Depends on:** T02 · **Golden sample:** THIS IS ONE (built by Opus) · **Size:** M
 
