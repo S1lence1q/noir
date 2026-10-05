@@ -32,19 +32,25 @@ function titleMatchesExpected(videoTitle: string, expectedTitle: string): boolea
   return matched >= Math.max(1, Math.ceil(words.length * 0.75));
 }
 
+/** Whole-word phrase match: "drakee" must not pass for "drake" (impostor uploaders). A trailing VEVO is the label's own suffix. */
+function containsPhrase(haystack: string, needle: string): boolean {
+  const words = ` ${haystack.replace(/(\w)vevo\b/g, '$1 vevo')} `;
+  return words.includes(` ${needle} `);
+}
+
 function artistMatchesExpected(videoArtist: string, expectedArtist: string): boolean {
   const video = normalizeForTitleMatch(videoArtist);
   if (!video) return false;
 
   const primary = normalizeForTitleMatch(getPrimaryArtist(expectedArtist));
-  if (primary && video.includes(primary)) return true;
+  if (primary && containsPhrase(video, primary)) return true;
 
   const featured = expectedArtist
     .split(/\s*(?:,|&| x | feat\.? | ft\.? | featuring )\s*/i)
     .map((p) => normalizeForTitleMatch(p.trim()))
     .filter((n) => n.length > 1);
 
-  return featured.some((n) => video.includes(n));
+  return featured.some((n) => containsPhrase(video, n));
 }
 
 function buildChartResolveQuery(expected: Pick<SearchResult, 'title' | 'artist'>): string {
