@@ -21,6 +21,7 @@ Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who
 - [ ] 🔴 Discover Spotlight at 1024 px: copy column is 0 px wide (title, Play, Open invisible). Below 1200 px stack Spotlight full width with the two chart rows under it.
 - [ ] 🟡 History day headings use the browser locale ("søndag"): `NoirHistoryView.tsx:33–34` → `'en-GB'`; check `favoriteUtils.ts:71` too.
 - [ ] ⚪ Cold start: disabled "Start listening" is full white; disabled = white-alpha .1 fill, tertiary text.
+- [ ] 🔴 Wrong recording: on the live site a cold-start station played an AI/impostor version of Drake's "One Dance" (user, 2026-10-06). Checked: the real video (`4IbRT6Vfl_U`, uploader "Drake") is the top Piped result; an impostor channel "Drakee" ("One Dance", 174 s) also answers, and `artistMatchesExpected` in `utils/chartPlaybackUtils.ts` matches by substring (`"drakee".includes("drake")`), so impostor uploaders pass the artist check. First log which video id the station played (sessionStorage trace) to confirm the path, then require a whole-word artist match (or uploader = artist / "- Topic" / VEVO) before a candidate can win. Don't use the Deezer length as the tie-breaker: Deezer says 174 s, the real YouTube upload is 227 s, which would favour the impostor.
 
 **2 · Playing state everywhere** (M, Sonnet)
 - [ ] 🟡 Mark the playing row on artist Popular, Favorites, user playlists, History, Jump back in and search results (only chart/mix/album pages do today); hero play buttons (artist, Favorites, playlist) show pause when their collection is the `queueSource`.
@@ -46,7 +47,7 @@ Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who
 
 **7 · Home calm pass** (S, Opus)
 - [ ] 🟡 One fixed section order (Jump back in · Because you play · Your mixes · Latest from artists you play · Artists you play); daypart changes only the greeting.
-- [ ] ⚪ Remove "Your library" (repeats the sidebar) — **ask the user first**, it edits the 2026-10-02 Home list.
+- [ ] ⚪ Keep "Your library" (user, 2026-10-06: Home is visited more than Library, so it's the place to show your collection) but make it more than a sidebar copy: order by last played / last changed, drop the New playlist tile unless you have no playlists (the sidebar + covers it), and after batch 8 include followed artists and saved albums so it becomes your library at a glance.
 - [ ] 🟡 Shelves: quiet ‹ › edge buttons on shelf hover, smooth one-page scroll (mouse users can't scroll them today).
 - [ ] ⚪ "Start listening" empty card: copy to `strings.home`, scaffold type (no uppercase-tracked label, no 2.35 rem heading); fix the stale "line grows from midnight" comment.
 
@@ -71,7 +72,7 @@ Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who
 - [ ] ⚪ Dead graphics: `NoirGraphicAccent` is imported in `NoirLibraryView` but never rendered; it is the only user of `assets/noir/brand-plate-wave.jpeg`, `empty-halftone-cloud.jpeg`, `brand-spray-asterisk.png`. Delete the component, the import and the three files.
 
 **13 · First-song safety** (S, Sonnet)
-- [ ] 🟡 Cold start: in the app pane the station built and the first song sat paused with no message. Verify on noir.arkivet.xyz in Chrome; if real, show "Your station is ready · Play" when playback isn't running 2 s after a user-started station.
+- [x] ~~🟡 Cold start: first song sat paused~~ — user checked on noir.arkivet.xyz in a private Chrome window (2026-10-06): it starts by itself. It was the app pane's autoplay policy. Nothing to build.
 
 **14 · Collection parity + cover flight** (M, Opus)
 - [ ] ⚪ Favorites and playlist pages share header and columns: no "PLAYLIST" eyebrow, Sort (Custom / Recently added / Title / Artist), Date added, duration.
