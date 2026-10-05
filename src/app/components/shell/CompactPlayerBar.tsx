@@ -305,12 +305,17 @@ export function CompactPlayerBar({
         </AnimatePresence>
         {!expanded && (
         <div className="flex min-w-0 items-center gap-1">
-          <button
-            type="button"
-            onClick={onExpand}
-            className="noir-compact-now group noir-focus-ring"
-            aria-label={strings.compact.openNowPlaying}
-          >
+          {/* A div, not a button: the artist link below is a button of its own, and buttons can't nest.
+              The cover and the title each open Now Playing; the title's hit area is stretched over the
+              whole text block (see .noir-compact-open), the artist button sits above it. */}
+          <div className="noir-compact-now group">
+            <button
+              type="button"
+              onClick={onExpand}
+              tabIndex={-1}
+              aria-hidden
+              className="noir-compact-art-button"
+            >
             <motion.span
               layoutId={reduced ? undefined : 'np-cover'}
               // Mount / presence only — playback ticks must not restart the flight (see NP cover).
@@ -351,6 +356,7 @@ export function CompactPlayerBar({
               </AnimatePresence>
               <span className="noir-compact-art-hint" aria-hidden />
             </motion.span>
+            </button>
             <motion.span
               className="noir-compact-meta relative"
               initial={returningFromExpanded ? (reduced ? { opacity: 0 } : { opacity: 0, x: -6 }) : false}
@@ -372,7 +378,14 @@ export function CompactPlayerBar({
                   }
                   transition={{ duration: reduced ? 0.12 : 0.28, ease: EASE_PREMIUM }}
                 >
-                  <span className="noir-compact-title">{song.title}</span>
+                  <button
+                    type="button"
+                    onClick={onExpand}
+                    className="noir-compact-title noir-compact-open noir-focus-ring"
+                    aria-label={`${strings.compact.openNowPlaying}: ${song.title}`}
+                  >
+                    {song.title}
+                  </button>
                   {onOpenArtist ? (
                     <button
                       type="button"
@@ -391,7 +404,7 @@ export function CompactPlayerBar({
                 </motion.span>
               </AnimatePresence>
             </motion.span>
-          </button>
+          </div>
           {onStartRadio && (
             <button
               type="button"

@@ -72,6 +72,36 @@
   text-align: left;
 }
 
+/* The cover is a mouse-only button around the shared-element cover (the title button is the keyboard one). */
+.noir-compact-art-button {
+  display: flex; /* blockifies the cover span, so its 64px box applies as it did as a flex item */
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 0;
+  cursor: pointer;
+}
+
+/* Title button: reads as plain text, its hit area covers the whole text block (stretched link). */
+.noir-compact-open {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.noir-compact-open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.noir-compact-meta .noir-compact-artist {
+  position: relative;
+  z-index: 1;
+}
+
 .noir-compact-art-wrap {
   position: relative;
   height: 64px;
