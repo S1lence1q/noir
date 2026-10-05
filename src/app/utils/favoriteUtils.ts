@@ -68,7 +68,7 @@ export function formatFavoritedAt(at: number, now = Date.now()): string {
     return n === 1 ? '1 day ago' : `${n} days ago`;
   }
 
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat('en-GB', {
     month: 'short',
     day: 'numeric',
     year: delta > 300 * day ? 'numeric' : undefined,

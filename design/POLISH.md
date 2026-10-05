@@ -19,7 +19,7 @@ Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who
 **1 · Correctness** (S, Sonnet)
 - [x] 🔴 Sidebar keeps a playlist `aria-current="page"` on Home/Discover/Settings after you visited it: `App.tsx:1599` passes `libraryOpenPlaylistId` regardless of tab. Pass it only when `activeTab === 'myhub'` and no overlay is open.
 - [ ] 🔴 Discover Spotlight at 1024 px: copy column is 0 px wide (title, Play, Open invisible). Below 1200 px stack Spotlight full width with the two chart rows under it.
-- [ ] 🟡 History day headings use the browser locale ("søndag"): `NoirHistoryView.tsx:33–34` → `'en-GB'`; check `favoriteUtils.ts:71` too.
+- [x] 🟡 History day headings use the browser locale ("søndag"): `NoirHistoryView.tsx:33–34` → `'en-GB'`; check `favoriteUtils.ts:71` too.
 - [ ] ⚪ Cold start: disabled "Start listening" is full white; disabled = white-alpha .1 fill, tertiary text.
 - [ ] 🔴 Wrong recording: on the live site a cold-start station played an AI/impostor version of Drake's "One Dance" (user, 2026-10-06). Checked: the real video (`4IbRT6Vfl_U`, uploader "Drake") is the top Piped result; an impostor channel "Drakee" ("One Dance", 174 s) also answers, and `artistMatchesExpected` in `utils/chartPlaybackUtils.ts` matches by substring (`"drakee".includes("drake")`), so impostor uploaders pass the artist check. First log which video id the station played (sessionStorage trace) to confirm the path, then require a whole-word artist match (or uploader = artist / "- Topic" / VEVO) before a candidate can win. Don't use the Deezer length as the tie-breaker: Deezer says 174 s, the real YouTube upload is 227 s, which would favour the impostor.
 

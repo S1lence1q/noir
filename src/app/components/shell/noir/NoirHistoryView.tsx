@@ -30,8 +30,8 @@ function dayLabel(ts: number, now = new Date()): string {
   const diffDays = Math.round((startOf(now) - startOf(d)) / 86_400_000);
   if (diffDays === 0) return strings.library.historyToday;
   if (diffDays === 1) return strings.library.historyYesterday;
-  if (diffDays < 7) return d.toLocaleDateString(undefined, { weekday: 'long' });
-  return d.toLocaleDateString(undefined, {
+  if (diffDays < 7) return d.toLocaleDateString('en-GB', { weekday: 'long' });
+  return d.toLocaleDateString('en-GB', {
     day: 'numeric',
     month: 'long',
     ...(d.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}),
