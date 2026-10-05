@@ -17,7 +17,7 @@ Motion vocabulary lives in `utils/motionPresets.ts` (`MOTION.tap/exit/panel/scen
 - [ ] 🔴 Piped/Invidious is a single point of failure for search, discographies and stream metadata. Real fix: our own free Cloudflare Worker proxy (needs the user's Cloudflare account).
 - [x] 🟡 Discover Genres showed artist names ("Kim Larsen"): tags that repeat a played artist are skipped (`isArtistNameTag`).
 - [x] 🟡 Discover "Artists you might like" repeated variants of a played artist ("Kim Larsen & Kjukken", "Kim Larsen Og Bellami"): variants of a seed artist are filtered.
-- [ ] 🟡 Library takes ~1.2–1.3 s before content paints after the tab click (measured on Library only; Home/Discover unreliable).
+- [x] 🟡 ~~Library takes ~1.3 s to paint after the tab click~~ — not real. The browser pane was hidden (`visibilityState: hidden`), which throttled the exit/enter animations to a constant ~1.5 s for *every* tab switch. With the tab fronted, every switch (Home/Discover/Library) changes the page in 130–160 ms. The same throttle explains the blank screenshots taken right after a click.
 - [ ] ⚪ Your sound with no listens shows "0 min · 2-day streak" and a heat figure while Top artists/tracks say "Not enough listens yet".
 - [ ] ⚪ Discover: personal sections (Genres, Artists, Because you play) follow one artist after a single play; Genres/Artists stream in late and the page grows.
 - [ ] ⚪ Chart title "Shakira" vs "Shakira & Burna Boy" on Discover; About text for "Kim Larsen & Kjukken" is the person's bio.
