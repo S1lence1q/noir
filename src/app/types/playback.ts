@@ -13,4 +13,5 @@ export interface PlaybackQueueItem {
   title?: string;
   artist?: string;
   thumbnail?: string;
+  audioUrl?: string;
 }

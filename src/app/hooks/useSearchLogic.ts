@@ -130,7 +130,14 @@ function isPlaceholderOrEmpty(url?: string) {
   return url.includes('unsplash.com') || url === '';
 }
 
-type MusicBrainzArtist = { name?: string; score?: number };
+type MusicBrainzArtist = {
+  name?: string;
+  score?: number;
+  id?: string;
+  disambiguation?: string;
+  country?: string;
+  tags?: Array<{ name: string; count?: number }>;
+};
 
 /**
  * MusicBrainz is searched by name, so namesakes come back side by side (MAS: a German beatmaker at 86,
@@ -282,8 +289,8 @@ export function useSearchLogic({
             headers: {
               'User-Agent': 'NoirMusicApp/1.0',
             },
-            timeout: 2500,
-          }
+          },
+          2500
         );
 
         if (!response.ok) {

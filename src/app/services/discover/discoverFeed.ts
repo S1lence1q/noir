@@ -345,7 +345,7 @@ async function buildLatestReleases(artists: string[]): Promise<DiscoverReleaseCa
   );
   const seen = new Set<string>();
   return batches
-    .filter((card): card is DiscoverReleaseCard => card !== null)
+    .filter((card): card is NonNullable<typeof card> => card !== null)
     .filter((card) => (seen.has(card.id) ? false : (seen.add(card.id), true)))
     .sort((a, b) => b.releaseDate.localeCompare(a.releaseDate))
     .slice(0, 10);

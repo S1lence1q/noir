@@ -70,8 +70,11 @@ export function NoirRankedSongRow({
         })
       }
       onDragStart={(event) => {
-        event.dataTransfer.effectAllowed = 'copy';
-        event.dataTransfer.setData(PLAYLIST_TRACK_DRAG_MIME, encodePlaylistTrack(track));
+        // motion types its drag event as pointer/touch/mouse; for a native drag it is a DragEvent.
+        const dt = (event as unknown as DragEvent).dataTransfer;
+        if (!dt) return;
+        dt.effectAllowed = 'copy';
+        dt.setData(PLAYLIST_TRACK_DRAG_MIME, encodePlaylistTrack(track));
       }}
       onKeyDown={(e) => {
         if (e.key === 'Enter') onPlay();

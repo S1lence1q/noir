@@ -94,7 +94,7 @@ export function NoirSongRow({
       }
       onDragStart={(event) => {
         if (!canExternalDrag) return;
-        const dt = 'dataTransfer' in event ? event.dataTransfer : null;
+        const dt = 'dataTransfer' in event ? (event.dataTransfer as DataTransfer) : null;
         if (!dt) return;
         dt.effectAllowed = 'copy';
         dt.setData(PLAYLIST_TRACK_DRAG_MIME, encodePlaylistTrack(track));

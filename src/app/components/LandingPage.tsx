@@ -31,7 +31,7 @@ interface LandingPageProps {
     requestId: number;
   };
   onLibraryPlaylistOpenChange?: (playlistId: string | null) => void;
-  onLibrarySectionChange?: (section: 'favorites' | 'playlists' | 'stats') => void;
+  onLibrarySectionChange?: (section: 'favorites' | 'playlists' | 'history' | 'stats') => void;
   theme: any;
   artistLoadFailed?: boolean;
   onRetryArtist?: () => void;

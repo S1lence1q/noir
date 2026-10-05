@@ -283,12 +283,12 @@ export default function App() {
     setShowLyrics(next);
   };
 
-  const backToHomeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const backToHomeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [colorsSongData, setColorsSongData] = useState<any>(null);
-  const colorsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const colorsTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [songColors, setSongColors] = useState<{ primary: string; secondary: string; accent: string } | null>(null);
   const [colorTransitionDuration, setColorTransitionDuration] = useState<number>(1.2);
-  const colorTransitionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const colorTransitionTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [loadingSongId, setLoadingSongId] = useState<string | null>(null);
   /** A tapped song whose stream is still resolving: the bar shows it at once (loading) instead of
@@ -1179,7 +1179,7 @@ export default function App() {
   };
 
   /** Keeps the sidebar in step when Favorites is opened/left from inside Library. requestId untouched → no refocus loop. */
-  const syncLibrarySection = useCallback((section: 'favorites' | 'playlists' | 'stats') => {
+  const syncLibrarySection = useCallback((section: 'favorites' | 'playlists' | 'history' | 'stats') => {
     const next = section === 'favorites' ? 'favorites' : 'playlists';
     setLibraryFocus((prev) => (prev.section === next ? prev : { ...prev, section: next }));
   }, []);

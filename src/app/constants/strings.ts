@@ -70,6 +70,7 @@ export const strings = {
   },
   artist: {
     label: 'Artist',
+    goToArtist: 'Go to artist',
     loading: 'Finding songs…',
     songCount: (n: number) => (n === 1 ? '1 song' : `${n} songs`),
     play: 'Play',

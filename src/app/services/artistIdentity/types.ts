@@ -23,6 +23,9 @@ export type ResolveArtistInput = {
   isTopic?: boolean;
   mbid?: string;
   deezerId?: number;
+  disambiguation?: string;
+  country?: string;
+  tags?: string[];
   /** Skip Topic-channel resolve (faster; use when prefetching Popular only). */
   skipChannelResolve?: boolean;
 };

@@ -21,6 +21,8 @@ Motion vocabulary lives in `utils/motionPresets.ts` (`MOTION.tap/exit/panel/scen
 - [ ] ⚪ Your sound with no listens shows "0 min · 2-day streak" and a heat figure while Top artists/tracks say "Not enough listens yet".
 - [ ] ⚪ Discover: personal sections (Genres, Artists, Because you play) follow one artist after a single play; Genres/Artists stream in late and the page grows.
 - [ ] ⚪ Chart title "Shakira" vs "Shakira & Burna Boy" on Discover; About text for "Kim Larsen & Kjukken" is the person's bio.
+- [x] 🟡 Type safety net: `typescript` 7 + `@types/react`/`react-dom` 18 as devDependencies, `tsconfig.json` (strict, noEmit), `npm run typecheck`. First run: 32 errors, all fixed — run it before committing. Real bugs it found: the search palette's artist card had an empty sub-label (`strings.artist.goToArtist` didn't exist), `timeout: 2500` in a fetch options object was ignored (MusicBrainz lookup waited 4 s), the Library `history` section wasn't in the section-change type, a `useEffect` cleanup returned a boolean.
+- [ ] ⚪ `CompactPlayerBar` nests the artist `<button>` inside the "open Now Playing" `<button>` (React `validateDOMNesting` warning on every render). Works, but invalid HTML; split the hit areas.
 - Not reproduced: empty "Latest from artists you play" heading (shelves reveal in ~50 ms; likely a screenshot artefact). Single Rock Mix card centred is the intended fan layout.
 - Dropped by the user: phone/iOS items from "Next up" (#1, #4) and lyrics coverage.
 

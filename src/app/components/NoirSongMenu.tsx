@@ -37,7 +37,9 @@ const listeners = new Set<MenuListener>();
 
 function subscribeToSongMenu(listener: MenuListener) {
   listeners.add(listener);
-  return () => listeners.delete(listener);
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
 export function openSongMenu(

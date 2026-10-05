@@ -10,6 +10,7 @@
     "prefetch:charts": "node scripts/prefetch-charts.mjs",
     "build": "npm run prefetch:charts && vite build",
     "dev": "vite",
+    "typecheck": "tsc --noEmit",
     "electron:dev": "concurrently \"npm run dev\" \"wait-on http://localhost:5173 && electron .\"",
     "electron:build": "npm run build && electron-builder"
   },
@@ -21,11 +22,14 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.1.12",
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "4.7.0",
     "concurrently": "^10.0.1",
     "electron": "^42.3.0",
     "electron-builder": "^26.8.1",
     "tailwindcss": "4.1.12",
+    "typescript": "^7.0.2",
     "vite": "6.3.5",
     "wait-on": "^9.0.10"
   },

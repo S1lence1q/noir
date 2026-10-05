@@ -645,7 +645,7 @@ export function NoirArtistView({
                   onClick={() =>
                     onSelectArtist?.({
                       name: sim.name,
-                      thumbnail: sim.image,
+                      thumbnail: sim.image || '',
                     })
                   }
                   onMouseEnter={() =>
