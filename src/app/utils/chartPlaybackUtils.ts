@@ -225,7 +225,13 @@ export async function resolveYouTubeForChartTrack(
   const match = verified.find((v) => v !== null);
   if (match) return match;
 
-  if (scoreChartCandidate(top, expected) >= 200 && !isUndesiredStreamTitle(normalizeForTitleMatch(top.title))) {
+  // Last resort still needs the right artist: a title-only match is how an impostor upload ("Drakee") gets in
+  // when the real one is missing from the results.
+  if (
+    scoreChartCandidate(top, expected) >= 200 &&
+    artistMatchesExpected(top.artist, expected.artist) &&
+    !isUndesiredStreamTitle(normalizeForTitleMatch(top.title))
+  ) {
     return toResolvedFromCandidate(top);
   }
 
