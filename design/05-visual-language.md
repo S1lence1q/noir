@@ -78,7 +78,7 @@ Rules:
 | Collection covers | Mix/chart symbol, playlist creature, Favorites asterisk | Everywhere a collection is shown: cards, sidebar thumbnails, headers |
 | Artist hero | Real artist portrait beside a colour field (D1: real objects stay real) | Artist page header |
 | Now Playing | Artwork-derived atmosphere (blurred artwork + color wash) — **keep, user-approved 2026-09-27**. No spray wave (decision 005) | Fades in after the cover flight lands |
-| Home hero | One object on the playing song's palette field (today: the spray mark, turning slowly while playing) | The one big beat on Home; Heat/Grain changes its material, not the object (Review 2026-10-06, T2) |
+| Home hero | One object on the playing song's palette field: the NOIR mark (never on Ember — that is the Favorites cover) | The one big beat on Home; Heat/Grain changes its material, not the object ([006](./decisions/006-theme-is-material.md)) |
 | Stats / Replay | Bone cards with dither images | Only here is Bone allowed |
 | Empty states + loading | Spray asterisk or halftone cloud | Low-key, centered |
 

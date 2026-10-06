@@ -2159,10 +2159,14 @@ button.noir-now-playing-source:hover {
 .noir-graphics-tile[data-active='true'] .noir-graphics-tile-label {
   color: var(--noir-text-primary);
 }
-.noir-graphics-tile .noir-grain-field {
-  /* In a small tile the grain fills the whole picture, not just the right side. */
-  -webkit-mask-image: none;
-  mask-image: none;
+/* The preview object sits centred on its field. */
+.noir-graphics-tile-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.noir-graphics-tile-dither {
+  image-rendering: pixelated;
 }
 
 /* Sections sit open on the black like Home and Discover: a heading, then hairline-divided rows. */
@@ -3236,6 +3240,15 @@ button.noir-now-playing-source:hover {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/* Grain material: crisp 1-bit cells, never smoothed. */
+.noir-home-hero-object img.is-dither {
+  image-rendering: pixelated;
+}
+/* …and it doesn't turn: a rotated 1-bit grid stops reading as dither. */
+.noir-home-hero-object[data-material='grain'] .noir-home-hero-spin {
+  animation: none !important;
 }
 
 /* 1 · the creature sways; 2 · the mark turns. Only while music plays. */
@@ -5423,22 +5436,6 @@ button.noir-now-playing-source:hover {
   overflow: hidden;
   isolation: isolate;
   background: #0b0b0b;
-}
-.noir-grain-field {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  /* Text side stays black; the grain gathers toward the right edge. */
-  -webkit-mask-image: linear-gradient(to right, transparent 22%, rgba(0, 0, 0, 0.12) 36%, rgba(0, 0, 0, 0.4) 52%, rgba(0, 0, 0, 0.78) 72%, #000 92%);
-  mask-image: linear-gradient(to right, transparent 22%, rgba(0, 0, 0, 0.12) 36%, rgba(0, 0, 0, 0.4) 52%, rgba(0, 0, 0, 0.78) 72%, #000 92%);
-}
-.noir-grain-field-img {
-  position: absolute;
-  /* Oversized, so the swap's 0.94 start scale never shows an edge. */
-  inset: -4%;
-  background-size: cover;
-  background-position: center;
-  image-rendering: pixelated;
 }
 .noir-history-hero-copy {
   display: flex;

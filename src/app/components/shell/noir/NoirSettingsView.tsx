@@ -9,8 +9,9 @@ import { clearListeningEvents } from '../../../services/listening/eventsStore';
 import { strings } from '../../../constants/strings';
 import type { AutoplayPreference } from '../../../hooks/useQueueEndPrompt';
 import type { SearchResult } from '../../../types';
-import { NoirGrainField } from './NoirGrainField';
-import { NoirHistoryHeat } from './NoirHistoryHeat';
+import { NoirMark } from './NoirMark';
+import { renderDitheredMark } from '../../../utils/markDither';
+import { PARTNER_INK } from '../../../utils/monogram';
 import { heroField, heroInk, heroWorld } from './NoirHomeHero';
 
 const APP_VERSION = '1.0.0';
@@ -118,6 +119,9 @@ function standInCover(): string {
   }
 }
 
+/** The mark in the 112 px preview tiles. */
+const PREVIEW_MARK = 84;
+
 const PREVIEW_FALLBACK = (): SearchResult => ({
   id: 'noir-preview',
   title: '',
@@ -137,7 +141,7 @@ function readPreviewTrack(): SearchResult {
   }
 }
 
-/** The graphics choice as two real pictures from the same song: pick the one you like. */
+/** The graphics choice as the Home hero's object in each material, on the same song's field (decision 006). */
 function GraphicsChoice({ value, track }: { value: GraphicsTheme; track: SearchResult }) {
   const world = heroWorld(track);
   const tiles: { theme: GraphicsTheme; label: string }[] = [
@@ -156,14 +160,17 @@ function GraphicsChoice({ value, track }: { value: GraphicsTheme; track: SearchR
           className="noir-graphics-tile noir-focus-ring"
           onClick={() => setGraphicsTheme(theme)}
         >
-          <span
-            className="noir-graphics-tile-art"
-            style={theme === 'heat' ? { background: heroField(world), color: heroInk(world) } : undefined}
-          >
+          <span className="noir-graphics-tile-art" style={{ background: heroField(world), color: heroInk(world) }}>
             {theme === 'heat' ? (
-              <NoirHistoryHeat world={world} seed={`settings|${track.id}`} plays={6} />
+              <NoirMark size={PREVIEW_MARK} variant="spray" color={PARTNER_INK[world]} />
             ) : (
-              <NoirGrainField track={track} />
+              <img
+                src={renderDitheredMark(PARTNER_INK[world], PREVIEW_MARK * 2)}
+                alt=""
+                width={PREVIEW_MARK}
+                height={PREVIEW_MARK}
+                className="noir-graphics-tile-dither"
+              />
             )}
           </span>
           <span className="noir-graphics-tile-label">{label}</span>

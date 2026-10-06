@@ -59,7 +59,7 @@ Not restated here (one place per kind of truth): taste and do/don't in `design/H
 - **Music graph:** Deezer (JSONP on Pages) + Last.fm + Wikipedia + MusicBrainz, cached in IndexedDB (`services/musicGraph`). Search/stream metadata via public Piped instances (single live instance; see `design/POLISH.md`).
 - **Taste & mixes:** `services/listening` (events, taste profile), `services/mixes`, `services/radio`, `services/discover`.
 - **Lyrics:** lrclib first, then Apple Music (`services/lyrics`), 3 s length tolerance, plain text if no synced match.
-- **Graphics:** dither covers, Heat/Grain "graphics theme", `NoirMark`; D1 in `POLISH.md` says when something is dithered.
+- **Graphics:** mix symbols, playlist creatures, `NoirMark`; the Heat/Grain theme sets the material of each hero's own object ([decision 006](design/decisions/006-theme-is-material.md)); D1 in `POLISH.md` says when something is dithered.
 - **Type safety:** `npm run typecheck` (strict). `vite build` does not type-check.
 
 ---
@@ -119,7 +119,6 @@ src/
 All open work, bugs and finish items: **`design/POLISH.md`** (single punch list, binding decisions D1–D5, the last audit).
 Ideas worth keeping, not scheduled:
 
-- **Graphics theme everywhere:** the Heat/Grain choice should mean something on every hero — but as a material on each surface's own object, not the cover as grain (Review 2026-10-06 T2, POLISH batch 4).
 - **Taste portrait:** your taste as one halftone/heat image (genres + top artists shape a field in their colours), possibly on Your sound. Data-made graphic, NOIR's signature.
 - **Sleep timer:** only without UI noise (a quiet entry in the player menu).
 - **Rediscover hero** (History): a song played often but not heard for 3+ weeks. Dropped: too little history to show.

@@ -213,7 +213,7 @@ export const strings = {
     lyricsTimingDesc: 'Show buttons to nudge lyrics earlier or later when they are slightly off',
     appearance: 'Appearance',
     graphics: 'Graphics',
-    graphicsDesc: 'How NOIR draws its pictures, from your covers',
+    graphicsDesc: 'Spray or dither, on every picture NOIR draws',
     graphicsHeat: 'Heat',
     graphicsGrain: 'Grain',
     library: 'Library',

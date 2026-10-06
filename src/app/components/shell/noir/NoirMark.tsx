@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { MARK_ARMS } from '../../../utils/markDither';
 
 export type NoirMarkProps = {
   size?: number;
@@ -9,14 +10,6 @@ export type NoirMarkProps = {
   title?: string;
 };
 
-/** Five uneven arms (angle offset, length, width) so the mark reads hand-made, not as a font glyph. */
-const ARMS: { angle: number; length: number; width: number }[] = [
-  { angle: -90, length: 46, width: 21 },
-  { angle: -17, length: 44, width: 20 },
-  { angle: 55, length: 47, width: 22 },
-  { angle: 127, length: 45, width: 20 },
-  { angle: 199, length: 46, width: 21 },
-];
 
 export function NoirMark({
   size = 16,
@@ -54,7 +47,7 @@ export function NoirMark({
         </defs>
       )}
       <g fill={color} filter={spray ? `url(#${filterId})` : undefined}>
-        {ARMS.map(({ angle, length, width }) => (
+        {MARK_ARMS.map(({ angle, length, width }) => (
           <rect
             key={angle}
             x={50 - width / 2}

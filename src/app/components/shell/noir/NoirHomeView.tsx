@@ -36,7 +36,6 @@ import { DailyMix, loadDailyMixes } from '../../../services/mixes/dailyMixes';
 import { buildStarterMixes, startersActiveToday } from '../../../services/mixes/starterMixes';
 import { COLOR_WORLDS, worldForCollection, type ColorWorld } from '../../../utils/ditherCover';
 import { NoirHomeHero, heroField, heroInk, heroWorld } from './NoirHomeHero';
-import { NoirGrainField } from './NoirGrainField';
 import { useGraphicsTheme } from '../../../utils/graphicsTheme';
 
 type Daypart = 'lateNight' | 'morning' | 'afternoon' | 'evening';
@@ -599,28 +598,27 @@ export function NoirHomeView({
 
       {featuredTrack ? (
         <div className="noir-content shrink-0 pt-4">
-          {/* Your day: the line grows from midnight to now and swells in the hours you listened.
-              The field follows the time of day. Copy sits on the flat left, never on the form. */}
+          {/* One object on the song's field: the NOIR mark. The graphics theme only changes its
+              material — spray (Heat) or ordered dither (Grain), decision 006. Copy sits on the flat
+              left, never on the object. */}
           <motion.section
             className="noir-home-day"
-            data-light={(!grainTheme && heroWorld(featuredTrack) === 'bone') || undefined}
-            style={
-              grainTheme
-                ? { background: '#0b0b0b', color: 'var(--noir-text-primary)' }
-                : {
-                    background: heroField(heroWorld(featuredTrack)),
-                    color: heroInk(heroWorld(featuredTrack)),
-                  }
-            }
+            data-light={heroWorld(featuredTrack) === 'bone' || undefined}
+            style={{
+              background: heroField(heroWorld(featuredTrack)),
+              color: heroInk(heroWorld(featuredTrack)),
+            }}
             initial={reduced ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.42, ease: EASE_PREMIUM }}
           >
-            {grainTheme ? (
-              <NoirGrainField track={featuredTrack} />
-            ) : (
-              <NoirHomeHero track={featuredTrack} playing={isFeaturedPlaying} variant="2" size={248} />
-            )}
+            <NoirHomeHero
+              track={featuredTrack}
+              playing={isFeaturedPlaying}
+              variant="2"
+              size={248}
+              material={grainTheme ? 'grain' : 'heat'}
+            />
             <div className="noir-home-day-copy">
               <h1 className="noir-home-greeting-title">{greeting}</h1>
               <div className="noir-home-day-now">

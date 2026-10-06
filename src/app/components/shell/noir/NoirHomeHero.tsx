@@ -5,6 +5,7 @@ import { hashString, type ColorWorld } from '../../../utils/ditherCover';
 import { HEAT_RAMPS, renderHeatFigure } from '../../../utils/heatFigure';
 import { NoirMark } from './NoirMark';
 import { PARTNER_INK, initialOf, renderMonogram } from '../../../utils/monogram';
+import { renderDitheredMark } from '../../../utils/markDither';
 
 /**
  * Home hero graphic: ONE simple object on a flat field (the lesson from the playlist creature
@@ -16,7 +17,8 @@ import { PARTNER_INK, initialOf, renderMonogram } from '../../../utils/monogram'
 
 export type HomeHeroVariant = '1' | '2' | '3';
 
-const HERO_WORLDS: ColorWorld[] = ['cobalt', 'ember', 'moss', 'rose', 'bone', 'sun'];
+/** No Ember: an asterisk on Ember is the Favorites cover, which must stay recognisable everywhere. */
+const HERO_WORLDS: ColorWorld[] = ['cobalt', 'moss', 'rose', 'bone', 'sun'];
 
 /** Each song gets its own field from the full palette (per artist, most days were one colour). */
 export function heroWorld(track: SearchResult): ColorWorld {
@@ -44,11 +46,14 @@ export function NoirHomeHero({
   playing,
   variant,
   size,
+  material = 'heat',
 }: {
   track: SearchResult;
   playing: boolean;
   variant: HomeHeroVariant;
   size: number;
+  /** Graphics theme: the same object, as spray (heat) or as ordered dither (grain) — decision 006. */
+  material?: 'heat' | 'grain';
 }) {
   const world = heroWorld(track);
   const ink = heroInk(world);
@@ -62,13 +67,20 @@ export function NoirHomeHero({
       return renderHeatFigure(`song:${track.id || track.title}`, count, world, px);
     }
     if (variant === '3') return renderMonogram(initialOf(track.artist), ink, px);
+    if (material === 'grain') return renderDitheredMark(heroMark[world], px);
     return '';
-  }, [variant, track.id, track.title, track.artist, world, ink, px]);
+  }, [variant, material, track.id, track.title, track.artist, world, ink, px]);
 
-  const key = `${variant}:${variant === '3' ? initialOf(track.artist) + world : track.id}`;
+  const key = `${variant}:${material}:${variant === '3' ? initialOf(track.artist) + world : track.id}`;
 
   return (
-    <div className="noir-home-hero-object" data-variant={variant} data-playing={playing || undefined} style={{ width: size, height: size }}>
+    <div
+      className="noir-home-hero-object"
+      data-variant={variant}
+      data-material={material}
+      data-playing={playing || undefined}
+      style={{ width: size, height: size }}
+    >
       {/* The turning lives here, on an element that survives song changes, so a new object keeps the angle. */}
       <div className="noir-home-hero-spin">
       <AnimatePresence mode="popLayout" initial={false}>
@@ -80,10 +92,10 @@ export function NoirHomeHero({
           exit={{ opacity: 0, scale: 1.03, transition: { duration: 0.18 } }}
           transition={{ type: 'spring', stiffness: 220, damping: 24 }}
         >
-          {variant === '2' ? (
+          {variant === '2' && material === 'heat' ? (
             <NoirMark size={Math.round(size * 0.72)} variant="spray" color={heroMark[world]} />
           ) : (
-            <img src={src} alt="" draggable={false} />
+            <img src={src} alt="" draggable={false} className={material === 'grain' ? 'is-dither' : undefined} />
           )}
         </motion.div>
       </AnimatePresence>

@@ -45,7 +45,7 @@ export function worldForTag(tag: string): ColorWorld {
   return HASH_WORLDS[hashString(t) % HASH_WORLDS.length];
 }
 
-const BAYER_8 = [
+export const BAYER_8 = [
   0, 32, 8, 40, 2, 34, 10, 42,
   48, 16, 56, 24, 50, 18, 58, 26,
   12, 44, 4, 36, 14, 46, 6, 38,

@@ -1,16 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ColorWorld } from '../../../utils/ditherCover';
+import { BAYER_8, type ColorWorld } from '../../../utils/ditherCover';
+import { PARTNER_INK } from '../../../utils/monogram';
 import { applyHeat, buildRamp, seededRandom } from '../../../utils/grainRender';
 import { HEAT_RAMPS } from '../../../utils/heatFigure';
 
 /**
- * History hero, heat version: a glowing ribbon on the song's colour field, a bead for each play
- * this week (up to 12), so a song you keep returning to is a heavier form. Blurred shape → heat
- * ramp → grain, the same pipeline as the Stats week. Same inputs → same image.
+ * History hero's object: a ribbon on the song's colour field, a bead for each play this week
+ * (up to 12), so a song you keep returning to is a heavier form. Same inputs → same image.
+ * Heat: blurred shape → heat ramp → grain (the Stats week pipeline). Grain: the same blurred shape
+ * as 1-bit ordered dither in the field's partner ink (decision 006).
  */
 const MAX_BEADS = 12;
+/** Grain material: one dither cell, in CSS px (Board A's scale, like the Home hero). */
+const CELL_CSS = 4;
 
-function render(canvas: HTMLCanvasElement, world: ColorWorld, seed: string, plays: number) {
+export type HistoryFormMaterial = 'heat' | 'grain';
+
+function render(canvas: HTMLCanvasElement, world: ColorWorld, seed: string, plays: number, material: HistoryFormMaterial) {
   const cssW = canvas.clientWidth;
   const cssH = canvas.clientHeight;
   if (!cssW || !cssH) return false;
@@ -62,13 +68,38 @@ function render(canvas: HTMLCanvasElement, world: ColorWorld, seed: string, play
     sx.fill();
   }
 
+  if (material === 'grain') {
+    const shapeData = sx.getImageData(0, 0, w, h).data;
+    const cell = Math.max(2, Math.round(CELL_CSS * dpr));
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = PARTNER_INK[world];
+    for (let cy = 0, gy = 0; cy < h; cy += cell, gy++)
+      for (let cx = 0, gx = 0; cx < w; cx += cell, gx++) {
+        const sxp = Math.min(w - 1, cx + (cell >> 1));
+        const syp = Math.min(h - 1, cy + (cell >> 1));
+        const v = shapeData[(syp * w + sxp) * 4] / 255;
+        if (v > BAYER_8[(gy % 8) * 8 + (gx % 8)]) ctx.fillRect(cx, cy, cell, cell);
+      }
+    return true;
+  }
+
   const out = ctx.createImageData(w, h);
   applyHeat(sx.getImageData(0, 0, w, h).data, out.data, buildRamp(HEAT_RAMPS[world]), seededRandom(seed));
   ctx.putImageData(out, 0, 0);
   return true;
 }
 
-export function NoirHistoryHeat({ world, seed, plays }: { world: ColorWorld; seed: string; plays: number }) {
+export function NoirHistoryHeat({
+  world,
+  seed,
+  plays,
+  material = 'heat',
+}: {
+  world: ColorWorld;
+  seed: string;
+  plays: number;
+  material?: HistoryFormMaterial;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
 
@@ -80,7 +111,7 @@ export function NoirHistoryHeat({ world, seed, plays }: { world: ColorWorld; see
     const draw = () => {
       if (canvas.clientWidth === lastW) return;
       lastW = canvas.clientWidth;
-      if (render(canvas, world, seed, plays)) setReady(true);
+      if (render(canvas, world, seed, plays, material)) setReady(true);
     };
     setReady(false);
     draw();
@@ -93,7 +124,15 @@ export function NoirHistoryHeat({ world, seed, plays }: { world: ColorWorld; see
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, [world, seed, plays]);
+  }, [world, seed, plays, material]);
 
-  return <canvas ref={ref} className="noir-history-heat" data-ready={ready || undefined} aria-hidden />;
+  return (
+    <canvas
+      ref={ref}
+      className="noir-history-heat"
+      data-material={material}
+      data-ready={ready || undefined}
+      aria-hidden
+    />
+  );
 }

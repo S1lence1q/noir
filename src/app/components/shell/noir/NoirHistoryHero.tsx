@@ -2,14 +2,13 @@ import { Play } from 'lucide-react';
 import type { SearchResult } from '../../../types';
 import { strings } from '../../../constants/strings';
 import { useGraphicsTheme } from '../../../utils/graphicsTheme';
-import { NoirGrainField } from './NoirGrainField';
 import { NoirHistoryHeat } from './NoirHistoryHeat';
 import { heroField, heroInk, heroWorld } from './NoirHomeHero';
 
 /**
- * History's one graphic: a song from your history as grain in its own cover's colours (the same
- * atmosphere Now Playing uses). It works from the first listen and is never live: it's chosen when
- * the page opens, so nothing moves while you look.
+ * History's one graphic: its own object — the week's plays of this song as a ribbon of beads on the
+ * song's field. The graphics theme only changes the material (heat or dither, decision 006). It works
+ * from the first listen and is never live: chosen when the page opens, so nothing moves while you look.
  */
 export function NoirHistoryHero({
   track,
@@ -24,16 +23,15 @@ export function NoirHistoryHero({
   plays: number;
   onPlay: () => void;
 }) {
-  const art = useGraphicsTheme();
-  const heatWorld = heroWorld(track);
+  const material = useGraphicsTheme();
+  const world = heroWorld(track);
   return (
     <section
       className="noir-history-hero"
-      data-art={art}
-      style={art === 'heat' ? { background: heroField(heatWorld), color: heroInk(heatWorld) } : undefined}
+      data-art="heat"
+      style={{ background: heroField(world), color: heroInk(world) }}
     >
-      {art === 'heat' && <NoirHistoryHeat world={heatWorld} seed={`${track.id}|${plays}`} plays={plays} />}
-      {art === 'grain' && <NoirGrainField track={track} />}
+      <NoirHistoryHeat world={world} seed={`${track.id}|${plays}`} plays={plays} material={material} />
       <div className="noir-history-hero-copy">
         <p className="noir-history-hero-eyebrow">{eyebrow}</p>
         <h2 className="noir-history-hero-title" data-tip={track.title}>
