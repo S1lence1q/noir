@@ -13,18 +13,36 @@ type NoirDetailOverlayProps = {
   backLabel?: string;
 };
 
+let handoffAt = 0;
+
+/**
+ * Call right before a detail page opens from Now Playing. The page then arrives fully opaque and
+ * in place: Now Playing dissolves over it, and the page underneath never shows through the gap
+ * that the normal fade-in from just below would leave.
+ */
+export function markDetailHandoff() {
+  handoffAt = Date.now();
+}
+
+function consumeDetailHandoff(): boolean {
+  const fresh = Date.now() - handoffAt < 600;
+  handoffAt = 0;
+  return fresh;
+}
+
 /** Roughly the hero's height: past this the hero (and its title) is out of view. */
 const TITLE_AFTER_SCROLL = 200;
 
 export function NoirDetailOverlay({ children, onClose, title, backLabel }: NoirDetailOverlayProps) {
   const reduced = prefersReducedMotion();
+  const [handoff] = useState(consumeDetailHandoff);
   const [heroGone, setHeroGone] = useState(false);
   return (
     <motion.div
       // A page laid on top: settles in from just below. Close is the same move in reverse — the
       // page tucks down into a rounded card, shrinking and accelerating away (ease-in, so it
       // leaves with intent) while the page underneath brightens.
-      initial={reduced ? { opacity: 0 } : { opacity: 0, y: 28, scale: 0.985, borderRadius: 0 }}
+      initial={handoff ? false : reduced ? { opacity: 0 } : { opacity: 0, y: 28, scale: 0.985, borderRadius: 0 }}
       animate={{ opacity: 1, y: 0, scale: 1, borderRadius: 0 }}
       exit={
         reduced

@@ -15,6 +15,7 @@ import { prefetchChartTracks } from './utils/chartPrefetch';
 import { parseLocalMetadata } from './utils/metadataParser';
 import { getPlaybackSongKey } from './utils/playbackSongKey';
 import { ensureFavoritedAt, isTrackFavorite } from './utils/favoriteUtils';
+import { markDetailHandoff } from './components/shell/noir/NoirDetailOverlay';
 import { FAVORITES_IMPORTED_EVENT } from './services/libraryBackup';
 import { favoriteBurst, flyToQueue } from './utils/actionMotion';
 import { restoreLocalTrack, saveLocalTrack } from './utils/localTrackStorage';
@@ -1205,11 +1206,13 @@ export default function App() {
 
   /** Open artist profile: close Now Playing / palette so the overlay is visible. */
   const openArtistProfile = (artist: Parameters<typeof searchLogic.handleViewArtistProfile>[0]) => {
+    if (nowPlayingOpen) markDetailHandoff();
     setNowPlayingOpen(false);
     setSearchPaletteOpen(false);
     void searchLogic.handleViewArtistProfile(artist);
   };
   const openArtistByName = (name: string, channelId?: string, thumbnail?: string) => {
+    if (nowPlayingOpen) markDetailHandoff();
     setNowPlayingOpen(false);
     setSearchPaletteOpen(false);
     void searchLogic.handleViewArtistByName(name, channelId, thumbnail);

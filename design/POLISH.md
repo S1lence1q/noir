@@ -76,6 +76,8 @@ Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who
 
 - [x] ⚪ Now Playing: "Playing from X" is hidden when X is the song's own title (singles, same-name albums); with the queue rail open the line fades out in its reserved slot instead of unmounting, so the title block no longer shifts. *Verified by measuring title/meta `top` with the rail open and closed: unchanged. Fade not seen — the pane was hidden.*
 
+- [x] ⚪ Artist profile opened from Now Playing flashed the page underneath (the overlay faded in from just below while Now Playing was already dissolving). Now the overlay arrives opaque and in place when it opens from Now Playing (`markDetailHandoff` in `NoirDetailOverlay`). *Verified in JS: overlay opacity 1, no transform at first frame. Not seen by eye — the pane was hidden; please look at it once.*
+
 **13 · First-song safety** (S, Sonnet)
 - [x] ~~🟡 Cold start: first song sat paused~~ — user checked on noir.arkivet.xyz in a private Chrome window (2026-10-06): it starts by itself. It was the app pane's autoplay policy. Nothing to build.
 
