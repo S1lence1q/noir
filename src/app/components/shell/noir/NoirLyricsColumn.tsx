@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { LyricLine } from '../../../types';
 import { prefersReducedMotion } from '../../../utils/motionPresets';
 import { strings } from '../../../constants/strings';
@@ -73,8 +73,9 @@ export function NoirLyricsColumn({
     return () => clearTimeout(t);
   }, [isLoading]);
 
-  // Back to the top only when the text itself changes (a new song), not when a timing nudge shifts the times.
-  const textKey = `${lyrics.length}:${lyrics[0]?.text}`;
+  // Back to the top only when the text itself changes (a new song, or the same lines turning from synced to plain),
+  // not when a timing nudge shifts the times. Synced and plain are different layouts, so they never share a key.
+  const textKey = `${isSynced ? 's' : 'p'}:${lyrics.length}:${lyrics[0]?.text}`;
   // Plain lyrics start level with the top of the cover. The cover block is centred and its height varies
   // (a long title wraps), so the distance is measured rather than guessed. Null until measured: CSS fallback.
   const [plainTop, setPlainTop] = useState<number | null>(null);
@@ -93,11 +94,16 @@ export function NoirLyricsColumn({
     ro.observe(art);
     ro.observe(scroller);
     return () => ro.disconnect();
-  }, []);
+    // Re-measured with each new text: the cover's top moves with the title block (a long title wraps)
+    // without the cover itself changing size, which the observer would never report.
+  }, [textKey]);
 
-  useEffect(() => {
+  // Layout effect: the new text is never painted at the old scroll position (a synced song leaves the
+  // column scrolled far down, and plain text is much shorter than that).
+  useLayoutEffect(() => {
     initialScrollRef.current = true;
-    scrollRef.current?.scrollTo({ top: 0 });
+    const scroller = scrollRef.current;
+    if (scroller) scroller.scrollTop = 0;
   }, [textKey]);
 
   useEffect(() => {
@@ -129,8 +135,13 @@ export function NoirLyricsColumn({
             </div>
           ) : null
         ) : lyrics.length === 0 ? (
-          // No "not found" message on purpose: the stage simply steps away when a song has no lyrics.
-          null
+          // One quiet line instead of an empty column (an empty column reads as broken).
+          <p
+            className="noir-lyrics-none noir-lyrics-enter"
+            style={{ paddingTop: plainTop ?? 'min(12vh, 110px)' }}
+          >
+            {strings.lyrics.unavailable}
+          </p>
         ) : isSynced ? (
           <div key={textKey} className="noir-lyrics-enter flex flex-col gap-0 pt-[min(24vh,220px)]">
             {hasIntro && (
