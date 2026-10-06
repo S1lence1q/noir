@@ -1281,6 +1281,22 @@
   background: rgba(255, 255, 255, 0.06);
 }
 
+.noir-search-track-art-wrap {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+}
+
+.noir-search-track-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.45);
+}
+
 .noir-search-row-action {
   display: flex;
   height: 32px;
@@ -2783,7 +2799,7 @@ button.noir-now-playing-source:hover {
   background: var(--hero-tint);
 }
 
-.noir-rank-bars.is-paused span {
+.noir-playing-bars.is-paused span {
   animation-play-state: paused;
   transform: scaleY(0.45);
 }

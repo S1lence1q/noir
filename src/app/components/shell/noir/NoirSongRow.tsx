@@ -11,6 +11,7 @@ import { displayArtistName } from '../../../utils/stringUtils';
 import { hasRealArtwork, youtubeThumb } from '../../../utils/artwork';
 import { formatFavoritedAt } from '../../../utils/favoriteUtils';
 import { NoirDitherCover } from './NoirDitherCover';
+import { useTrackMark } from './NoirNowPlayingContext';
 
 type NoirSongRowProps = {
   track: SearchResult;
@@ -48,7 +49,7 @@ export function NoirSongRow({
   dataIndex,
   isFocused = false,
   isLoading = false,
-  isPlaying = false,
+  isPlaying: isPlayingProp = false,
   isFavorite = false,
   onPlay,
   onAddToQueue,
@@ -62,6 +63,10 @@ export function NoirSongRow({
   allowExternalDrag = true,
 }: NoirSongRowProps) {
   const reduced = prefersReducedMotion();
+  const mark = useTrackMark(track);
+  // Marked when it is the loaded song; the bars only move while the player runs.
+  const isPlaying = isPlayingProp || mark.active;
+  const running = isPlayingProp || mark.running;
   const canExternalDrag = allowExternalDrag && !isLoading;
   const artUrl = hasRealArtwork(track.thumbnail)
     ? track.thumbnail.trim()
@@ -139,7 +144,7 @@ export function NoirSongRow({
         )}
         {isPlaying && !isLoading && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/45">
-            <span className="noir-playing-bars" aria-hidden>
+            <span className={`noir-playing-bars ${running ? '' : 'is-paused'}`} aria-hidden>
               <span />
               <span />
               <span />

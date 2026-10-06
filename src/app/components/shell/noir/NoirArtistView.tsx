@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { NoirStateNotice } from './NoirStateNotice';
 import { AnimatePresence, motion } from 'motion/react';
 import { Play, Radio, Shuffle } from 'lucide-react';
+import { NoirPlayPauseIcon } from './NoirPlayPauseIcon';
+import { useCollectionMark } from './NoirNowPlayingContext';
 import { SearchResult, VerifiedArtist } from '../../../types';
 import { NoirRankedSongRow } from './NoirRankedSongRow';
 import { NoirDitherCover } from './NoirDitherCover';
@@ -123,6 +125,7 @@ export function NoirArtistView({
   onPlayAlbum,
   onSelectAlbum,
 }: NoirArtistViewProps) {
+  const popularMark = useCollectionMark(strings.artist.popular, artist.name);
   const containerRef = useRef<HTMLDivElement>(null);
   const reduced = prefersReducedMotion();
   const [showAll, setShowAll] = useState(false);
@@ -379,14 +382,14 @@ export function NoirArtistView({
             <motion.button
               type="button"
               disabled={unique.length === 0}
-              onClick={onPlayAll}
+              onClick={popularMark.active ? popularMark.toggle : onPlayAll}
               className="noir-artist-play noir-focus-ring"
               style={{ background: palette.mark, color: palette.field }}
-              aria-label={strings.artist.play}
+              aria-label={popularMark.running ? strings.artist.pause : strings.artist.play}
               whileTap={{ scale: 0.94 }}
               transition={MOTION.tap}
             >
-              <Play className="ml-0.5 h-5 w-5 fill-current" />
+              <NoirPlayPauseIcon playing={popularMark.running} size={22} />
             </motion.button>
             <button
               type="button"
@@ -444,7 +447,10 @@ export function NoirArtistView({
           <h2 className="noir-section-title mb-4">{strings.artist.popular}</h2>
           {unique.length > 0 ? (
             <>
-              <div className="flex flex-col gap-0.5">
+              <div
+                className="noir-collection-list gap-0.5"
+                style={{ '--hero-field': palette.field } as CSSProperties}
+              >
                 <AnimatePresence initial={false}>
                   {visible.map(({ track, index }, i) => (
                     <motion.div
@@ -457,6 +463,7 @@ export function NoirArtistView({
                       <NoirRankedSongRow
                         rank={i + 1}
                         track={track}
+                        calm
                         isFavorite={isTrackFavorite(favorites, track)}
                         onPlay={() => (onPlayFromIndex ? onPlayFromIndex(index) : onSelectSong(track))}
                         onAddToQueue={onAddToQueue}

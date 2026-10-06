@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeft, ListMusic, Play, Plus, Shuffle, AudioLines, Settings, History } from 'lucide-react';
+import { ArrowLeft, ListMusic, Plus, Shuffle, AudioLines, Settings, History } from 'lucide-react';
 import { SearchResult } from '../../../types';
 import { strings } from '../../../constants/strings';
 import { NoirSongRow } from './NoirSongRow';
+import { NoirPlayPauseIcon } from './NoirPlayPauseIcon';
+import { useCollectionMark } from './NoirNowPlayingContext';
 import { NoirGraphicAccent } from './NoirGraphicAccent';
 import { NoirPlaylistCover } from './NoirPlaylistCover';
 import { NoirFavoritesCover } from './NoirFavoritesCover';
@@ -63,6 +65,7 @@ export function NoirLibraryView({
   onPlayPlaylist,
   onPlayNext,
 }: NoirLibraryViewProps) {
+  const favoritesMark = useCollectionMark(strings.home.favorites);
   const [section, setSection] = useState<LibrarySection>(focus?.section ?? 'playlists');
   const [favoritesSort, setFavoritesSort] = useState<FavoritesSort>('recent');
   const [addPanelOpen, setAddPanelOpen] = useState(false);
@@ -177,11 +180,15 @@ export function NoirLibraryView({
                       <>
                       <button
                         type="button"
-                        onClick={() => onPlayPlaylist(sortedFavorites, strings.home.favorites)}
+                        onClick={
+                          favoritesMark.active
+                            ? favoritesMark.toggle
+                            : () => onPlayPlaylist(sortedFavorites, strings.home.favorites)
+                        }
                         className="noir-play-round noir-focus-ring"
-                        aria-label={strings.playlist.play}
+                        aria-label={favoritesMark.running ? strings.playlist.pause : strings.playlist.play}
                       >
-                        <Play className="ml-0.5 h-5 w-5 fill-current" />
+                        <NoirPlayPauseIcon playing={favoritesMark.running} size={22} />
                       </button>
                       <button
                         type="button"

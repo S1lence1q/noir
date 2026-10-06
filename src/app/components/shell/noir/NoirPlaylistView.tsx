@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
-import { Play } from 'lucide-react';
+import { NoirPlayPauseIcon } from './NoirPlayPauseIcon';
+import { isActiveTrack, useCollectionMark } from './NoirNowPlayingContext';
 import { getPlaybackSongKey } from '../../../utils/playbackSongKey';
 import { SearchResult } from '../../../types';
 import type { Playlist } from '../../../types';
@@ -36,15 +37,6 @@ function symbolCollectionKind(playlist: Playlist): string | null {
   return null;
 }
 
-const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
-
-function isActiveTrack(track: SearchResult, key: string | null, active: SearchResult | null): boolean {
-  if (key && getPlaybackSongKey(track) === key) return true;
-  if (!active) return false;
-  if (active.id && active.id === track.id) return true;
-  return !!active.title && sameName(active.title, track.title) && sameName(active.artist, track.artist);
-}
-
 function allSameCover(tracks: SearchResult[], fallback: string) {
   if (tracks.length === 0) return false;
   const first = (tracks[0]?.thumbnail || fallback).trim();
@@ -63,6 +55,7 @@ export function NoirPlaylistView({
   activeTrack = null,
   isPlaying = false,
 }: NoirPlaylistViewProps) {
+  const collectionMark = useCollectionMark(playlist.name);
   const cover = playlist.tracks[0]?.thumbnail ?? playlist.thumbnail;
   const hideArt = allSameCover(playlist.tracks, playlist.thumbnail);
   const world = playlist.coverWorld ?? worldForCollection(playlist.id);
@@ -95,11 +88,11 @@ export function NoirPlaylistView({
   const playAll = playlist.tracks.length > 0 && (
     <button
       type="button"
-      onClick={() => onPlayPlaylist(playlist.tracks, playlist.name)}
+      onClick={collectionMark.active ? collectionMark.toggle : () => onPlayPlaylist(playlist.tracks, playlist.name)}
       className="noir-collection-hero-play noir-focus-ring"
     >
-      <Play className="h-3.5 w-3.5 fill-current" />
-      {strings.playlist.playAll}
+      <NoirPlayPauseIcon playing={collectionMark.running} size={16} />
+      {collectionMark.running ? strings.playlist.pause : strings.playlist.playAll}
     </button>
   );
 

@@ -16,6 +16,41 @@ import { strings } from '../../../constants/strings';
 import { useOnline } from '../../../hooks/useOnline';
 import { noirToast } from './NoirToast';
 import { NoirMark } from './NoirMark';
+import { useTrackMark } from './NoirNowPlayingContext';
+
+/** The song part of a result row: marked (bars over the cover) when it is the loaded song. */
+function PaletteTrackButton({ track, onPlay }: { track: SearchResult; onPlay: () => void }) {
+  const { active, running } = useTrackMark(track);
+  return (
+    <button
+      type="button"
+      className="flex min-w-0 flex-1 items-center gap-3 text-left"
+      data-playing={active ? 'true' : 'false'}
+      onClick={onPlay}
+    >
+      <span className="noir-search-track-art-wrap">
+        <img src={track.thumbnail} alt="" className="noir-search-track-art" />
+        {active && (
+          <span className="noir-search-track-bars" aria-hidden>
+            <span className={`noir-playing-bars ${running ? '' : 'is-paused'}`}>
+              <span />
+              <span />
+              <span />
+            </span>
+          </span>
+        )}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[14px] font-medium text-[color:var(--noir-text-primary)]">
+          {track.title}
+        </span>
+        <span className="block truncate text-[13px] text-[color:var(--noir-text-tertiary)]">
+          {track.artist}
+        </span>
+      </span>
+    </button>
+  );
+}
 
 type NoirSearchPaletteProps = {
   open: boolean;
@@ -371,21 +406,7 @@ export function NoirSearchPalette({
                       className="noir-search-palette-row group"
                       onMouseEnter={() => setFocusedIndex(rowIndex)}
                     >
-                      <button
-                        type="button"
-                        className="flex min-w-0 flex-1 items-center gap-3 text-left"
-                        onClick={() => playRow(track)}
-                      >
-                        <img src={track.thumbnail} alt="" className="noir-search-track-art" />
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[14px] font-medium text-[color:var(--noir-text-primary)]">
-                            {track.title}
-                          </span>
-                          <span className="block truncate text-[13px] text-[color:var(--noir-text-tertiary)]">
-                            {track.artist}
-                          </span>
-                        </span>
-                      </button>
+                      <PaletteTrackButton track={track} onPlay={() => playRow(track)} />
                       <div
                         className={`flex shrink-0 items-center gap-0.5 transition-opacity ${
                           liked

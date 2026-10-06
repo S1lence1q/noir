@@ -8,6 +8,7 @@ import { hasRealArtwork, youtubeThumb } from '../../../utils/artwork';
 import { worldForCollection } from '../../../utils/ditherCover';
 import { displayArtistName } from '../../../utils/stringUtils';
 import { NoirDitherCover } from './NoirDitherCover';
+import { useTrackMark } from './NoirNowPlayingContext';
 
 type NoirRankedSongRowProps = {
   rank: number;
@@ -45,10 +46,13 @@ export function NoirRankedSongRow({
   showDuration = false,
   hideArt = false,
   calm = false,
-  playing = false,
-  isPlaying = false,
+  playing: playingProp = false,
+  isPlaying: isPlayingProp = false,
 }: NoirRankedSongRowProps) {
   const reduced = prefersReducedMotion();
+  const mark = useTrackMark(track);
+  const playing = playingProp || mark.active;
+  const isPlaying = isPlayingProp || mark.running;
   const rankLabel = String(rank).padStart(2, '0');
   const artUrl = hasRealArtwork(track.thumbnail)
     ? track.thumbnail.trim()

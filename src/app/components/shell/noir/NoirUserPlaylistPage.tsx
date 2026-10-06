@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { AnimatePresence, motion, Reorder } from 'motion/react';
-import { ArrowLeft, Check, MoreHorizontal, Pencil, Play, Plus, Search, Shuffle, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Check, MoreHorizontal, Pencil, Plus, Search, Shuffle, Trash2, X } from 'lucide-react';
 import { SearchResult } from '../../../types';
 import { strings } from '../../../constants/strings';
 import { isTrackFavorite } from '../../../utils/favoriteUtils';
@@ -19,6 +19,8 @@ import {
 } from '../../../utils/playlistStore';
 import { NoirPlaylistCover } from './NoirPlaylistCover';
 import { NoirSongRow } from './NoirSongRow';
+import { NoirPlayPauseIcon } from './NoirPlayPauseIcon';
+import { useCollectionMark } from './NoirNowPlayingContext';
 import { noirToast } from './NoirToast';
 
 type NoirUserPlaylistPageProps = {
@@ -87,6 +89,7 @@ export function NoirUserPlaylistPage({
   onPlayNext,
   onToggleFavorite,
 }: NoirUserPlaylistPageProps) {
+  const playlistMark = useCollectionMark(playlist.name);
   const [justCreated] = useState(() => consumePendingRename(playlist.id));
   const [editing, setEditing] = useState(justCreated);
   const [draft, setDraft] = useState(playlist.name);
@@ -220,13 +223,15 @@ export function NoirUserPlaylistPage({
               <motion.button
                 type="button"
                 disabled={!hasTracks}
-                onClick={() => onPlayPlaylist(orderedTracks, playlist.name)}
+                onClick={
+                  playlistMark.active ? playlistMark.toggle : () => onPlayPlaylist(orderedTracks, playlist.name)
+                }
                 className="noir-play-round noir-focus-ring"
-                aria-label={strings.playlist.play}
+                aria-label={playlistMark.running ? strings.playlist.pause : strings.playlist.play}
                 whileTap={{ scale: 0.94 }}
                 transition={MOTION.tap}
               >
-                <Play className="ml-0.5 h-5 w-5 fill-current" />
+                <NoirPlayPauseIcon playing={playlistMark.running} size={22} />
               </motion.button>
               <button
                 type="button"

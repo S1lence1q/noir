@@ -54,6 +54,7 @@ import { NoirPlaybackLoading } from './components/shell/noir/NoirPlaybackLoading
 import { NoirStationBuilding } from './components/shell/noir/NoirStationBuilding';
 import { NoirQueueEndPrompt } from './components/shell/noir/NoirQueueEndPrompt';
 import { NoirToastHost, noirToast } from './components/shell/noir/NoirToast';
+import { NoirNowPlayingProvider } from './components/shell/noir/NoirNowPlayingContext';
 import { NoirSearchPalette } from './components/shell/noir/NoirSearchPalette';
 import { NoirSongMenuHost } from './components/SongRowOptions';
 import { setAutoplayAlways, useQueueEndPrompt } from './hooks/useQueueEndPrompt';
@@ -1539,6 +1540,24 @@ export default function App() {
   const theme = ACCENT_THEMES[accentColor];
 
   return (
+    <NoirNowPlayingProvider
+      value={{
+        activeSongKey: songData ? getPlaybackSongKey(songData) : null,
+        activeTrack: songData
+          ? {
+              id: songData.id || '',
+              title: songData.title,
+              artist: songData.artist,
+              thumbnail: songData.artworkUrl,
+              videoId: songData.videoId || '',
+              channelId: songData.channelId,
+              audioUrl: songData.audioUrl,
+            }
+          : null,
+        running: isMiniPlaying,
+        queueSource,
+      }}
+    >
     <div
       ref={containerRef}
       data-accent={accentColor}
@@ -1894,5 +1913,6 @@ export default function App() {
         accentColor={accentColor}
       />
     </div>
+    </NoirNowPlayingProvider>
   );
 }
