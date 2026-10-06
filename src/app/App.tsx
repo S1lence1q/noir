@@ -837,7 +837,7 @@ export default function App() {
             syncTrackArtwork(result.id, finalArtwork, finalVideoId);
           }
           startQueuePrefetch(queueRef.current, result.id);
-        } else {
+        } else if (!needsAudioSwap) {
           noirToast({
             text: strings.toast.couldNotPlay,
             description: strings.toast.noStreamForTrack(result.title),
@@ -846,15 +846,18 @@ export default function App() {
           setAppState('landing');
           return;
         }
+        // Looking for an audio-only version found nothing: the video we already have plays.
       } catch (e) {
         console.error('Failed to dynamically resolve YouTube video ID:', e);
-        noirToast({
-          text: strings.toast.playbackError,
-          description: strings.toast.streamUnavailable,
-        });
-        setLoadingSongId(null);
-        setAppState('landing');
-        return;
+        if (!needsAudioSwap) {
+          noirToast({
+            text: strings.toast.playbackError,
+            description: strings.toast.streamUnavailable,
+          });
+          setLoadingSongId(null);
+          setAppState('landing');
+          return;
+        }
       }
     }
 
