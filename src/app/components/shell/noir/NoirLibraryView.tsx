@@ -124,10 +124,7 @@ export function NoirLibraryView({
           >
             <Settings className="h-[18px] w-[18px]" strokeWidth={1.75} />
           </button>
-          <h1 className="noir-page-title">Library</h1>
-          <p className="mt-2 text-[16px] text-[color:var(--noir-text-secondary)]">
-            Favorites, playlists, and your sound
-          </p>
+          <h1 className="noir-page-title">{strings.nav.library}</h1>
         </header>
       )}
       <div className={`flex gap-1 px-1 pb-6 ${inSubPage ? 'hidden' : ''}`}>

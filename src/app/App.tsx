@@ -1612,6 +1612,18 @@ export default function App() {
 
   const theme = ACCENT_THEMES[accentColor];
 
+  /** The page under a detail overlay, by name — what its Back link says. */
+  const pageLabel = (() => {
+    if (activeTab === 'search') return strings.nav.home;
+    if (activeTab === 'discover') return strings.nav.discover;
+    if (activeTab === 'settings') return strings.nav.settings;
+    if (libraryOpenPlaylistId) return readPlaylists().find((p) => p.id === libraryOpenPlaylistId)?.name ?? strings.nav.library;
+    if (librarySection === 'favorites') return strings.home.favorites;
+    if (librarySection === 'history') return strings.library.history;
+    if (librarySection === 'stats') return strings.stats.tab;
+    return strings.nav.library;
+  })();
+
   // Memoised: App re-renders on every playback tick, and every song row reads this context.
   const nowPlaying = useMemo(
     () => ({
@@ -1858,6 +1870,7 @@ export default function App() {
           >
             <ErrorBoundary>
               <LandingPage
+              pageLabel={pageLabel}
               nowPlayingOpen={nowPlayingOpen}
               activeTab={activeTab}
               setActiveTab={setActiveTab}

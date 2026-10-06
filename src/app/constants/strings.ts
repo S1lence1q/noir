@@ -1,4 +1,12 @@
 export const strings = {
+  nav: {
+    home: 'Home',
+    discover: 'Discover',
+    library: 'Library',
+    settings: 'Settings',
+    back: 'Back',
+    backTo: (place: string) => `Back to ${place}`,
+  },
   songMenu: {
     playNext: 'Play next',
     addToQueue: 'Add to queue',

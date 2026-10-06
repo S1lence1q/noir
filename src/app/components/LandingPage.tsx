@@ -58,10 +58,13 @@ interface LandingPageProps {
   handleViewArtistByName: (name: string, channelId?: string, thumbnail?: string) => void;
   setArtistTracks: (tracks: SearchResult[]) => void;
   activeTab: 'search' | 'discover' | 'myhub' | 'settings';
+  /** Name of the page under the detail overlays (their Back link). */
+  pageLabel?: string;
   setActiveTab: (tab: 'search' | 'discover' | 'myhub' | 'settings') => void;
 }
 
 export function LandingPage({
+  pageLabel,
   selectedArtist,
   setSelectedArtist,
   selectedPlaylist,
@@ -125,6 +128,8 @@ export function LandingPage({
 
             <NoirDetailOverlay
               key="artist"
+              title={selectedArtist.name}
+              backLabel={selectedPlaylist && topOverlay === 'artist' ? selectedPlaylist.name : pageLabel}
               onClose={() => {
                 setSelectedArtist(null);
                 setArtistTracks([]);
@@ -181,7 +186,12 @@ export function LandingPage({
   );
   const playlistOverlay = selectedPlaylist && (
 
-            <NoirDetailOverlay key="playlist" title={selectedPlaylist.name} onClose={() => setSelectedPlaylist(null)}>
+            <NoirDetailOverlay
+              key="playlist"
+              title={selectedPlaylist.name}
+              backLabel={selectedArtist && topOverlay === 'playlist' ? selectedArtist.name : pageLabel}
+              onClose={() => setSelectedPlaylist(null)}
+            >
               <NoirPlaylistView
                 playlist={selectedPlaylist}
                 favorites={favorites}
@@ -258,7 +268,7 @@ export function LandingPage({
               transition={{ duration: 0.2 }}
               className="h-full"
             >
-              <NoirPageScaffold title="Discover" titleSize="compact">
+              <NoirPageScaffold title={strings.nav.discover}>
                 <NoirDiscoverView
                   onSelectSong={handleSelectSong}
                   onAddToQueue={handleAddToQueue}
@@ -310,7 +320,7 @@ export function LandingPage({
               transition={{ duration: 0.2 }}
               className="h-full"
             >
-              <NoirPageScaffold title="Settings">
+              <NoirPageScaffold title={strings.nav.settings}>
                 <NoirSettingsView />
               </NoirPageScaffold>
             </motion.div>

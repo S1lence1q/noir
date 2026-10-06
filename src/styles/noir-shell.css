@@ -2851,6 +2851,24 @@ button.noir-now-playing-source:hover {
   color: var(--noir-text-primary);
 }
 
+/* Detail overlay header: the page's name, centred on the back link's line once its hero has scrolled away. */
+.noir-detail-overlay-title {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  max-width: 50%;
+  height: 32px;
+  transform: translateX(-50%);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 32px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--noir-text-secondary);
+  pointer-events: none;
+}
+
 .noir-collection-title {
   display: block;
   width: 100%;

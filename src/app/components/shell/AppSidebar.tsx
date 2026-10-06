@@ -46,9 +46,9 @@ export function AppSidebar({
   const [dragOverPlaylistId, setDragOverPlaylistId] = useState<string | null>(null);
   const { Home, Discover, Library, cycle, label } = useNavIconSet();
   const primaryNav = [
-    { id: 'search' as const, label: 'Home', Icon: Home },
-    { id: 'discover' as const, label: 'Discover', Icon: Discover },
-    { id: 'myhub' as const, label: 'Library', Icon: Library },
+    { id: 'search' as const, label: strings.nav.home, Icon: Home },
+    { id: 'discover' as const, label: strings.nav.discover, Icon: Discover },
+    { id: 'myhub' as const, label: strings.nav.library, Icon: Library },
   ];
 
   return (
