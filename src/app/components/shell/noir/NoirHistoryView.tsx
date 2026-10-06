@@ -9,6 +9,7 @@ import { getTrackImage } from '../../../services/musicGraph';
 import { NoirSongRow } from './NoirSongRow';
 import { NoirHistoryHero } from './NoirHistoryHero';
 import { NoirHistoryEmpty } from './NoirHistoryEmpty';
+import { Play } from 'lucide-react';
 
 type NoirHistoryViewProps = {
   favorites: SearchResult[];
@@ -216,6 +217,13 @@ export function NoirHistoryView({
     onPlayPlaylist(queue, strings.library.historyStation, Math.max(0, start));
   };
 
+  // The whole day again, in the order you heard it.
+  const playDay = (tracks: SearchResult[]) => {
+    const seen = new Set<string>();
+    const queue = [...tracks].reverse().filter((track) => !seen.has(track.id) && !!seen.add(track.id));
+    onPlayPlaylist(queue, strings.library.historyStation, 0);
+  };
+
   if (events === null) {
     return (
       <div className="flex flex-col gap-3 pt-1" aria-hidden>
@@ -252,6 +260,15 @@ export function NoirHistoryView({
           <h3 className="noir-history-day-label">
             {day.label}
             <span>{strings.library.historyPlays(day.tracks.length)}</span>
+            <button
+              type="button"
+              className="noir-history-day-play noir-focus-ring"
+              onClick={() => playDay(day.tracks)}
+              aria-label={strings.library.historyPlayDay(day.label)}
+              data-tip={strings.library.historyPlayDay(day.label)}
+            >
+              <Play className="h-3.5 w-3.5 fill-current" strokeWidth={0} />
+            </button>
           </h3>
           <div className="flex flex-col gap-0.5">
             {day.tracks.map((track, i) => (

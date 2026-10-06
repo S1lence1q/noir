@@ -111,6 +111,8 @@ export const strings = {
   },
   artist: {
     label: 'Artist',
+    /** Your own history with the artist, on the hero: "142 plays since March". */
+    yourPlays: (plays: number, since: string) => `${plays === 1 ? '1 play' : `${plays} plays`} since ${since}`,
     goToArtist: 'Go to artist',
     loading: 'Finding songs…',
     songCount: (n: number) => (n === 1 ? '1 song' : `${n} songs`),
@@ -145,7 +147,8 @@ export const strings = {
     factAlbums: 'Albums',
     factSingles: 'Singles & EPs',
     factSource: 'Bio',
-    showAll: (n: number) => `Show all ${n}`,
+    /** No count: the list is refined after it first shows, and "Show all 26" turning into "24" read as a glitch. */
+    showAll: 'Show all',
     showLess: 'Show less',
     empty: 'No songs found for this artist yet.',
     listenersCount: (n: number) => {
@@ -237,6 +240,7 @@ export const strings = {
     historyTopWeekMeta: (artist: string, n: number) => `${artist} · ${n === 1 ? '1 play' : `${n} plays`}`,
     historyPlayAgain: 'Play again',
     historyPlays: (n: number) => (n === 1 ? '1 play' : `${n} plays`),
+    historyPlayDay: (day: string) => `Play ${day === 'Today' || day === 'Yesterday' ? day.toLowerCase() : day}`,
   },
   tips: {
     search: 'Search songs or artists. You can also paste a YouTube link.',

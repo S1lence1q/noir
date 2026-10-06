@@ -84,10 +84,10 @@ Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who
 - [ ] ⚪ Empty playlist panel: a "Suggested" tab once the playlist has a song (radio from its tracks).
 
 **15 · Small personal touches** (S, Sonnet)
-- [ ] ⚪ Artist hero line "N plays · since Mon" from listening data (nothing when 0).
-- [ ] ⚪ History: play button on each day heading ("Play Tuesday").
-- [ ] ⚪ Discography skips the item shown as Latest release; Popular "Show all N" counts after the refined fetch.
-- [ ] ⚪ Your sound: Top artists use portraits; Top tracks lose the rank printed on the cover; Replay scrim solid black, no blur.
+- [x] ⚪ Artist hero line "N plays · since Mon" from listening data (nothing when 0). *Done: end of the meta line, "17 plays since September" (skips don't count; year added when it isn't this year) — `services/listening/artistPlays.ts`.*
+- [x] ⚪ History: play button on each day heading ("Play Tuesday"). *Done: quiet round button at the end of the heading; plays the day in the order you heard it, each song once. Verified: "Play yesterday" starts with that day's first song.*
+- [x] ⚪ Discography skips the item shown as Latest release; Popular "Show all N" counts after the refined fetch. *Done: discography (and its filter tabs) leave out the Latest release; "Show all" has no count any more, so it can't change under you.*
+- [x] ⚪ Your sound: Top artists use portraits; Top tracks lose the rank printed on the cover; Replay scrim solid black, no blur. *Done: portrait first (`getArtistImage`), a song cover only when none is found; rank badge removed; Replay was already black .92 without blur.*
 
 ### Audit 2026-10-04 (live site walk-through)
 - [x] 🔴 CORS-proxy fallbacks (`allorigins`, `corsproxy.io`) removed from `robustFetch`: blocked/403, and they saw every search query. Direct fetch only. Five dead Piped/Invidious instances dropped. Checked: only `api.piped.private.coffee` answers with CORS headers, and one of its `/streams` calls returned 500.

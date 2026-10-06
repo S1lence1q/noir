@@ -27,6 +27,14 @@ import { prefetchArtistProfile } from '../../../utils/artistDiscographyLoader';
 import { toggleFollowArtist, useSavedArtists } from '../../../utils/libraryStore';
 import { noirToast } from './NoirToast';
 import type { ArtistIdentity } from '../../../services/artistIdentity';
+import { getListeningEvents } from '../../../services/listening/eventsStore';
+import { artistPlays, type ArtistPlays } from '../../../services/listening/artistPlays';
+
+function sinceLabel(at: number): string {
+  const d = new Date(at);
+  const sameYear = d.getFullYear() === new Date().getFullYear();
+  return d.toLocaleDateString('en-GB', sameYear ? { month: 'long' } : { month: 'long', year: 'numeric' });
+}
 
 export type NoirArtistViewProps = {
   artist: VerifiedArtist;
@@ -137,6 +145,21 @@ export function NoirArtistView({
   const [artistBio, setArtistBio] = useState<ArtistBio | null>(null);
   // Keyed by name only: identity resolution can add a deezerId a moment later — same artist, same page.
   const artistKey = artist.name.trim().toLowerCase();
+  const [yourPlays, setYourPlays] = useState<{ key: string; value: ArtistPlays | null } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void getListeningEvents()
+      .then((events) => active && setYourPlays({ key: artistKey, value: artistPlays(events, artist.name) }))
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [artistKey, artist.name]);
+  const playsLine =
+    yourPlays?.key === artistKey && yourPlays.value
+      ? strings.artist.yourPlays(yourPlays.value.plays, sinceLabel(yourPlays.value.since))
+      : '';
   const shownKeyRef = useRef<string | null>(null);
   const [revealedFor, setRevealedFor] = useState<string | null>(null);
   // D3 reveal gate: which artist the albums / portrait belong to, and whether we stopped waiting.
@@ -163,23 +186,28 @@ export function NoirArtistView({
     return sorted[0] ?? null;
   }, [albums]);
 
+  // The discography leaves out the release already shown as Latest release: one cover, once.
+  const discography = useMemo(
+    () => (latestRelease ? albums.filter((a) => a.id !== latestRelease.id) : albums),
+    [albums, latestRelease]
+  );
   const hasAlbums = useMemo(
-    () => albums.some((a) => a.recordType === 'album' || a.recordType === 'compile'),
-    [albums]
+    () => discography.some((a) => a.recordType === 'album' || a.recordType === 'compile'),
+    [discography]
   );
   const hasSingles = useMemo(
-    () => albums.some((a) => a.recordType === 'single' || a.recordType === 'ep'),
-    [albums]
+    () => discography.some((a) => a.recordType === 'single' || a.recordType === 'ep'),
+    [discography]
   );
   const showFilterTabs = hasAlbums && hasSingles;
 
   const filteredAlbums = useMemo(() => {
-    if (!showFilterTabs || discogFilter === 'all') return albums;
+    if (!showFilterTabs || discogFilter === 'all') return discography;
     if (discogFilter === 'albums') {
-      return albums.filter((a) => a.recordType === 'album' || a.recordType === 'compile');
+      return discography.filter((a) => a.recordType === 'album' || a.recordType === 'compile');
     }
-    return albums.filter((a) => a.recordType === 'single' || a.recordType === 'ep');
-  }, [albums, discogFilter, showFilterTabs]);
+    return discography.filter((a) => a.recordType === 'single' || a.recordType === 'ep');
+  }, [discography, discogFilter, showFilterTabs]);
 
   const latestTypeLabel = latestRelease
     ? latestRelease.recordType === 'single'
@@ -377,6 +405,12 @@ export function NoirArtistView({
                 transition={MOTION.panel}
               >
                 {[resolvedTags.slice(0, 2).join(' · '), formatCountry(artist.country)].filter(Boolean).join(' · ')}
+                {playsLine && (
+                  <span className="noir-artist-hero-plays">
+                    {resolvedTags.length > 0 || artist.country ? ' · ' : ''}
+                    {playsLine}
+                  </span>
+                )}
               </motion.span>
             )}
           </p>
@@ -479,7 +513,7 @@ export function NoirArtistView({
               </div>
               {unique.length > POPULAR_COUNT && (
                 <button type="button" onClick={() => setShowAll((v) => !v)} className="noir-link mt-3 px-3 noir-focus-ring">
-                  {showAll ? strings.artist.showLess : strings.artist.showAll(unique.length)}
+                  {showAll ? strings.artist.showLess : strings.artist.showAll}
                 </button>
               )}
             </>
@@ -549,7 +583,7 @@ export function NoirArtistView({
       </motion.div>
       )}
 
-      {revealed && albums.length > 0 && (
+      {revealed && discography.length > 0 && (
         <section className="mt-12">
           <div className="mb-4 flex flex-wrap items-baseline gap-x-8 gap-y-2">
             <h2 className="noir-section-title">{strings.artist.discography}</h2>

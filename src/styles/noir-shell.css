@@ -3582,6 +3582,10 @@ button.noir-now-playing-source:hover {
   opacity: 0.75;
 }
 
+.noir-artist-hero-plays {
+  white-space: nowrap;
+}
+
 .noir-artist-hero-meta-skeleton {
   display: inline-block;
   width: 140px;
@@ -4660,26 +4664,6 @@ button.noir-now-playing-source:hover {
   height: 96px;
 }
 
-.noir-stats-tile-rank {
-  position: absolute;
-  left: 6px;
-  top: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(0, 0, 0, 0.85);
-  color: #f2eee6;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
 /* Title, then one byline: artist (truncates) · plays (never cut). */
 .noir-stats-tile-copy {
   display: flex;
@@ -5628,6 +5612,23 @@ button.noir-now-playing-source:hover {
   font-size: 12px;
   font-weight: 500;
   color: var(--noir-text-tertiary);
+}
+/* "Play Tuesday": the day as a queue, in the order you heard it. Quiet until you reach for it. */
+.noir-history-day-play {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-left: auto;
+  border-radius: 999px;
+  color: var(--noir-text-tertiary);
+  transition: color var(--noir-dur-hover) ease, background-color var(--noir-dur-hover) ease;
+}
+.noir-history-day-play:hover {
+  color: var(--noir-text-primary);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 /* Two-way choice in Settings (e.g. Glow / Grain): one quiet track, the chosen side lifted. */

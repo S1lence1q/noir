@@ -149,13 +149,10 @@ export function NoirStatsView({ favorites = [], recentTracks = [] }: NoirStatsVi
       const next: Record<string, string> = {};
       await Promise.all(
         artists.map(async (artist) => {
-          const local = localArtistThumb(artist.artist, pool);
-          if (local) {
-            next[artist.artist] = local;
-            return;
-          }
-          const remote = await getArtistImage(artist.artist);
-          if (remote) next[artist.artist] = remote;
+          // A portrait first; one of their song covers only when no portrait is found.
+          const portrait = await getArtistImage(artist.artist);
+          const image = portrait ?? localArtistThumb(artist.artist, pool);
+          if (image) next[artist.artist] = image;
         })
       );
       return next;
@@ -374,7 +371,6 @@ export function NoirStatsView({ favorites = [], recentTracks = [] }: NoirStatsVi
                       seed={`stats-track-${track.songKey}`}
                       size={96}
                     />
-                    <span className="noir-stats-tile-rank">{index + 1}</span>
                   </span>
                   <span className="noir-stats-tile-copy">
                     <span className="noir-stats-tile-label block truncate">{displayTitle(track.title)}</span>
