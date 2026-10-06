@@ -182,6 +182,8 @@ export function useSearchLogic({
   const [isVerifyingArtist, setIsVerifyingArtist] = useState(false);
   const [artistTracks, setArtistTracks] = useState<SearchResult[]>([]);
   const [isLoadingArtist, setIsLoadingArtist] = useState(false);
+  // Identity lookup for the profile being opened: until it answers, the portrait is not final (D3: no fallback flash).
+  const [isResolvingArtist, setIsResolvingArtist] = useState(false);
   const [artistCandidates, setArtistCandidates] = useState<ArtistIdentity[] | null>(null);
   const [recentArtists, setRecentArtists] = useState<VerifiedArtist[]>(() => {
     try {
@@ -366,6 +368,7 @@ export function useSearchLogic({
 
     setSelectedArtist(displayArtist);
     setArtistCandidates(null);
+    setIsResolvingArtist(false);
 
     const cacheKey = identityCacheKey(identity);
 
@@ -608,6 +611,7 @@ export function useSearchLogic({
         handPickedUrl || artistPortraitUrl(artistClean.thumbnail) || '',
     });
     setArtistCandidates(null);
+    setIsResolvingArtist(true);
     if (warm?.tracks.length) {
       setArtistTracks(warm.tracks);
       setIsLoadingArtist(false);
@@ -638,6 +642,7 @@ export function useSearchLogic({
       if (identity.confidence === 'low' && identity.candidates && identity.candidates.length > 1) {
         setArtistCandidates(identity.candidates);
         setIsLoadingArtist(false);
+        setIsResolvingArtist(false);
         setSelectedArtist({
           ...artistClean,
           name: displayArtistName(identity.canonicalName || cleanedName),
@@ -873,6 +878,7 @@ export function useSearchLogic({
     artistTracks,
     setArtistTracks,
     isLoadingArtist,
+    isResolvingArtist,
     artistCandidates,
     setArtistCandidates,
     recentArtists,

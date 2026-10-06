@@ -1182,6 +1182,7 @@ export default function App() {
   const selectedArtist = searchLogic.selectedArtist;
   const artistTracks = searchLogic.artistTracks;
   const isLoadingArtist = searchLogic.isLoadingArtist;
+  const isResolvingArtist = searchLogic.isResolvingArtist;
   const focusedResultIndex = searchLogic.focusedResultIndex;
   const setFocusedResultIndex = searchLogic.setFocusedResultIndex;
 
@@ -1925,6 +1926,7 @@ export default function App() {
               isPlaying={isMiniPlaying}
               artistTracks={artistTracks}
               isLoadingArtist={isLoadingArtist}
+              isResolvingArtist={isResolvingArtist}
               favorites={favorites}
               handleSelectSong={handleSelectSong}
               handleAddToQueue={handleAddToQueue}

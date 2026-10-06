@@ -40,6 +40,8 @@ export type NoirArtistViewProps = {
   artist: VerifiedArtist;
   tracks: SearchResult[];
   isLoading: boolean;
+  /** The identity lookup is still running: the portrait may still change, so it stays a skeleton (D3). */
+  identityPending?: boolean;
   /** The profile fetch failed outright (not just empty). */
   loadFailed?: boolean;
   onRetry?: () => void;
@@ -121,6 +123,7 @@ export function NoirArtistView({
   artist,
   tracks,
   isLoading,
+  identityPending = false,
   loadFailed = false,
   onRetry,
   favorites = [],
@@ -296,7 +299,7 @@ export function NoirArtistView({
     const key = artistKey;
     const src = artist.thumbnail;
     if (!src) {
-      if (!isLoading) setPortraitFor(key);
+      if (!isLoading && !identityPending) setPortraitFor(key);
       return;
     }
     let active = true;
@@ -304,7 +307,7 @@ export function NoirArtistView({
     return () => {
       active = false;
     };
-  }, [artistKey, artist.thumbnail, isLoading]);
+  }, [artistKey, artist.thumbnail, isLoading, identityPending]);
 
   // The latest release cover is above the fold too: decode it before the reveal.
   const latestImage = albumsFor === artistKey ? latestRelease?.image : undefined;
@@ -335,6 +338,7 @@ export function NoirArtistView({
   const ready =
     gaveUpFor === artistKey ||
     (!isLoading &&
+      !identityPending &&
       albumsFor === artistKey &&
       portraitFor === artistKey &&
       latestArtFor === artistKey);
@@ -384,7 +388,7 @@ export function NoirArtistView({
             seed={`artist:${artist.name}`}
             size={320}
             radius={0}
-            pending={isLoading}
+            pending={(isLoading || identityPending) && gaveUpFor !== artistKey}
           />
         </motion.div>
 

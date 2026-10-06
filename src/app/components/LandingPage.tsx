@@ -45,6 +45,7 @@ interface LandingPageProps {
   isPlaying?: boolean;
   artistTracks: SearchResult[];
   isLoadingArtist: boolean;
+  isResolvingArtist?: boolean;
   favorites: SearchResult[];
   handleSelectSong: (song: SearchResult) => void;
   handleAddToQueue: (song: SearchResult) => void;
@@ -86,6 +87,7 @@ export function LandingPage({
   isPlaying = false,
   artistTracks,
   isLoadingArtist,
+  isResolvingArtist = false,
   favorites,
   handleSelectSong,
   handleAddToQueue,
@@ -141,6 +143,7 @@ export function LandingPage({
                 artist={selectedArtist}
                 tracks={artistTracks}
                 isLoading={isLoadingArtist}
+                identityPending={isResolvingArtist}
                 loadFailed={artistLoadFailed}
                 onRetry={onRetryArtist}
                 favorites={favorites}
