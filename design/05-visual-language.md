@@ -1,6 +1,6 @@
 # 05 — Visual language
 
-> **Type:** Rules · **Status:** Current (binding) · **Reviewed:** 2026-10-06 · Visual direction; change it only by a decision. Slots and technique tables brought in line with the app on 2026-10-06 (see `REVIEW_2026-10-06.md` §4 for the full graphics map).
+> **Type:** Rules · **Status:** Current (binding) · **Reviewed:** 2026-10-06 · Visual direction; change it only by a decision. Slots and technique tables brought in line with the app on 2026-10-06 (full graphics map of that day: `archive/REVIEW_2026-10-06.md` §4).
 
 **Status:** Locked direction (2026-09-27). Chosen from boards in `design/boards/`.
 **Decision:** Board A (Dither) is the base language + Board B's spray asterisk and spray wave + Board C only in the sidebar brand.

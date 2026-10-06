@@ -2,7 +2,7 @@
 
 > **Type:** State · **Status:** Current (update §4 in the same commit as any screen change) · **Reviewed:** 2026-10-06 · Doc map and upkeep rules: `design/README.md`.
 
-*Last updated: 2026-10-06 (§2 now links to the rule docs; design review in `design/REVIEW_2026-10-06.md`)*
+*Last updated: 2026-10-06 (design review built and archived: `design/archive/REVIEW_2026-10-06.md`)*
 *Repository:* `S1lence1q/noir` · *Live Production:* https://noir.arkivet.xyz/
 
 ---

@@ -5,6 +5,7 @@ import {
   getAlbumTracks,
   getArtistImage,
   getArtistTags,
+  getCanonicalArtist,
   getNewReleases,
   getArtistAlbums,
   getArtistRadio,
@@ -16,7 +17,6 @@ import {
   type GraphRelease,
   type GraphTrack,
 } from '../musicGraph';
-import { searchDeezerArtists } from '../musicGraph/deezer';
 import { normalizeName } from '../musicGraph/normalize';
 import { resolveMixCover } from '../../components/shell/noir/NoirMixCover';
 import { genreTitle } from '../../utils/genreName';
@@ -216,8 +216,8 @@ async function buildArtistsLike(
   // same name counts, and its spelling wins ("Tv-2" → "TV-2").
   const resolved = await Promise.all(
     candidates.slice(0, 30).map(async (candidate) => {
-      const matches = await searchDeezerArtists(candidate.artist.name, 5).catch(() => []);
-      return { candidate, match: matches.find((m) => m.exactName) };
+      const match = await getCanonicalArtist(candidate.artist.name).catch(() => undefined);
+      return { candidate, match };
     })
   );
 

@@ -7,13 +7,13 @@ Single source of truth for "not done yet". Tickets are for features; this is for
 Severity: 🔴 broken · 🟡 feels off · ⚪ finish. Check a box only when the surface meets the Definition of Done.
 
 ## Next up
-Build order: **Review 2026-10-06** below (batches 1–15, reasoning in `REVIEW_2026-10-06.md`).
+The **Review 2026-10-06** batches are all built (reasoning archived in `archive/REVIEW_2026-10-06.md`). Open: three small items under **Audit 2026-10-04** below (the fourth, the stream backend, is parked). Next big pass: start from `REVIEW_BRIEF.md`.
 Parked, not scheduled:
 - Pause the old song the moment a new one is tapped — measured 2026-10-05: old song plays ~1.5 s, ~1 s gap, then the new one. A pause would fight the keep-alive watchdog in `usePlaybackCore`; revisit only if stream resolution gets slow again.
 - Identity: two-name duos not on the `SINGLE_ACTS` list still split ("Andy & Lucas") — resolve against the graph instead of a list.
 Motion vocabulary lives in `utils/motionPresets.ts` (`MOTION.tap/exit/panel/scene/settle` + the doc comment) and `utils/actionMotion.ts` (fly-to-queue, favorite burst).
 
-### Review 2026-10-06 (full design review — reasoning and per-screen tables in `REVIEW_2026-10-06.md`)
+### Review 2026-10-06 (full design review — reasoning and per-screen tables in `archive/REVIEW_2026-10-06.md`; all built 2026-10-06)
 Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who builds it.)
 
 **1 · Correctness** (S, Sonnet)
@@ -45,7 +45,7 @@ Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who
 - [x] 🟡 Replace "Moving now" (chart ranks 2–7, duplicates the chart) with **Climbing**: daily snapshot of the baked charts in localStorage, the 6 biggest climbers / new entries across DK + Global with "▲ n" / "New"; hidden until a snapshot exists. Spotlight = biggest climber, fallback #1. *Done: `utils/chartMovement.ts` (first load of the day is the snapshot, 8 days kept, a new entry weighs like the places it climbed from outside the chart). Spotlight plays its own chart from its own position. Verified with a seeded yesterday: Spotlight "Great Expectation — New · Top Hits: Denmark", Climbing ▲ 9 / ▲ 8 / New with position and chart; without one the section hides and Spotlight says #1. First real movement shows tomorrow.*
 - [x] 🟡 Max 2 "Because you play" rows; New-from-similar between them, Artists you might like after.
 - [x] 🟡 Artist circles use real portraits (`getArtistImage`, skeleton while looking, 2.5 s cap). *Measured on an empty profile: 11 of 12 "Artists on the charts" are portraits (Kundo's own Deezer picture is a cover).*
-- [x] ⚪ Discover: drop "artists" that aren't ("På Slaget 12" is an album, from Last.fm similar artists); canonical names ("Tv-2" → "TV-2"). *Done: `buildArtistsLike` keeps only candidates with an exact-name Deezer artist (`searchDeezerArtists().exactName`) and uses Deezer's spelling and portrait; no name lists. Verified on Discover: 12 cards, all Deezer artists. Note: "På Slaget 12" stays — Deezer lists it as an artist (577 fans, 26 albums), so no rule that doesn't hard-code it can drop it.*
+- [x] ⚪ Discover: drop "artists" that aren't ("På Slaget 12" is an album, from Last.fm similar artists); canonical names ("Tv-2" → "TV-2"). *Done: `buildArtistsLike` keeps only candidates with an exact-name Deezer artist (`searchDeezerArtists().exactName`) and uses Deezer's spelling and portrait; no name lists. Verified on Discover: 12 cards, all Deezer artists. Note: "På Slaget 12" stays — it is a real Danish band (Deezer: 26 albums; "Jeg elsker dig som vinden blæser"); the review was wrong to call it an album. Lookups go through `getCanonicalArtist()` (graph cache, 30 days) so Discover doesn't make ~30 Deezer calls per visit. "Tv-2" on Home's "Because you play" comes from your own listening events, not this list.*
 
 **7 · Home calm pass** (S, Opus)
 - [x] 🟡 One fixed section order; daypart changes only the greeting. *Done: Jump back in · Your library · Because you play · Your mixes · Latest from artists you play · Artists you play (Your library kept, per the user).*

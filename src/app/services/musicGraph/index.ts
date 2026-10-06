@@ -9,6 +9,7 @@ import {
   getDeezerRelatedArtists,
   getDeezerTrackImage,
   searchDeezerAlbums,
+  searchDeezerArtists,
   type GraphAlbum,
 } from './deezer';
 import {
@@ -245,6 +246,23 @@ export function getTagTopTracks(tag: string, limit = 20): Promise<GraphTrack[]> 
 
 export function getAlbumTracks(albumId: number): Promise<GraphTrack[]> {
   return requestCached(`album-tracks:${albumId}`, TTL.releases, () => getDeezerAlbumTracks(albumId), []);
+}
+
+/**
+ * The Deezer artist with exactly this name, in Deezer's spelling ("Tv-2" → "TV-2"); undefined when
+ * the name is no artist there (Last.fm "similar artists" include albums and songs). Cached like the
+ * rest of the graph; a miss is kept only briefly, since a failed request looks the same.
+ */
+export function getCanonicalArtist(name: string): Promise<{ name: string; image?: string } | undefined> {
+  return requestCached(
+    `canonical-artist:${artistKey(name)}`,
+    TTL.info,
+    async () => {
+      const match = (await searchDeezerArtists(name, 5)).find((m) => m.exactName);
+      return match ? { name: match.name, image: match.image } : undefined;
+    },
+    undefined
+  );
 }
 
 export function searchAlbums(query: string, limit = 4): Promise<GraphAlbum[]> {
