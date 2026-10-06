@@ -7,6 +7,7 @@ Single source of truth for "not done yet". Tickets are for features; this is for
 Severity: 🔴 broken · 🟡 feels off · ⚪ finish. Check a box only when the surface meets the Definition of Done.
 
 ## Next up
+**Now: "Plan 2026-10-06" below — six points, in order, for Sonnet.**
 The **Review 2026-10-06** batches are all built (reasoning archived in `archive/REVIEW_2026-10-06.md`). Open: three small items under **Audit 2026-10-04** below (the fourth, the stream backend, is parked). Next big pass: start from `REVIEW_BRIEF.md`.
 Parked, not scheduled:
 - Pause the old song the moment a new one is tapped — measured 2026-10-05: old song plays ~1.5 s, ~1 s gap, then the new one. A pause would fight the keep-alive watchdog in `usePlaybackCore`; revisit only if stream resolution gets slow again.
@@ -115,6 +116,48 @@ Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who
 - [x] 🟡 Queue faded too hard and too early (row 4 already dim, row 9 at .56 on top of the bottom mask). *Now the next five rows are full strength, then they recede to .72 at most.*
 - [x] 🟡 Home mixes fan felt like too much: decision 008 — a row of cards in the shared shelf, same column rhythm as every other row.
 - [x] 🟡 The mix card's hover lift read as generic ("vibe coded"). *Now the card stays still and its symbol answers with one gesture of its own (measured: chain tilts −14° → +4° → 0 in 0.8 s); clicking flies the cover into the mix page's header — the playlist cover flight, now also card → mix page (measured: 168 → 320 px in ~450 ms, the hero's crop applied progressively so nothing is cut at hand-off).*
+
+### Plan 2026-10-06 — bugs first, then one moment per action (for Sonnet, one point per commit)
+Written by Opus after the user's report. **The user verifies in the browser**; you still run `npm run typecheck` + `npm run build`, and you may use `node scripts/motion-check.mjs` for timings. Do the points in order. Tick each with a short note of what you changed and why; if a cause turns out different from the suspect named here, say so in the note.
+
+**1 · Plain lyrics don't appear after a synced song** 🔴
+- Report: play a song with synced lyrics, lyrics open → next song has only plain lyrics (D1MA "family"): the skeleton shows, then the column stays empty. Close and reopen lyrics → the plain lyrics are there. Synced → synced is fine.
+- What that tells us: reopening only remounts `NoirLyricsColumn` (`setShowLyrics` doesn't refetch; `useLyrics` lives in App). So the hook already had the lines; **state inside the column** hides them. Suspects, in order:
+  1. Scroll position: the synced song left `.noir-lyrics-scroll` scrolled far down; the `[textKey]` effect scrolls to 0, but check the order with the skeleton → plain swap and that `scrollTop` really is 0 after the plain lines render.
+  2. `plainTop`: measured once on mount + ResizeObserver (sizes, not positions). If it was measured while the stage had a different layout, the padding can push the text out of view. Log it.
+  3. The `isLoading || showSkeleton ? (showSkeleton ? … : null)` branch: confirm `showSkeleton` and `isLoading` both end false.
+- Find the real cause by logging the column's props/state on the broken render vs after remount; fix that cause (don't just remount the column with a `key`).
+- Also decide here (Opus decision): when a song truly has **no** lyrics, the column shows one quiet line, `strings.lyrics.none` = "No lyrics for this song" (tertiary, at the plain-lyrics top), instead of an empty column — an empty column reads as broken.
+- Files: `components/shell/noir/NoirLyricsColumn.tsx`, `hooks/useLyrics.ts`.
+
+**2 · Artist portrait: no asterisk flash, no jump** 🟡
+- Report: opening D1MA's profile showed NOIR's asterisk graphic as the portrait for a moment, then the real photo, with a big visible step.
+- Rule D3 (no fallback flash): the fallback graphic may only show when the lookup is **finished** and there is no image. While the identity / image is still resolving, the portrait shows the exact-shape skeleton (`NoirArtwork pending`).
+- Suspect: `NoirArtistView` passes `pending={isLoading}`, but the thumbnail arrives after `isLoading` is already false (identity resolution refines `artist.thumbnail` later, see the effect around line 297). Keep `pending` true until the portrait is resolved (or a timeout like the page's `REVEAL_MAX_WAIT_MS` passes with none).
+- The "big step": find what moves when the image arrives (hero re-animating because of a key change? the portrait's `motion.div` initial x: 24? NoirArtwork swapping element type?). The image must fade in on the same box, nothing else moves.
+- Files: `NoirArtistView.tsx`, `NoirArtwork.tsx`, `services/artistIdentity`.
+
+**3 · Search: skeletons and no jumping** 🟡
+- Today: library rows appear at once, then Artist / Songs / Albums pop in and the palette changes height in steps; a spinner replaces the mark in the input.
+- Build:
+  - While a remote search runs and there are no remote results for this query yet: a **Songs** label + 5 skeleton rows of the exact row shape (40 px art, two text bars, `noir-skeleton` shimmer). If `shouldShowArtistCard(query)` is true, an artist-card skeleton (48 px circle + two bars) above it. Albums need no skeleton (they arrive with the songs).
+  - The results replace the skeleton in place, in one step (rows that already exist don't re-stagger).
+  - Typing a new query while results are shown: keep the old remote rows, dimmed to .45, until the new ones arrive (no empty flash in between).
+  - The palette body never jumps in height: animate height changes with `MOTION.panel` (or hold the previous height until the new content is in).
+  - The input's loading sign: the NOIR mark turning (as on the Home hero) instead of the generic `Loader2` spinner — same slot, no text shift.
+- Files: `NoirSearchPalette.tsx`, `noir-shell.css`, strings if any.
+
+**4 · Song change is one moment** ⚪ (start of the "one moment per action" pass; the heart already has its own — leave it)
+- Today the Home hero, the bar and Now Playing each swap the song on their own timing.
+- Build: one choreography for every place that shows the current song (bar cover/title/artist, Home hero text + object, Now Playing cover/title/artist): the old one leaves with `MOTION.exit`, the new one arrives with `MOTION.swap`, all starting in the same frame. **Direction-aware**: Next → the new title/cover arrive from 12 px to the right (old leaves 12 px left); Previous → the opposite; a tapped song (not next/prev) → no x, only the fade. Put the direction in one place (e.g. the playback context: `'next' | 'prev' | 'jump'`) so every surface reads it.
+- No layout shift; reduced motion = fade only.
+
+**5 · Follow / Save lands somewhere** ⚪
+- Today: Follow (artist hero) and Save (album page) only show a toast.
+- Build: on Follow, the portrait flies to the sidebar's **Library** item and that item does the one-beat `receive` pulse — reuse the ghost flight in `utils/actionMotion.ts` (`flyGhost` / `receive`, as `flyToQueue` does). On Save album, the cover does the same. The pill itself fills with the hero's ink (background wipe left → right, `MOTION.panel`) and the check draws in. Unfollow / Unsave: no flight, just the pill emptying. Toast stays (it has Undo).
+
+**6 · The queue receives songs visibly** ⚪
+- Today: Play next / Add to queue fly the cover to the bar's queue button (keep that). When the queue panel is **open**, the new row should arrive in place: its height opens (layout animation) and the row fades in from x 8 px with `MOTION.reveal`; Play next lands at #1 and the accent (#1) moves to it in the same beat. Check `NoirNowPlayingView.tsx` queue rows (`.noir-queue-row`, `Reorder`) for what exists first.
 
 ### Audit 2026-10-04 (live site walk-through)
 - [x] 🔴 CORS-proxy fallbacks (`allorigins`, `corsproxy.io`) removed from `robustFetch`: blocked/403, and they saw every search query. Direct fetch only. Five dead Piped/Invidious instances dropped. Checked: only `api.piped.private.coffee` answers with CORS headers, and one of its `/streams` calls returned 500.
