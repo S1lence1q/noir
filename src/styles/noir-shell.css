@@ -3292,10 +3292,12 @@ button.noir-now-playing-source:hover {
 }
 
 /* Grain material: crisp 1-bit cells, never smoothed. */
-.noir-home-hero-object img.is-dither {
+.noir-home-hero-object .is-dither {
+  display: block;
   image-rendering: pixelated;
 }
-/* …and it doesn't turn: a rotated 1-bit grid stops reading as dither. */
+/* The grain mark turns too, but by redrawing (`TurningDitherMark`): a rotated bitmap would tilt the
+   1-bit grid, so the CSS turn is off for this material. */
 .noir-home-hero-object[data-material='grain'] .noir-home-hero-spin {
   animation: none !important;
 }

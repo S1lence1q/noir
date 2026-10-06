@@ -1,11 +1,12 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { SearchResult } from '../../../types';
 import { hashString, type ColorWorld } from '../../../utils/ditherCover';
 import { HEAT_RAMPS, renderHeatFigure } from '../../../utils/heatFigure';
 import { NoirMark } from './NoirMark';
 import { PARTNER_INK, initialOf, renderMonogram } from '../../../utils/monogram';
-import { renderDitheredMark } from '../../../utils/markDither';
+import { drawDitheredMark, renderDitheredMark } from '../../../utils/markDither';
+import { prefersReducedMotion } from '../../../utils/motionPresets';
 
 /**
  * Home hero graphic: ONE simple object on a flat field (the lesson from the playlist creature
@@ -40,6 +41,44 @@ const heroMark = PARTNER_INK;
 /** The field colour matches the creature's own ramp, so the image sits seamlessly on the card. */
 export const heroField = (world: ColorWorld) => HEAT_RAMPS[world][0][1];
 export const heroInk = (world: ColorWorld) => (world === 'cobalt' || world === 'moss' || world === 'ink' ? '#F2EEE6' : '#0B0B0B');
+
+/** The spray mark's turn (CSS `noir-hero-turn`): one revolution in 48 s, only while music plays. */
+const TURN_DEG_PER_MS = 360 / 48_000;
+/** Shared, so the angle carries over when the song (and with it this canvas) changes. */
+let grainAngle = 0;
+
+/**
+ * Grain version of the turning mark: redrawn as it turns, so the cells stay square on the screen's
+ * grid instead of a rotated bitmap (decision 006 — same object, same motion, other material).
+ */
+function TurningDitherMark({ color, px, size, playing }: { color: string; px: number; size: number; playing: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const ctx = ref.current?.getContext('2d');
+    if (!ctx) return;
+    let drawn = NaN;
+    const draw = () => {
+      // Quarter-degree steps: finer than a cell can show, so no frame is wasted.
+      const step = Math.round(grainAngle * 4) / 4;
+      if (step === drawn) return;
+      drawn = step;
+      drawDitheredMark(ctx, color, px, step);
+    };
+    draw();
+    if (!playing || prefersReducedMotion()) return;
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      grainAngle = (grainAngle + (now - last) * TURN_DEG_PER_MS) % 360;
+      last = now;
+      draw();
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [color, px, playing]);
+  return <canvas ref={ref} width={px} height={px} className="is-dither" style={{ width: size, height: size }} aria-hidden />;
+}
 
 export function NoirHomeHero({
   track,
@@ -94,6 +133,8 @@ export function NoirHomeHero({
         >
           {variant === '2' && material === 'heat' ? (
             <NoirMark size={Math.round(size * 0.72)} variant="spray" color={heroMark[world]} />
+          ) : variant === '2' && material === 'grain' ? (
+            <TurningDitherMark color={heroMark[world]} px={px} size={size} playing={playing} />
           ) : (
             <img src={src} alt="" draggable={false} className={material === 'grain' ? 'is-dither' : undefined} />
           )}

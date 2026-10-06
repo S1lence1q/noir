@@ -12,18 +12,24 @@ export const MARK_ARMS: { angle: number; length: number; width: number }[] = [
 /** Cells across the object: ~4 CSS px per cell at the Home hero's 248 px (Board A's dither scale). */
 const GRID = 64;
 const cache = new Map<string, string>();
+let fieldCanvas: HTMLCanvasElement | null = null;
 
 /** Soft alpha of the mark on a GRID × GRID field (0…1), the spray edge as a blur of the solid shape. */
-function markAlpha(scale: number): Float32Array {
-  const canvas = document.createElement('canvas');
-  canvas.width = GRID;
-  canvas.height = GRID;
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+function markAlpha(scale: number, angle = 0): Float32Array {
+  // One small canvas, reused: the turning hero asks for a new frame many times a second.
+  fieldCanvas ??= Object.assign(document.createElement('canvas'), { width: GRID, height: GRID });
+  const ctx = fieldCanvas.getContext('2d', { willReadFrequently: true });
   const alpha = new Float32Array(GRID * GRID);
   if (!ctx) return alpha;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, GRID, GRID);
   const k = (GRID / 100) * scale;
   const off = (GRID - 100 * k) / 2;
   ctx.setTransform(k, 0, 0, k, off, off);
+  // Turning happens to the shape, before the threshold: the cells stay on the screen's grid.
+  ctx.translate(50, 50);
+  ctx.rotate((angle * Math.PI) / 180);
+  ctx.translate(-50, -50);
   ctx.fillStyle = '#000';
   for (const { angle, length, width } of MARK_ARMS) {
     ctx.save();
@@ -68,6 +74,26 @@ function markAlpha(scale: number): Float32Array {
  * Same object as the Home hero's spray mark, in the Grain material (decision 006).
  * `scale` sizes the mark inside the square (the spray hero uses 0.72).
  */
+function paintCells(ctx: CanvasRenderingContext2D, alpha: Float32Array, color: string, px: number) {
+  ctx.clearRect(0, 0, px, px);
+  ctx.fillStyle = color;
+  const cell = px / GRID;
+  for (let y = 0; y < GRID; y++)
+    for (let x = 0; x < GRID; x++) {
+      if (alpha[y * GRID + x] > BAYER_8[(y % 8) * 8 + (x % 8)]) {
+        ctx.fillRect(Math.round(x * cell), Math.round(y * cell), Math.ceil(cell), Math.ceil(cell));
+      }
+    }
+}
+
+/**
+ * The dithered mark turned by `angle` degrees, painted into a px × px canvas. Used by the Home hero
+ * so the Grain mark turns like the spray one: the shape rotates, the 1-bit grid doesn't.
+ */
+export function drawDitheredMark(ctx: CanvasRenderingContext2D, color: string, px: number, angle: number, scale = 0.72) {
+  paintCells(ctx, markAlpha(scale, angle), color, px);
+}
+
 export function renderDitheredMark(color: string, px: number, scale = 0.72): string {
   const key = `${color}|${px}|${scale}`;
   const hit = cache.get(key);
@@ -78,14 +104,7 @@ export function renderDitheredMark(color: string, px: number, scale = 0.72): str
   canvas.height = px;
   const ctx = canvas.getContext('2d');
   if (!ctx) return '';
-  ctx.fillStyle = color;
-  const cell = px / GRID;
-  for (let y = 0; y < GRID; y++)
-    for (let x = 0; x < GRID; x++) {
-      if (alpha[y * GRID + x] > BAYER_8[(y % 8) * 8 + (x % 8)]) {
-        ctx.fillRect(Math.round(x * cell), Math.round(y * cell), Math.ceil(cell), Math.ceil(cell));
-      }
-    }
+  paintCells(ctx, alpha, color, px);
   const url = canvas.toDataURL('image/png');
   cache.set(key, url);
   return url;
