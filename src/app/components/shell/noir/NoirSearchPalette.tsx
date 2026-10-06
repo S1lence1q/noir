@@ -7,11 +7,11 @@ import {
   executeSearchAPI,
   getArtistName,
   getHandPickedImage,
-  resolveUrlToSearchResult,
   shouldShowArtistCard,
 } from '../../../utils/apiUtils';
 import { isTrackFavorite } from '../../../utils/favoriteUtils';
 import { EASE_PREMIUM, MOTION, prefersReducedMotion } from '../../../utils/motionPresets';
+import { resolveLink } from '../../../utils/api/linkResolver';
 import { strings } from '../../../constants/strings';
 import { useOnline } from '../../../hooks/useOnline';
 import { noirToast } from './NoirToast';
@@ -350,31 +350,43 @@ export function NoirSearchPalette({
       return;
     }
 
+    let query = q;
     if (/^https?:\/\//i.test(q)) {
       setAlbums([]);
       setIsSearching(true);
       const req = ++requestIdRef.current;
       try {
-        const song = await resolveUrlToSearchResult(q);
+        const link = await resolveLink(q);
         if (req !== requestIdRef.current) return;
-        setResults([song]);
+        if (link.kind === 'track') {
+          setResults([link.track]);
+          setIsSearching(false);
+          return;
+        }
+        if (link.kind === 'unsupported') {
+          setResults([]);
+          noirToast({ text: strings.toast.notASongLink });
+          setIsSearching(false);
+          return;
+        }
+        // The link only names the song: carry on as a search for it.
+        query = link.query;
       } catch {
         if (req !== requestIdRef.current) return;
         setResults([]);
         noirToast({ text: strings.toast.couldNotLoadLink });
-      } finally {
-        if (req === requestIdRef.current) setIsSearching(false);
+        setIsSearching(false);
+        return;
       }
-      return;
     }
 
     setIsSearching(true);
     const req = ++requestIdRef.current;
     setSearchFailed(false);
     // Albums come from the music graph; they never hold up the songs and fail quietly.
-    const albumsPromise = onOpenAlbum ? searchAlbums(q, 4).catch(() => [] as GraphAlbum[]) : Promise.resolve([]);
+    const albumsPromise = onOpenAlbum ? searchAlbums(query, 4).catch(() => [] as GraphAlbum[]) : Promise.resolve([]);
     try {
-      const [next, nextAlbums] = await Promise.all([executeSearchAPI(q, 8, { throwOnFail: true }), albumsPromise]);
+      const [next, nextAlbums] = await Promise.all([executeSearchAPI(query, 8, { throwOnFail: true }), albumsPromise]);
       if (req !== requestIdRef.current) return;
       setResults(next);
       setAlbums(nextAlbums);

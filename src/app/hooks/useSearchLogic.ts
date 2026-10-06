@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { resolveLink } from '../utils/api/linkResolver';
 import { noirToast } from '../components/shell/noir/NoirToast';
 import { strings } from '../constants/strings';
 import { SearchResult, VerifiedArtist } from '../types';
@@ -9,7 +10,6 @@ import {
   getHandPickedImage,
   executeSearchAPI,
   fetchWithTimeout,
-  resolveUrlToSearchResult,
 } from '../utils/apiUtils';
 import {
   peekCachedDiscographyEntry,
@@ -820,7 +820,16 @@ export function useSearchLogic({
 
     let targetSong: SearchResult;
     try {
-      targetSong = await resolveUrlToSearchResult(url);
+      const link = await resolveLink(url);
+      if (link.kind === 'unsupported') {
+        noirToast({ text: strings.toast.notASongLink });
+        return;
+      }
+      if (link.kind === 'search') {
+        void handleSearch(link.query);
+        return;
+      }
+      targetSong = link.track;
     } catch (error) {
       console.error('Failed to resolve pasted URL:', error);
       noirToast({

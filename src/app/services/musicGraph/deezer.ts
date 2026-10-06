@@ -86,6 +86,19 @@ async function deezerGet<T>(path: string): Promise<T | null> {
   }
 }
 
+/** One track by Deezer id (for pasted Deezer links). */
+export async function getDeezerTrackById(
+  id: number
+): Promise<{ title: string; artist: string; image?: string } | null> {
+  const track = await deezerGet<DeezerTrack>(`/track/${id}`);
+  if (!track?.title || !track.artist?.name) return null;
+  return {
+    title: track.title,
+    artist: track.artist.name,
+    image: track.album?.cover_xl || track.album?.cover_big,
+  };
+}
+
 export type DeezerArtistMatch = {
   id: number;
   name: string;

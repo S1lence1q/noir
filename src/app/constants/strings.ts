@@ -43,6 +43,7 @@ export const strings = {
   },
   toast: {
     couldNotPlay: 'Could not play track',
+    notASongLink: 'That link is not a song',
     noStreamForTrack: (title: string) => `No stream found for "${title}". Try searching directly.`,
     playbackError: 'Playback error',
     streamUnavailable: 'Could not retrieve the audio stream.',
