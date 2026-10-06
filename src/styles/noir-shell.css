@@ -2738,6 +2738,45 @@ button.noir-now-playing-source:hover {
   opacity: 1;
 }
 
+/* Follow / Save: the pill fills with the hero's ink, left to right; the text turns to the field colour
+   and the check draws in. Unfollow empties it the same way back. */
+.noir-field-pill {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: opacity var(--noir-dur-tap) ease, color 0.28s var(--noir-ease-out, ease);
+}
+.noir-field-pill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.noir-field-pill[data-on]::before {
+  transform: scaleX(1);
+}
+.noir-field-pill[data-on] {
+  color: var(--hero-field, #000);
+}
+.noir-field-pill[data-on]::before {
+  background: var(--hero-ink, currentColor);
+}
+.noir-field-pill[data-on] svg path {
+  stroke-dasharray: 24;
+  animation: noir-check-draw 0.32s cubic-bezier(0.16, 1, 0.3, 1) 0.12s backwards;
+}
+@keyframes noir-check-draw {
+  from { stroke-dashoffset: 24; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .noir-field-pill::before { transition: none; }
+  .noir-field-pill[data-on] svg path { animation: none; }
+}
+
 .noir-collection-hero-art {
   position: absolute;
   top: 50%;

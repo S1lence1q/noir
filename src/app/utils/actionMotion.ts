@@ -96,6 +96,17 @@ export function flyToQueue() {
   void flyGhost(from, target.getBoundingClientRect(), 20).then(() => receive(target));
 }
 
+/** Follow / Save: the artist portrait or album cover flies into the sidebar's Library item, which receives it. */
+export function flyToLibrary(from: HTMLElement | null) {
+  const target = document.querySelector<HTMLElement>('[data-fly-target="library"]');
+  if (!target || prefersReducedMotion()) return;
+  if (!from || from.getBoundingClientRect().width === 0) {
+    receive(target);
+    return;
+  }
+  void flyGhost(from, target.getBoundingClientRect(), 20).then(() => receive(target));
+}
+
 /** Favorite added: the heart that was pressed pops, and a small NOIR asterisk springs from it. */
 export function favoriteBurst() {
   if (!lastPointer || Date.now() - lastPointer.at > 1500) return;

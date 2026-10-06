@@ -8,6 +8,7 @@ import { SearchResult, VerifiedArtist } from '../../../types';
 import { NoirRankedSongRow } from './NoirRankedSongRow';
 import { NoirDitherCover } from './NoirDitherCover';
 import { NoirArtwork, preloadArtwork } from './NoirArtwork';
+import { flyToLibrary } from '../../../utils/actionMotion';
 import { NoirArtistDisambiguation } from './NoirArtistDisambiguation';
 import { NoirHomeShelf } from './NoirHomeShelf';
 import { isTrackFavorite } from '../../../utils/favoriteUtils';
@@ -371,7 +372,7 @@ export function NoirArtistView({
     <div ref={containerRef} className="relative flex w-full flex-col pb-6">
       <motion.section
         className="noir-artist-hero"
-        style={{ background: palette.field, color: palette.mark }}
+        style={{ background: palette.field, color: palette.mark, '--hero-field': palette.field, '--hero-ink': palette.mark } as CSSProperties}
         initial={reduced ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: EASE_PREMIUM }}
@@ -821,6 +822,8 @@ function FollowButton({ name, image }: { name: string; image?: string }) {
       aria-pressed={followed}
       onClick={() => {
         const { following, undo } = toggleFollowArtist(name, image);
+        // Following: the portrait flies to Library. Unfollowing: only the pill empties.
+        if (following) flyToLibrary(document.querySelector<HTMLElement>('.noir-artist-hero-portrait .noir-artwork'));
         noirToast({
           text: following ? strings.artist.followed(name) : strings.artist.unfollowed(name),
           cover: image,

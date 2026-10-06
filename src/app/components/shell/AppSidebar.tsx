@@ -101,6 +101,7 @@ export function AppSidebar({
               aria-current={isActive ? 'page' : undefined}
               aria-label={navLabel}
               data-tip={navLabel}
+              data-fly-target={id === 'myhub' ? 'library' : undefined}
               data-tip-rail
             >
               <Icon size={18} strokeWidth={isActive ? 2.1 : 1.65} className="shrink-0" />

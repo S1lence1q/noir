@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { Check, ListPlus, Plus } from 'lucide-react';
 import { toggleSaveAlbum, useSavedAlbums } from '../../../utils/libraryStore';
+import { flyToLibrary } from '../../../utils/actionMotion';
 import { consumePendingRename, createPlaylist, deletePlaylist, renamePlaylist } from '../../../utils/playlistStore';
 import { noirToast } from './NoirToast';
 import { NoirPlayPauseIcon } from './NoirPlayPauseIcon';
@@ -111,6 +112,7 @@ export function NoirPlaylistView({
       aria-pressed={albumSaved}
       onClick={() => {
         const { saved, undo } = toggleSaveAlbum(playlist);
+        if (saved) flyToLibrary(document.querySelector<HTMLElement>('.noir-collection-hero-cover .noir-artwork'));
         noirToast({
           text: saved ? strings.playlist.albumSaved : strings.playlist.albumRemoved,
           cover: cover || undefined,
@@ -157,7 +159,8 @@ export function NoirPlaylistView({
         style={{
           background: COLOR_WORLDS[symbolWorld].field,
           color: inkOn(symbolWorld),
-        }}
+          '--hero-field': COLOR_WORLDS[symbolWorld].field,
+        } as CSSProperties}
       >
         <div className="noir-collection-hero-copy">
           <p className="noir-collection-hero-kicker">{kicker}</p>
