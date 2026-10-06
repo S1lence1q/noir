@@ -24,6 +24,8 @@ import {
   loadDiscoverFeed,
 } from '../../../services/discover/discoverFeed';
 import { getPrimaryArtist } from '../../../utils/stringUtils';
+import { recordChartSnapshot, topMoves, type ChartMove } from '../../../utils/chartMovement';
+import { getArtistImage } from '../../../services/musicGraph';
 import { normalizeName } from '../../../services/musicGraph/normalize';
 
 export type NoirDiscoverViewProps = {
@@ -112,6 +114,8 @@ export function NoirDiscoverView({
 
     setLocalHits(local.tracks);
     setGlobalHits(global.tracks);
+    recordChartSnapshot(`chart:${activeCountry}`, local.tracks);
+    recordChartSnapshot('chart:us', global.tracks);
 
     if (local.tracks.length === 0 && global.tracks.length === 0) {
       setLoadError(local.error ?? global.error ?? 'Charts unavailable');
@@ -129,7 +133,8 @@ export function NoirDiscoverView({
         .then((rows) => {
           // Home already shows today's pick; Discover has the rest.
           const homeIndex = dailyBecauseIndex(rows.length);
-          setBecauseRows(rows.filter((_, i) => i !== homeIndex).slice(0, 3));
+          // Two at most: a third identical shelf made the page monotone (review 2026-10-06).
+          setBecauseRows(rows.filter((_, i) => i !== homeIndex).slice(0, 2));
         })
         .catch(() => undefined);
       if (topArtists(events, 30).length === 0) {
@@ -187,10 +192,10 @@ export function NoirDiscoverView({
       const key = normalizeName(name);
       if (!key || seen.has(key)) continue;
       seen.add(key);
+      // No image: the card looks up the artist's portrait (a track cover is not a person, D1).
       artists.push({
         id: `chart-artist:${key}`,
         name,
-        image: track.thumbnail || undefined,
         seedArtist: name,
       });
       if (artists.length >= 12) break;
@@ -214,11 +219,25 @@ export function NoirDiscoverView({
     { key: 'global', playlist: globalHits.length > 0 ? globalPlaylist : null },
   ];
 
-  const spotlightTrack = localHits[0] ?? globalHits[0] ?? feed?.tags[0]?.tracks[0] ?? null;
-  const spotlightPool =
-    localHits.length > 0 ? localHits : globalHits.length > 0 ? globalHits : feed?.tags[0]?.tracks ?? [];
-  // #1 is the spotlight; the list carries on from #2.
-  const movingNow = (localHits.length > 0 ? localHits : globalHits).slice(1, 7);
+  // Real movement since the last day's snapshot (none yet → Climbing hides, Spotlight is #1).
+  const chartOf = (id: string) => (id === 'chart:us' ? globalPlaylist : localPlaylist);
+  const moves = topMoves([
+    { id: `chart:${activeCountry}`, tracks: localHits },
+    { id: 'chart:us', tracks: globalHits },
+  ], 7);
+  const spotlightMove: ChartMove | null = moves[0] ?? null;
+  const spotlightChart = spotlightMove
+    ? chartOf(spotlightMove.chartId)
+    : localHits.length > 0
+      ? localPlaylist
+      : globalPlaylist;
+  const spotlightTrack = spotlightMove?.track ?? localHits[0] ?? globalHits[0] ?? feed?.tags[0]?.tracks[0] ?? null;
+  const spotlightPool = spotlightChart.tracks.length > 0 ? spotlightChart.tracks : feed?.tags[0]?.tracks ?? [];
+  const spotlightIndex = Math.max(0, spotlightPool.findIndex((t) => t.id === spotlightTrack?.id));
+  const spotlightMeta = spotlightMove
+    ? `${spotlightMove.climbed ? strings.discover.climbed(spotlightMove.climbed) : strings.discover.newEntry} · ${spotlightChart.name}`
+    : `${strings.discover.chartPosition(1)} · ${spotlightChart.name}`;
+  const climbing = moves.slice(1, 7);
   const exploreArtists = feed?.artistsLike?.length ? feed.artistsLike : chartArtists;
   const tagShelves = feed?.tags ?? [];
 
@@ -240,8 +259,8 @@ export function NoirDiscoverView({
           <motion.section
             className="noir-discover-spotlight"
             // The chart's own colour: Denmark ember, global cobalt (same as the chart covers).
-            data-dark={localHits.length > 0 ? undefined : true}
-            style={{ background: COLOR_WORLDS[localHits.length > 0 ? 'ember' : 'cobalt'].field }}
+            data-dark={spotlightChart === localPlaylist ? undefined : true}
+            style={{ background: COLOR_WORLDS[spotlightChart === localPlaylist ? 'ember' : 'cobalt'].field }}
             initial={reduced ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: EASE_PREMIUM }}
@@ -249,7 +268,7 @@ export function NoirDiscoverView({
             <button
               type="button"
               className="noir-discover-spotlight-cover noir-focus-ring"
-              onClick={() => onPlayPlaylist(spotlightPool, strings.discover.onTheCharts, 0)}
+              onClick={() => onPlayPlaylist(spotlightPool, spotlightChart.name, spotlightIndex)}
               aria-label={`${strings.discover.playSpotlight}: ${spotlightTrack.title}`}
             >
               <NoirArtwork
@@ -263,23 +282,21 @@ export function NoirDiscoverView({
               <p className="noir-discover-spotlight-eyebrow">{strings.discover.spotlight}</p>
               <h2 className="noir-discover-spotlight-title">{spotlightTrack.title}</h2>
               <p className="noir-discover-spotlight-artist">{spotlightTrack.artist}</p>
-              <p className="mt-2 text-[13px] opacity-60">
-                #1 · {(localHits.length > 0 ? localPlaylist : globalPlaylist).name}
-              </p>
+              <p className="mt-2 text-[13px] opacity-60">{spotlightMeta}</p>
               <div className="mt-5 flex flex-wrap gap-2">
                 <button
                   type="button"
                   className="noir-button-primary noir-focus-ring"
-                  onClick={() => onPlayPlaylist(spotlightPool, strings.discover.onTheCharts, 0)}
+                  onClick={() => onPlayPlaylist(spotlightPool, spotlightChart.name, spotlightIndex)}
                 >
                   <Play className="h-3.5 w-3.5 fill-current" />
                   {strings.discover.playSpotlight}
                 </button>
-                {localHits.length > 0 && (
+                {spotlightChart.tracks.length > 0 && (
                   <button
                     type="button"
                     className="noir-button-secondary noir-focus-ring"
-                    onClick={() => onSelectPlaylist(localPlaylist)}
+                    onClick={() => onSelectPlaylist(spotlightChart)}
                   >
                     {strings.discover.openWorld}
                   </button>
@@ -307,45 +324,46 @@ export function NoirDiscoverView({
         </section>
       </div>
 
-      {/* Front page: what's moving (a numbered list) beside the charts. */}
-      {movingNow.length > 0 && (
+      {/* Climbing: songs that rose or entered since the last day's snapshot — real movement only. */}
+      {climbing.length > 0 && (
         <div className="noir-discover-front">
           <section>
-            <h3 className="noir-section-heading !mt-0">{strings.discover.movingNow}</h3>
+            <h3 className="noir-section-heading !mt-0">{strings.discover.climbing}</h3>
             <ol className="noir-rank-list">
-              {movingNow.map((track, i) => (
-                <motion.li
-                  key={track.id}
-                  initial={reduced ? false : { opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.32, ease: EASE_PREMIUM, delay: 0.04 + i * 0.03 }}
-                >
-                  <button
-                    type="button"
-                    className="noir-rank-row group noir-focus-ring"
-                    onClick={() =>
-                      onPlayPlaylist(
-                        localHits.length > 0 ? localHits : globalHits,
-                        localHits.length > 0 ? localPlaylist.name : globalPlaylist.name,
-                        i + 1
-                      )
-                    }
+              {climbing.map((move, i) => {
+                const chart = chartOf(move.chartId);
+                return (
+                  <motion.li
+                    key={`${move.chartId}:${move.track.id}`}
+                    initial={reduced ? false : { opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.32, ease: EASE_PREMIUM, delay: 0.04 + i * 0.03 }}
                   >
-                    <span className="noir-rank-row-n">{i + 2}</span>
-                    <NoirArtwork
-                      source={track.thumbnail}
-                      world={worldForCollection(track.id)}
-                      seed={track.id}
-                      size={44}
-                    />
-                    <span className="min-w-0 flex-1">
-                      <span className="noir-song-title block truncate">{track.title}</span>
-                      <span className="noir-song-meta block truncate">{track.artist}</span>
-                    </span>
-                    <Play className="h-3.5 w-3.5 shrink-0 fill-current opacity-0 transition-opacity group-hover:opacity-70" />
-                  </button>
-                </motion.li>
-              ))}
+                    <button
+                      type="button"
+                      className="noir-rank-row group noir-focus-ring"
+                      onClick={() => onPlayPlaylist(chart.tracks, chart.name, move.position - 1)}
+                    >
+                      <span className="noir-rank-row-move" data-new={move.climbed === null || undefined}>
+                        {move.climbed === null ? strings.discover.newEntry : strings.discover.climbed(move.climbed)}
+                      </span>
+                      <NoirArtwork
+                        source={move.track.thumbnail}
+                        world={worldForCollection(move.track.id)}
+                        seed={move.track.id}
+                        size={44}
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="noir-song-title block truncate">{move.track.title}</span>
+                        <span className="noir-song-meta block truncate">
+                          {move.track.artist} · {strings.discover.chartPosition(move.position)} {chart.name.replace('Top Hits: ', '')}
+                        </span>
+                      </span>
+                      <Play className="h-3.5 w-3.5 shrink-0 fill-current opacity-0 transition-opacity group-hover:opacity-70" />
+                    </button>
+                  </motion.li>
+                );
+              })}
             </ol>
           </section>
         </div>
@@ -378,6 +396,18 @@ export function NoirDiscoverView({
         </section>
       )}
 
+      {/* Because · new from similar · Because: two kinds of shelf alternate, never three alike in a row. */}
+      {becauseRows.slice(0, 1).map((row) => (
+        <section key={row.id}>
+          <h3 className="noir-section-heading">{strings.discover.because(row.seed)}</h3>
+          <NoirHomeShelf>
+            {row.tracks.map((track, i) => (
+              <NoirTrackCard key={track.id} track={track} index={i} reduced={reduced} onPlay={() => onSelectSong(track)} />
+            ))}
+          </NoirHomeShelf>
+        </section>
+      ))}
+
       {feed && feed.newFromSimilar.length > 0 && (
         <section>
           <h3 className="noir-section-heading">{strings.discover.newFromSimilar}</h3>
@@ -396,7 +426,7 @@ export function NoirDiscoverView({
         </section>
       )}
 
-      {becauseRows.map((row) => (
+      {becauseRows.slice(1, 2).map((row) => (
         <section key={row.id}>
           <h3 className="noir-section-heading">{strings.discover.because(row.seed)}</h3>
           <NoirHomeShelf>
@@ -441,6 +471,27 @@ function ArtistCard({
   reduced: boolean;
   onOpen: () => void;
 }) {
+  // A card without a picture looks up the artist's portrait; skeleton meanwhile, never a cover (D1, D3).
+  const [image, setImage] = useState<string | undefined>(artist.image);
+  const [looking, setLooking] = useState(!artist.image);
+  useEffect(() => {
+    if (artist.image) {
+      setImage(artist.image);
+      setLooking(false);
+      return;
+    }
+    let cancelled = false;
+    setLooking(true);
+    const timeout = new Promise<undefined>((resolve) => window.setTimeout(() => resolve(undefined), 2500));
+    void Promise.race([getArtistImage(artist.name).catch(() => undefined), timeout]).then((url) => {
+      if (cancelled) return;
+      setImage(url);
+      setLooking(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [artist.name, artist.image]);
   return (
     <motion.button
       type="button"
@@ -452,7 +503,8 @@ function ArtistCard({
     >
       <span className="noir-home-artist-art">
         <NoirArtwork
-          source={artist.image}
+          source={image}
+          pending={looking}
           world={worldForCollection(artist.id)}
           seed={artist.id}
           size={108}

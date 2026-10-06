@@ -42,9 +42,10 @@ Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who
 - [x] 🟡 Song-row missing-art fallback = Ink field + small bone mark (one look); coloured fallbacks only for collections. *Done in `NoirSongRow` and `NoirRankedSongRow` (`world="ink"`).*
 
 **6 · Discover front page** (M, Opus)
-- [ ] 🟡 Replace "Moving now" (chart ranks 2–7, duplicates the chart) with **Climbing**: daily snapshot of the baked charts in localStorage, the 6 biggest climbers / new entries across DK + Global with "▲ n" / "New"; hidden until a snapshot exists. Spotlight = biggest climber, fallback #1.
-- [ ] 🟡 Max 2 "Because you play" rows; New-from-similar between them, Artists you might like after.
-- [ ] 🟡 Artist circles use real portraits (`getArtistImage`), drop entries that aren't artists ("På Slaget 12"); canonical names ("Tv-2" → "TV-2").
+- [x] 🟡 Replace "Moving now" (chart ranks 2–7, duplicates the chart) with **Climbing**: daily snapshot of the baked charts in localStorage, the 6 biggest climbers / new entries across DK + Global with "▲ n" / "New"; hidden until a snapshot exists. Spotlight = biggest climber, fallback #1. *Done: `utils/chartMovement.ts` (first load of the day is the snapshot, 8 days kept, a new entry weighs like the places it climbed from outside the chart). Spotlight plays its own chart from its own position. Verified with a seeded yesterday: Spotlight "Great Expectation — New · Top Hits: Denmark", Climbing ▲ 9 / ▲ 8 / New with position and chart; without one the section hides and Spotlight says #1. First real movement shows tomorrow.*
+- [x] 🟡 Max 2 "Because you play" rows; New-from-similar between them, Artists you might like after.
+- [x] 🟡 Artist circles use real portraits (`getArtistImage`, skeleton while looking, 2.5 s cap). *Measured on an empty profile: 11 of 12 "Artists on the charts" are portraits (Kundo's own Deezer picture is a cover).*
+- [ ] ⚪ Discover: drop "artists" that aren't ("På Slaget 12" is an album, from Last.fm similar artists); canonical names ("Tv-2" → "TV-2").
 
 **7 · Home calm pass** (S, Opus)
 - [ ] 🟡 One fixed section order (Jump back in · Because you play · Your mixes · Latest from artists you play · Artists you play); daypart changes only the greeting.

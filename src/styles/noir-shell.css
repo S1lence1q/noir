@@ -5765,6 +5765,20 @@ button.noir-now-playing-source:hover {
   color: var(--noir-text-tertiary);
 }
 
+/* Climbing: the movement, quiet; a new entry reads as a word, not a number. */
+.noir-rank-row-move {
+  width: 40px;
+  flex-shrink: 0;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--noir-text-secondary);
+}
+.noir-rank-row-move[data-new] {
+  color: var(--noir-text-primary);
+}
+
 /* Discover genres: compact rows (symbol + name), spread over columns like Moving now. */
 .noir-genre-list {
   display: grid;
