@@ -36,6 +36,8 @@ type AppShellProps = {
   favoritesActive?: boolean;
   /** An artist/mix page covers the tab: the tab reads as the quiet parent, not active. */
   detailOverlayOpen?: boolean;
+  /** A page opened from Now Playing: Now Playing fades out as one piece over the page, no flight, no ghosting. */
+  nowPlayingHandoff?: boolean;
   selectedPlaylistId?: string | null;
   isFavorite?: boolean;
   onOpenFavorites?: () => void;
@@ -67,6 +69,7 @@ export function AppShell({
   favoritesCount,
   favoritesActive = false,
   detailOverlayOpen = false,
+  nowPlayingHandoff = false,
   selectedPlaylistId = null,
   isFavorite = false,
   onOpenFavorites,
@@ -103,7 +106,7 @@ export function AppShell({
               opacity: nowPlayingOpen ? 0 : 1,
               scale: nowPlayingOpen && !reduced ? 0.985 : 1,
             }}
-            transition={{ duration: reduced ? 0.18 : 0.28, ease: EASE_PREMIUM }}
+            transition={{ duration: reduced ? 0.18 : nowPlayingHandoff ? 0 : 0.28, ease: EASE_PREMIUM }}
             style={{ pointerEvents: nowPlayingOpen ? 'none' : 'auto' }}
             aria-hidden={nowPlayingOpen}
           >
@@ -111,13 +114,21 @@ export function AppShell({
           </motion.div>
 
           {/* No transform / opacity fade on this layer during exit — that kills the np-cover flight. */}
-          <AnimatePresence>
+          <AnimatePresence custom={nowPlayingHandoff}>
             {nowPlayingOpen && nowPlaying != null && (
               <motion.div
                 className="absolute inset-0 z-20"
                 initial={{ opacity: 1 }}
                 animate={{ opacity: 1 }}
-                exit={{ opacity: 1, transition: { duration: reduced ? 0.2 : 0.42 } }}
+                custom={nowPlayingHandoff}
+                variants={{
+                  // Normal close keeps opacity 1 (the cover flight needs it); a hand-off fades the whole layer.
+                  leave: (handoff: boolean) =>
+                    handoff
+                      ? { opacity: 0, transition: { duration: reduced ? 0.12 : 0.14, ease: 'easeOut' } }
+                      : { opacity: 1, transition: { duration: reduced ? 0.2 : 0.42 } },
+                }}
+                exit="leave"
               >
                 {nowPlaying}
               </motion.div>

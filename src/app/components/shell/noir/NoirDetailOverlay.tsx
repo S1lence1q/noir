@@ -24,11 +24,12 @@ export function markDetailHandoff() {
   handoffAt = Date.now();
 }
 
-function consumeDetailHandoff(): boolean {
-  const fresh = Date.now() - handoffAt < 600;
-  handoffAt = 0;
-  return fresh;
+/** True for a moment after `markDetailHandoff` (Now Playing reads it too, to skip its cover flight). */
+export function isDetailHandoffFresh(): boolean {
+  return Date.now() - handoffAt < 600;
 }
+
+const consumeDetailHandoff = isDetailHandoffFresh;
 
 /** Roughly the hero's height: past this the hero (and its title) is out of view. */
 const TITLE_AFTER_SCROLL = 200;

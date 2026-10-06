@@ -47,3 +47,6 @@ public/charts/*.json
 # Worker secrets
 .dev.vars
 **/.dev.vars
+
+# Motion check output
+motion-out/

@@ -1204,15 +1204,22 @@ export default function App() {
     searchLogic.setArtistCandidates?.(null);
   }, [activeTab, searchLogic.setSelectedArtist, searchLogic.setArtistCandidates]);
 
+  const [nowPlayingHandoff, setNowPlayingHandoff] = useState(false);
+  const startNowPlayingHandoff = () => {
+    markDetailHandoff();
+    setNowPlayingHandoff(true);
+    window.setTimeout(() => setNowPlayingHandoff(false), 900);
+  };
+
   /** Open artist profile: close Now Playing / palette so the overlay is visible. */
   const openArtistProfile = (artist: Parameters<typeof searchLogic.handleViewArtistProfile>[0]) => {
-    if (nowPlayingOpen) markDetailHandoff();
+    if (nowPlayingOpen) startNowPlayingHandoff();
     setNowPlayingOpen(false);
     setSearchPaletteOpen(false);
     void searchLogic.handleViewArtistProfile(artist);
   };
   const openArtistByName = (name: string, channelId?: string, thumbnail?: string) => {
-    if (nowPlayingOpen) markDetailHandoff();
+    if (nowPlayingOpen) startNowPlayingHandoff();
     setNowPlayingOpen(false);
     setSearchPaletteOpen(false);
     void searchLogic.handleViewArtistByName(name, channelId, thumbnail);
@@ -1741,6 +1748,7 @@ export default function App() {
       </motion.div>
 
       <AppShell
+            nowPlayingHandoff={nowPlayingHandoff}
             activeTab={activeTab}
             onTabChange={(tab) => {
               closeDetailOverlays();

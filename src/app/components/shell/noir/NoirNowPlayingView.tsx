@@ -4,6 +4,7 @@ import { AnimatePresence, motion, Reorder, useIsPresent } from 'motion/react';
 import { Compass, Heart, Plus, Radio, Shuffle, X } from 'lucide-react';
 import { SearchResult } from '../../../types';
 import { getPlaybackSongKey } from '../../../utils/playbackSongKey';
+import { isDetailHandoffFresh } from './NoirDetailOverlay';
 import { EASE_PREMIUM, MOTION, prefersReducedMotion, withReducedMotion } from '../../../utils/motionPresets';
 import { strings } from '../../../constants/strings';
 import { NoirMark } from './NoirMark';
@@ -189,6 +190,8 @@ export function NoirNowPlayingView({
   );
   /** While cover flies home, keep layoutId mounted but fade everything else so title/queue don't ghost. */
   const isPresent = useIsPresent();
+  // A page opened from here: the cover just fades with the rest instead of flying over that page.
+  const handingOff = !isPresent && isDetailHandoffFresh();
   const chromeFade = {
     opacity: isPresent ? 1 : 0,
     transition: { duration: reduced ? 0.1 : 0.16, ease: sheetEase },
@@ -381,7 +384,7 @@ export function NoirNowPlayingView({
                 stiffness: 320,
                 damping: 34,
                 mass: 0.85,
-                opacity: isPresent ? { duration: 0 } : { duration: reduced ? 0.1 : 0.3, ease: 'easeOut' },
+                opacity: isPresent ? { duration: 0 } : { duration: reduced || handingOff ? 0.1 : 0.14, ease: 'easeOut' },
               }}
             >
               <AnimatePresence mode="sync" initial={false} custom={deckDir}>
