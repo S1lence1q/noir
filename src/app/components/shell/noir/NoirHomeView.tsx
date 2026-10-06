@@ -399,12 +399,12 @@ export function NoirHomeView({
   const mixesBlock = (
     <>
     {mixesLoading && displayMixes.length === 0 && (
-      // Same section, same heading, same height as the fan of mixes that replaces it: nothing below moves.
+      // Same section, same heading, same height as the row of mixes that replaces it: nothing below moves.
       <section className="noir-home-fan-section" aria-hidden>
         <SectionHead title={strings.home.yourMixes} />
         <div className="noir-home-fan-skeleton">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="noir-skeleton noir-home-poster" style={{ height: 224 }} />
+            <div key={i} className="noir-skeleton noir-home-poster" />
           ))}
         </div>
       </section>
@@ -428,8 +428,8 @@ export function NoirHomeView({
           title={mixes.length > 0 ? strings.home.yourMixes : strings.home.startHere}
           meta={mixes.length > 0 ? strings.home.meta.mixesToday : strings.home.meta.mixesCharts}
         />
-        {/* A hand of cards: the card holds still and takes the pointer, only its face moves. */}
-        <div className="noir-home-fan" style={{ '--n': displayMixes.length } as CSSProperties}>
+        {/* A row of cards: the card holds still and takes the pointer, only its face moves. */}
+        <NoirHomeShelf className="noir-home-fan">
           {displayMixes.map((mix, i) => (
             <div
               key={mix.id}
@@ -451,7 +451,7 @@ export function NoirHomeView({
                 style={{ background: COLOR_WORLDS[mixWorlds[i]].field, color: inkOn(mixWorlds[i]) }}
               >
                 <span className="relative block">
-                  <NoirMixCover tag={mix.tag} world={mixWorlds[i]} size={152} radius={0} />
+                  <NoirMixCover tag={mix.tag} world={mixWorlds[i]} size={168} radius={0} />
                   {onPlayPlaylist && (
                     <button
                       type="button"
@@ -472,7 +472,7 @@ export function NoirHomeView({
               </div>
             </div>
           ))}
-        </div>
+        </NoirHomeShelf>
       </section>
     )}
     </>

@@ -1840,11 +1840,12 @@ button.noir-now-playing-source:hover {
   font-weight: 600;
 }
 
-/* Rows fade with distance from "next", so the eye stays at the top; hover brings a row back. */
+/* The next five (≈ a quarter of an hour) are at full strength; after that rows recede gently, to
+   no less than .72 — the list stays readable, the eye still starts at the top. Hover brings a row back. */
 .noir-queue-row .noir-art,
 .noir-queue-row .noir-queue-index,
 .noir-queue-row button > span:last-child {
-  opacity: calc(1 - var(--d, 0) * 0.055);
+  opacity: calc(1 - clamp(0, var(--d, 0) - 4, 4) * 0.07);
   transition: opacity 0.2s ease;
 }
 
@@ -5990,65 +5991,43 @@ button.noir-now-playing-source:hover {
   transform: translateY(0);
 }
 
-/* Mixes as a hand of cards. The card itself never moves under the pointer (that made hover
-   flicker); only the face inside it lifts, and its neighbours step aside. Positions come from --i / --n. */
-.noir-home-fan {
-  --reach: 112px;
-  position: relative;
-  height: 272px;
+/* Mixes: a row of cards on the page's own left edge, side by side (was a fanned hand until
+   2026-10-06: centred, tilted and overlapping, it was the one thing on Home off the grid and it hid
+   a third of every card). The cards keep their character — field, symbol, the deal — not the fan. */
+.noir-home-fan-section {
+  container-type: inline-size;
+}
+
+.noir-home-fan.noir-home-shelf {
+  padding-top: 6px; /* room for the hover lift */
 }
 
 .noir-home-fan-card {
-  --c: calc(var(--i) - (var(--n) - 1) / 2);
-  --step: min(var(--reach), (100% - 152px) / max(var(--n) - 1, 1));
-  position: absolute;
-  top: 28px;
-  /* Centred in the row: half of what the fan leaves over goes on each side. */
-  left: calc(var(--i) * var(--step) + (100% - 152px - (var(--n) - 1) * var(--step)) / 2);
-  z-index: var(--i);
-  width: 152px;
-  height: 208px;
+  flex: none;
+  /* The width of every other shelf on Home (168), so the page keeps one column rhythm. The shelf
+     deals them in (its own reveal stagger) like every other row. */
+  width: 168px;
+  height: 224px;
   border-radius: var(--noir-radius-md);
-  transform: translateY(calc(var(--c) * var(--c) * 2px)) rotate(calc(var(--c) * 2.6deg));
-  transform-origin: 50% 130%;
   cursor: pointer;
-  animation: noir-fan-deal 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  animation-delay: calc(var(--i) * 80ms);
-}
-
-.noir-home-fan-card:hover,
-.noir-home-fan-card:focus-visible {
-  z-index: 60;
 }
 
 .noir-home-fan-face.noir-home-poster {
   width: 100%;
   height: 100%;
-  box-shadow: -6px 0 18px rgba(0, 0, 0, 0.35);
-  transition:
-    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-    translate 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.5s ease;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* The face lifts, the card (which takes the pointer) holds still: no hover flicker at the edge. */
 .noir-home-fan-card:hover .noir-home-fan-face,
 .noir-home-fan-card:focus-visible .noir-home-fan-face {
-  transform: translateY(-14px) rotate(calc(var(--c) * -2.6deg)) scale(1.03);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+  transform: translateY(-6px);
 }
 
 .noir-home-fan-card:hover .noir-home-poster-play,
 .noir-home-fan-card:focus-visible .noir-home-poster-play {
   opacity: 1;
   transform: translateY(0);
-}
-
-.noir-home-fan-card:hover ~ .noir-home-fan-card .noir-home-fan-face {
-  translate: 20px 0;
-}
-
-.noir-home-fan-card:has(~ .noir-home-fan-card:hover) .noir-home-fan-face {
-  translate: -14px 0;
 }
 
 .noir-home-fan .noir-home-poster-text {
@@ -6062,72 +6041,21 @@ button.noir-now-playing-source:hover {
   white-space: nowrap;
 }
 
-/* Too narrow to fan without cards covering each other's names: fall back to a plain shelf. */
-.noir-home-fan-section {
-  container-type: inline-size;
-}
-
-/* Placeholder for the fan: the fan is 272 px tall with its cards 28 px down. */
+/* Placeholder: same row, same card size, so nothing below moves when the mixes arrive. */
 .noir-home-fan-skeleton {
   display: flex;
-  gap: 14px;
-  height: 272px;
-  padding-top: 28px;
+  gap: 20px;
+  padding: 6px 0 4px;
   overflow: hidden;
 }
 
-@container (max-width: 700px) {
-  .noir-home-fan-skeleton {
-    height: auto;
-    padding: 14px 0 8px;
-  }
-}
-
-@container (max-width: 700px) {
-  .noir-home-fan {
-    display: flex;
-    gap: 14px;
-    height: auto;
-    padding: 14px 0 8px;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-  }
-
-  .noir-home-fan::-webkit-scrollbar {
-    display: none;
-  }
-
-  .noir-home-fan-card {
-    position: static;
-    flex: none;
-    transform: none;
-    scroll-snap-align: start;
-    animation: none;
-  }
-
-  .noir-home-fan-card:hover ~ .noir-home-fan-card .noir-home-fan-face,
-  .noir-home-fan-card:has(~ .noir-home-fan-card:hover) .noir-home-fan-face {
-    translate: none;
-  }
-
-  .noir-home-fan-card:hover .noir-home-fan-face,
-  .noir-home-fan-card:focus-visible .noir-home-fan-face {
-    transform: translateY(-6px);
-  }
-}
-
-@keyframes noir-fan-deal {
-  from {
-    opacity: 0;
-    transform: translate(calc(var(--i) * var(--reach) * -0.6), 18px) rotate(-8deg);
-  }
+.noir-home-fan-skeleton > * {
+  flex: none;
+  width: 168px;
+  height: 224px !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .noir-home-fan-card {
-    animation: none;
-  }
   .noir-home-fan-face.noir-home-poster {
     transition: none;
   }

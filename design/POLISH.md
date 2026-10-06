@@ -111,6 +111,10 @@ Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who
 - [x] ⚪ Discography skips the item shown as Latest release; Popular "Show all N" counts after the refined fetch. *Done: discography (and its filter tabs) leave out the Latest release; "Show all" has no count any more, so it can't change under you.*
 - [x] ⚪ Your sound: Top artists use portraits; Top tracks lose the rank printed on the cover; Replay scrim solid black, no blur. *Done: portrait first (`getArtistImage`), a song cover only when none is found; rank badge removed; Replay was already black .92 without blur.*
 
+### Feel pass (2026-10-06, after the review)
+- [x] 🟡 Queue faded too hard and too early (row 4 already dim, row 9 at .56 on top of the bottom mask). *Now the next five rows are full strength, then they recede to .72 at most.*
+- [x] 🟡 Home mixes fan felt like too much: decision 008 — a row of cards in the shared shelf, same column rhythm as every other row.
+
 ### Audit 2026-10-04 (live site walk-through)
 - [x] 🔴 CORS-proxy fallbacks (`allorigins`, `corsproxy.io`) removed from `robustFetch`: blocked/403, and they saw every search query. Direct fetch only. Five dead Piped/Invidious instances dropped. Checked: only `api.piped.private.coffee` answers with CORS headers, and one of its `/streams` calls returned 500.
 - [ ] ⚪ (parked 2026-10-06) Piped/Invidious is a single point: only `api.piped.private.coffee` answers with CORS headers today (one `/streams` call returned 500). It has worked for ~6 months, so the user's decision is to leave it. A Cloudflare Worker CORS proxy would NOT help (checked: the other instances are shut down or need login, the live one already sends CORS). The YouTube Data API is unusable (≈100 searches/day). If it all dies: the user is open to the grey routes (own Worker on YouTube's InnerTube; Spotify `sp_dc` cookie idea is parked in `LYRICS_ENHANCEMENT_PLAN.md` §0b).
@@ -122,7 +126,7 @@ Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who
 - [ ] ⚪ Chart title "Shakira" vs "Shakira & Burna Boy" on Discover; About text for "Kim Larsen & Kjukken" is the person's bio.
 - [x] 🟡 Type safety net: `typescript` 7 + `@types/react`/`react-dom` 18 as devDependencies, `tsconfig.json` (strict, noEmit), `npm run typecheck`. First run: 32 errors, all fixed — run it before committing. Real bugs it found: the search palette's artist card had an empty sub-label (`strings.artist.goToArtist` didn't exist), `timeout: 2500` in a fetch options object was ignored (MusicBrainz lookup waited 4 s), the Library `history` section wasn't in the section-change type, a `useEffect` cleanup returned a boolean.
 - [x] ⚪ `CompactPlayerBar` nested the artist `<button>` inside the "open Now Playing" `<button>` (React `validateDOMNesting` warning). Now `.noir-compact-now` is a div: the cover is a mouse-only button, the title is the keyboard/screen-reader button whose hit area is stretched over the text block (`.noir-compact-open::after`), the artist button sits above it (z-index). Verified: geometry identical (cover 64×64, title 12 px right of it), cover and title open Now Playing, the artist button wins hit-testing at its own centre, the gap between title and artist falls to the title, no new nesting warnings.
-- Not reproduced: empty "Latest from artists you play" heading (shelves reveal in ~50 ms; likely a screenshot artefact). Single Rock Mix card centred is the intended fan layout.
+- Not reproduced: empty "Latest from artists you play" heading (shelves reveal in ~50 ms; likely a screenshot artefact). (The fan this referred to is gone: decision 008.)
 - Dropped by the user: phone/iOS checks and lyrics coverage.
 
 ## Definition of Done (per surface)
