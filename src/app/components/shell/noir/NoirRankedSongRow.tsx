@@ -26,6 +26,8 @@ type NoirRankedSongRowProps = {
   playing?: boolean;
   /** The player is running (bars move) rather than paused. */
   isPlaying?: boolean;
+  /** No number in the calm cell: a mix has an order, not a ranking. Bars and hover-play stay. */
+  unnumbered?: boolean;
 };
 
 function formatDuration(duration: number) {
@@ -47,6 +49,7 @@ export function NoirRankedSongRow({
   calm = false,
   playing: playingProp = false,
   isPlaying: isPlayingProp = false,
+  unnumbered = false,
 }: NoirRankedSongRowProps) {
   const reduced = prefersReducedMotion();
   const mark = useTrackMark(track);
@@ -92,7 +95,7 @@ export function NoirRankedSongRow({
     >
       {calm ? (
         <span className="noir-rank-cell" aria-hidden>
-          <span className="noir-rank-num">{rankLabel}</span>
+          <span className="noir-rank-num">{unnumbered ? '' : rankLabel}</span>
           {playing ? (
             <span className={`noir-playing-bars noir-rank-bars ${isPlaying ? '' : 'is-paused'}`}>
               <span />

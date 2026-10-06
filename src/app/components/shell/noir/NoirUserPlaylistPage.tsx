@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { AnimatePresence, motion, Reorder } from 'motion/react';
 import { ArrowLeft, Check, MoreHorizontal, Pencil, Plus, Search, Shuffle, Trash2, X } from 'lucide-react';
 import { SearchResult } from '../../../types';
@@ -6,6 +6,7 @@ import { strings } from '../../../constants/strings';
 import { isTrackFavorite } from '../../../utils/favoriteUtils';
 import { EASE_PREMIUM, MOTION, prefersReducedMotion, withReducedMotion } from '../../../utils/motionPresets';
 import { executeSearchAPI } from '../../../utils/api/pipedSearch';
+import { buildRadioTracks } from '../../../services/radio/buildRadio';
 import { NOIR_STORAGE_KEYS, readJsonStorage } from '../../../utils/noirStorage';
 import {
   UserPlaylist,
@@ -18,10 +19,19 @@ import {
   reorderPlaylist,
 } from '../../../utils/playlistStore';
 import { NoirPlaylistCover } from './NoirPlaylistCover';
+import { NoirArtwork } from './NoirArtwork';
 import { NoirSongRow } from './NoirSongRow';
 import { NoirPlayPauseIcon } from './NoirPlayPauseIcon';
 import { useCollectionMark } from './NoirNowPlayingContext';
 import { noirToast } from './NoirToast';
+import { NoirCollectionToolbar } from './NoirCollectionToolbar';
+import { NoirCoverSlot } from './NoirCoverFlight';
+import {
+  sortCollection,
+  useKnownDurations,
+  withKnownDuration,
+  type CollectionSort,
+} from '../../../utils/collectionSort';
 
 type NoirUserPlaylistPageProps = {
   playlist: UserPlaylist;
@@ -102,6 +112,8 @@ export function NoirUserPlaylistPage({
   const menuRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const reduced = prefersReducedMotion();
+  const [sort, setSort] = useState<CollectionSort>('custom');
+  const durations = useKnownDurations();
 
   useEffect(() => {
     setOrder(playlist.tracks.map((t) => t.id));
@@ -133,6 +145,8 @@ export function NoirUserPlaylistPage({
   const byId = new Map(playlist.tracks.map((t) => [t.id, t]));
   const orderedTracks = order.map((id) => byId.get(id)).filter((t): t is SearchResult => !!t);
   const hasTracks = orderedTracks.length > 0;
+  // Custom is your drag order; any other sort is a view of it (nothing is rewritten, no dragging).
+  const shownTracks = sortCollection(orderedTracks, sort, (t) => t.addedAt).map((t) => withKnownDuration(t, durations));
 
   const commitTitle = () => {
     renamePlaylist(playlist.id, draft);
@@ -166,7 +180,8 @@ export function NoirUserPlaylistPage({
 
   return (
     <div className="noir-playlist-layout">
-      <div className="min-w-0 pb-6">
+      {/* Row buttons: favorite, remove, add to queue, more — the column head matches their width. */}
+      <div className="min-w-0 pb-6" style={{ '--noir-row-actions': '150px' } as CSSProperties}>
         <button type="button" onClick={onBack} className="noir-back-link noir-focus-ring">
           <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
           {strings.playlist.back}
@@ -178,12 +193,11 @@ export function NoirUserPlaylistPage({
             animate={{ opacity: 1, scale: 1, rotate: 0 }}
             transition={{ type: 'spring', stiffness: 260, damping: 22, mass: 0.9 }}
           >
-            <NoirPlaylistCover playlistId={playlist.id} trackCount={orderedTracks.length} size={200} />
+            <NoirCoverSlot flightKey={`playlist:${playlist.id}`} takeOffOnLeave className="block">
+              <NoirPlaylistCover playlistId={playlist.id} trackCount={orderedTracks.length} size={200} />
+            </NoirCoverSlot>
           </motion.div>
           <div className="min-w-0 flex-1 pb-1">
-            <motion.p className="noir-label" {...enter(0.08)}>
-              {strings.playlist.label}
-            </motion.p>
             <motion.div {...enter(0.14)}>
               {editing ? (
                 <input
@@ -297,29 +311,53 @@ export function NoirUserPlaylistPage({
           </div>
         </header>
 
-        <Reorder.Group
-          ref={listRef}
-          axis="y"
-          values={order}
-          onReorder={setOrder}
-          className="mt-10 flex flex-col gap-0.5"
-        >
-          <AnimatePresence initial={false}>
-            {orderedTracks.map((track, i) => (
-              <PlaylistTrackItem
-                key={track.id}
-                track={track}
-                isFavorite={isTrackFavorite(favorites, track)}
-                onDragEnd={() => reorderPlaylist(playlist.id, orderRef.current)}
-                onPlay={() => onPlayPlaylist(orderedTracks, playlist.name, i)}
-                onRemove={() => handleRemove(track)}
-                onAddToQueue={onAddToQueue}
-                onPlayNext={onPlayNext}
-                onToggleFavorite={onToggleFavorite}
-              />
+        {hasTracks && (
+          <div className="mt-10">
+            <NoirCollectionToolbar sort={sort} options={['custom', 'recent', 'title', 'artist']} onSort={setSort} />
+          </div>
+        )}
+        {sort === 'custom' ? (
+          <Reorder.Group
+            ref={listRef}
+            axis="y"
+            values={order}
+            onReorder={setOrder}
+            className={`flex flex-col gap-0.5 ${hasTracks ? '' : 'mt-10'}`}
+          >
+            <AnimatePresence initial={false}>
+              {shownTracks.map((track, i) => (
+                <PlaylistTrackItem
+                  key={track.id}
+                  track={track}
+                  isFavorite={isTrackFavorite(favorites, track)}
+                  onDragEnd={() => reorderPlaylist(playlist.id, orderRef.current)}
+                  onPlay={() => onPlayPlaylist(shownTracks, playlist.name, i)}
+                  onRemove={() => handleRemove(track)}
+                  onAddToQueue={onAddToQueue}
+                  onPlayNext={onPlayNext}
+                  onToggleFavorite={onToggleFavorite}
+                />
+              ))}
+            </AnimatePresence>
+          </Reorder.Group>
+        ) : (
+          <ul ref={listRef} className="flex flex-col gap-0.5">
+            {shownTracks.map((track, i) => (
+              <li key={track.id}>
+                <PlaylistTrackRow
+                  track={track}
+                  isFavorite={isTrackFavorite(favorites, track)}
+                  onPlay={() => onPlayPlaylist(shownTracks, playlist.name, i)}
+                  onRemove={() => handleRemove(track)}
+                  onAddToQueue={onAddToQueue}
+                  onPlayNext={onPlayNext}
+                  onToggleFavorite={onToggleFavorite}
+                  allowExternalDrag
+                />
+              </li>
             ))}
-          </AnimatePresence>
-        </Reorder.Group>
+          </ul>
+        )}
 
         {!hasTracks && (
           <motion.div className="noir-playlist-empty" {...enter(0.32)}>
@@ -341,6 +379,7 @@ export function NoirUserPlaylistPage({
                 add: (track) => addTrackToPlaylist(playlist.id, track),
               }}
               favorites={favorites}
+              seeds={orderedTracks}
               listRef={listRef}
               delay={justCreated ? 0.24 : 0}
               onClose={() => setPanelOpen(false)}
@@ -404,36 +443,107 @@ function PlaylistTrackItem({
         layout: { duration: 0.12, ease: EASE_PREMIUM },
       }}
     >
-      <NoirSongRow
+      <PlaylistTrackRow
         track={track}
         isFavorite={isFavorite}
-        allowExternalDrag={false}
         onPlay={() => {
           if (!draggedRef.current) onPlay();
         }}
+        onRemove={onRemove}
         onAddToQueue={onAddToQueue}
         onPlayNext={onPlayNext}
         onToggleFavorite={onToggleFavorite}
-        onRemoveFromPlaylist={() => onRemove()}
-        extraAction={
-          <button
-            type="button"
-            onClick={onRemove}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-[color:var(--noir-text-secondary)] hover:bg-white/[0.08] hover:text-white"
-            aria-label={strings.playlist.removeFromPlaylist}
-            data-tip={strings.playlist.removeFromPlaylist}
-            onPointerDown={(e) => e.stopPropagation()}
-          >
-            <X className="h-4 w-4" strokeWidth={2} />
-          </button>
-        }
       />
     </Reorder.Item>
   );
 }
 
+/** One playlist row: duration and Date added columns, remove on hover. */
+function PlaylistTrackRow({
+  track,
+  isFavorite,
+  onPlay,
+  onRemove,
+  onAddToQueue,
+  onPlayNext,
+  onToggleFavorite,
+  allowExternalDrag = false,
+}: Omit<PlaylistTrackItemProps, 'onDragEnd'> & { allowExternalDrag?: boolean }) {
+  return (
+    <NoirSongRow
+      track={track}
+      isFavorite={isFavorite}
+      showDuration
+      showAdded
+      addedAt={track.addedAt}
+      allowExternalDrag={allowExternalDrag}
+      onPlay={onPlay}
+      onAddToQueue={onAddToQueue}
+      onPlayNext={onPlayNext}
+      onToggleFavorite={onToggleFavorite}
+      onRemoveFromPlaylist={() => onRemove()}
+      extraAction={
+        <button
+          type="button"
+          onClick={onRemove}
+          className="flex h-9 w-9 items-center justify-center rounded-full text-[color:var(--noir-text-secondary)] hover:bg-white/[0.08] hover:text-white"
+          aria-label={strings.playlist.removeFromPlaylist}
+          data-tip={strings.playlist.removeFromPlaylist}
+          onPointerDown={(e) => e.stopPropagation()}
+        >
+          <X className="h-4 w-4" strokeWidth={2} />
+        </button>
+      }
+    />
+  );
+}
+
 export type AddPanelSource = 'favorites' | 'recents';
-type PanelSource = AddPanelSource;
+type PanelSource = AddPanelSource | 'suggested';
+
+const SOURCE_LABEL: Record<PanelSource, string> = {
+  favorites: strings.playlist.tabFavorites,
+  recents: strings.playlist.tabRecents,
+  suggested: strings.playlist.tabSuggested,
+};
+
+/**
+ * Songs like the playlist's newest few: one radio per seed, taken in turns, minus what's already in.
+ * Built once per set of seeds (taken when the tab opens).
+ */
+function useSuggestions(seeds: SearchResult[], active: boolean, has: (track: SearchResult) => boolean) {
+  const seedKey = seeds.map((t) => t.id).join('|');
+  const [state, setState] = useState<{ key: string; tracks: SearchResult[] } | null>(null);
+  const hasRef = useRef(has);
+  hasRef.current = has;
+  useEffect(() => {
+    if (!active || !seedKey || state?.key === seedKey) return;
+    let cancelled = false;
+    void Promise.all(seeds.map((seed) => buildRadioTracks(seed, { limit: 12 }).catch(() => [] as SearchResult[]))).then(
+      (stations) => {
+        if (cancelled) return;
+        const seen = new Set<string>();
+        const out: SearchResult[] = [];
+        for (let i = 0; out.length < 24 && stations.some((s) => i < s.length); i++) {
+          for (const station of stations) {
+            const track = station[i];
+            if (!track) continue;
+            const key = `${track.artist.toLowerCase()}::${track.title.toLowerCase()}`;
+            if (seen.has(key) || hasRef.current(track)) continue;
+            seen.add(key);
+            out.push(track);
+          }
+        }
+        setState({ key: seedKey, tracks: out });
+      }
+    );
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, seedKey]);
+  return state?.key === seedKey ? state.tracks : null;
+}
 
 /** What the add panel fills: a user playlist, or Favorites. */
 export type AddPanelTarget = {
@@ -461,22 +571,29 @@ const ADD_PANEL_ITEM = {
 export function NoirAddSongsPanel({
   target,
   favorites,
-  sources = ['favorites', 'recents'],
+  sources: baseSources = ['favorites', 'recents'],
+  seeds = [],
   listRef,
   delay,
   onClose,
 }: {
   target: AddPanelTarget;
   favorites: SearchResult[];
-  sources?: PanelSource[];
+  sources?: AddPanelSource[];
+  /** The collection's songs: once there is one, a Suggested tab offers songs like them. */
+  seeds?: SearchResult[];
   listRef?: RefObject<HTMLElement | null>;
   delay: number;
   onClose: () => void;
 }) {
   const reduced = prefersReducedMotion();
+  const sources: PanelSource[] = seeds.length > 0 ? [...baseSources, 'suggested'] : baseSources;
   const [source, setSource] = useState<PanelSource>(
     sources.includes('favorites') && favorites.length > 0 ? 'favorites' : 'recents'
   );
+  // Seeds are taken when you open the tab: songs you add from it then show as added, not reshuffle the list.
+  const [suggestSeeds, setSuggestSeeds] = useState<SearchResult[]>([]);
+  const suggestions = useSuggestions(suggestSeeds, source === 'suggested', target.has);
   const [recents] = useState<SearchResult[]>(() => readJsonStorage<SearchResult[]>(NOIR_STORAGE_KEYS.recentlyPlayed, []));
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
@@ -506,7 +623,13 @@ export function NoirAddSongsPanel({
   }, [query]);
 
   const showingSearch = query.trim().length >= 2;
-  const list = showingSearch ? results : source === 'favorites' ? favorites : recents;
+  const list = showingSearch
+    ? results
+    : source === 'favorites'
+      ? favorites
+      : source === 'suggested'
+        ? (suggestions ?? [])
+        : recents;
 
   const add = (track: SearchResult, coverEl: HTMLElement | null) => {
     if (!target.add(track)) return;
@@ -579,10 +702,13 @@ export function NoirAddSongsPanel({
                 role="tab"
                 aria-selected={source === id}
                 data-active={source === id ? 'true' : 'false'}
-                onClick={() => setSource(id)}
+                onClick={() => {
+                  if (id === 'suggested' && source !== 'suggested') setSuggestSeeds(seeds.slice(-3));
+                  setSource(id);
+                }}
                 className="noir-nav-item h-8 px-3 text-[12px] font-medium noir-focus-ring"
               >
-                {id === 'favorites' ? strings.playlist.tabFavorites : strings.playlist.tabRecents}
+                {SOURCE_LABEL[id]}
               </button>
             ))}
           </motion.div>
@@ -606,9 +732,18 @@ export function NoirAddSongsPanel({
               {showingSearch && !loading && results.length === 0 && (
                 <p className="px-2 py-4 text-[13px] text-[color:var(--noir-text-secondary)]">{strings.playlist.noResults(query.trim())}</p>
               )}
-              {!showingSearch && list.length === 0 && (
+              {!showingSearch && source === 'suggested' && suggestions === null && (
                 <p className="px-2 py-4 text-[13px] text-[color:var(--noir-text-tertiary)]">
-                  {source === 'favorites' ? strings.playlist.noFavorites : strings.playlist.noRecents}
+                  {strings.playlist.findingSuggestions}
+                </p>
+              )}
+              {!showingSearch && list.length === 0 && (source !== 'suggested' || suggestions !== null) && (
+                <p className="px-2 py-4 text-[13px] text-[color:var(--noir-text-tertiary)]">
+                  {source === 'favorites'
+                    ? strings.playlist.noFavorites
+                    : source === 'suggested'
+                      ? strings.playlist.noSuggestions
+                      : strings.playlist.noRecents}
                 </p>
               )}
               {list.map((track, i) => (
@@ -642,7 +777,7 @@ function AddRow({
   reduced: boolean;
   onAdd: (track: SearchResult, coverEl: HTMLElement | null) => void;
 }) {
-  const coverRef = useRef<HTMLImageElement>(null);
+  const coverRef = useRef<HTMLSpanElement>(null);
   return (
     <motion.div
       className="noir-add-row"
@@ -655,7 +790,10 @@ function AddRow({
           : { duration: 0.4, ease: EASE_PREMIUM, delay: Math.min(index, 8) * 0.03 }
       }
     >
-      <img ref={coverRef} src={track.thumbnail} alt="" className="noir-art h-10 w-10 shrink-0 object-cover" />
+      {/* Suggestions come from the music graph and can lack a cover: NOIR's own stands in (D3). */}
+      <span ref={coverRef} className="block h-10 w-10 shrink-0">
+        <NoirArtwork source={track.thumbnail || undefined} world="ink" seed={track.id} size={40} radius={6} />
+      </span>
       <div className="min-w-0 flex-1">
         <p className="noir-song-title truncate">{track.title}</p>
         <p className="noir-song-meta truncate">{track.artist}</p>

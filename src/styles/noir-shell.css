@@ -513,7 +513,8 @@
 }
 
 .noir-song-grid.noir-track-row--unranked.noir-track-row--with-duration.noir-track-row--with-added {
-  grid-template-columns: 48px minmax(0, 1fr) 56px minmax(72px, 110px) minmax(96px, auto);
+  /* The page sets --noir-row-actions to its rows' button group, so the column head lines up. */
+  grid-template-columns: 48px minmax(0, 1fr) 56px minmax(72px, 110px) var(--noir-row-actions, minmax(96px, auto));
 }
 
 .noir-song-added {
@@ -525,12 +526,21 @@
   white-space: nowrap;
 }
 
-.noir-favorites-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+.noir-collection-toolbar {
   padding: 0 12px 10px;
+}
+
+/* Sort sits over the cover and title columns. */
+.noir-collection-toolbar > :first-child {
+  grid-column: 1 / 3;
+}
+
+.noir-collection-toolbar-heading {
+  display: flex;
+  justify-content: flex-end;
+  font: var(--noir-type-meta);
+  color: var(--noir-text-tertiary);
+  white-space: nowrap;
 }
 
 .noir-favorites-sort {
@@ -571,21 +581,13 @@
   color: #f9f9f9;
 }
 
-.noir-favorites-date-heading {
-  font: var(--noir-type-meta);
-  color: var(--noir-text-tertiary);
-  text-align: right;
-  padding-right: 4px;
-  min-width: 72px;
-}
-
 @media (max-width: 640px) {
   .noir-song-grid.noir-track-row--unranked.noir-track-row--with-added {
     grid-template-columns: 48px minmax(0, 1fr) minmax(96px, auto);
   }
 
   .noir-song-added,
-  .noir-favorites-date-heading {
+  .noir-collection-toolbar-heading {
     display: none;
   }
 }
@@ -2780,6 +2782,8 @@ button.noir-now-playing-source:hover {
   --hero-tint: color-mix(in srgb, var(--hero-field) 55%, #fff);
   display: flex;
   flex-direction: column;
+  /* Rows separate by spacing, like every other list (no hairlines). */
+  gap: 2px;
 }
 
 .noir-collection-list .noir-track-row {
@@ -2788,25 +2792,9 @@ button.noir-now-playing-source:hover {
   transition: background-color 0.2s ease;
 }
 
-/* Hairline between rows, inset so it never touches the rounded hover. */
-.noir-collection-list .noir-track-row::after {
-  content: '';
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 0;
-  height: 1px;
-  background: rgba(255, 255, 255, 0.05);
-}
-
 .noir-collection-list .noir-track-row:hover,
 .noir-collection-list .noir-track-row:focus-visible {
   background-color: color-mix(in srgb, var(--hero-field) 16%, transparent);
-}
-
-.noir-collection-list .noir-track-row:hover::after,
-.noir-collection-list .noir-track-row[data-playing='true']::after {
-  opacity: 0;
 }
 
 .noir-collection-list .noir-track-row[data-playing='true'] {

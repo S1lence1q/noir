@@ -13,8 +13,6 @@ export function isTrackFavorite(
   );
 }
 
-export type FavoritesSort = 'recent' | 'title' | 'artist';
-
 /**
  * Older favorites had no favoritedAt and were appended (oldest → newest).
  * Assign ascending timestamps so “Recently added” puts the previous end of the list on top.
@@ -30,21 +28,6 @@ export function ensureFavoritedAt(favorites: SearchResult[]): SearchResult[] {
     return { ...track, favoritedAt: base + index * 60_000 };
   });
   return changed ? next : favorites;
-}
-
-export function sortFavorites(favorites: SearchResult[], sort: FavoritesSort): SearchResult[] {
-  const copy = [...favorites];
-  if (sort === 'title') {
-    return copy.sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base' }));
-  }
-  if (sort === 'artist') {
-    return copy.sort(
-      (a, b) =>
-        a.artist.localeCompare(b.artist, undefined, { sensitivity: 'base' }) ||
-        a.title.localeCompare(b.title, undefined, { sensitivity: 'base' })
-    );
-  }
-  return copy.sort((a, b) => (b.favoritedAt ?? 0) - (a.favoritedAt ?? 0));
 }
 
 /** Spotify-ish relative / absolute date for when a track was favorited. */

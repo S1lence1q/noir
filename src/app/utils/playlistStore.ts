@@ -71,7 +71,7 @@ export function createPlaylist(tracks: SearchResult[] = []): UserPlaylist {
     id: Date.now().toString(),
     name: nextPlaylistName(existing),
     color: 'neutral',
-    tracks,
+    tracks: tracks.map((track) => ({ ...track, addedAt: track.addedAt ?? Date.now() })),
   };
   writePlaylists([...existing, playlist]);
   pendingRenameId = playlist.id;
@@ -114,7 +114,7 @@ export function playlistHasTrack(playlist: UserPlaylist, track: SearchResult) {
 export function addTrackToPlaylist(id: string, track: SearchResult): boolean {
   const playlist = readPlaylists().find((p) => p.id === id);
   if (!playlist || playlistHasTrack(playlist, track)) return false;
-  update(id, (p) => ({ ...p, tracks: [...p.tracks, track] }));
+  update(id, (p) => ({ ...p, tracks: [...p.tracks, { ...track, addedAt: Date.now() }] }));
   return true;
 }
 

@@ -7,6 +7,7 @@ import { AppTab } from './types';
 import { NoirMark } from './noir/NoirMark';
 import { useNavIconSet } from './noir/NoirNavIcons';
 import { NoirPlaylistCover } from './noir/NoirPlaylistCover';
+import { startCoverFlight } from './noir/NoirCoverFlight';
 import { NoirFavoritesCover } from './noir/NoirFavoritesCover';
 import { NoirSearchGlyph, SEARCH_KBD_HINT } from './noir/NoirSearchGlyph';
 import {
@@ -113,7 +114,10 @@ export function AppSidebar({
         <p className="noir-sidebar-heading px-3 pb-1.5 text-[12px] font-medium text-[color:var(--noir-text-tertiary)]">{strings.nav.quickAccess}</p>
         <button
           type="button"
-          onClick={() => onOpenFavorites?.()}
+          onClick={(e) => {
+            startCoverFlight('favorites', e.currentTarget.querySelector('.noir-favorites-cover'));
+            onOpenFavorites?.();
+          }}
           data-active={favoritesActive ? 'true' : 'false'}
           className="noir-nav-item flex h-10 items-center gap-3 px-3 text-left text-[14px] font-medium noir-focus-ring"
           aria-current={favoritesActive ? 'page' : undefined}
@@ -156,7 +160,10 @@ export function AppSidebar({
                 >
                   <button
                     type="button"
-                    onClick={() => onOpenPlaylist?.(playlist.id)}
+                    onClick={(e) => {
+                      startCoverFlight(`playlist:${playlist.id}`, e.currentTarget.querySelector('.noir-playlist-cover'));
+                      onOpenPlaylist?.(playlist.id);
+                    }}
                     onDragOver={(event) => {
                       if (!event.dataTransfer.types.includes(PLAYLIST_TRACK_DRAG_MIME)) return;
                       event.preventDefault();

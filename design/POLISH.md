@@ -78,10 +78,10 @@ Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who
 - [x] ~~🟡 Cold start: first song sat paused~~ — user checked on noir.arkivet.xyz in a private Chrome window (2026-10-06): it starts by itself. It was the app pane's autoplay policy. Nothing to build.
 
 **14 · Collection parity + cover flight** (M, Opus)
-- [ ] ⚪ Favorites and playlist pages share header and columns: no "PLAYLIST" eyebrow, Sort (Custom / Recently added / Title / Artist), Date added, duration.
-- [ ] ⚪ Library grid: ~~New playlist last~~ (done in batch 8). Mixes without rank numbers. No row hairlines on chart/mix pages.
-- [ ] 🟡 Cover flight: grid card / sidebar thumb → collection page header (`layoutId`, `MOTION.scene`), reverse on Back.
-- [ ] ⚪ Empty playlist panel: a "Suggested" tab once the playlist has a song (radio from its tracks).
+- [x] ⚪ Favorites and playlist pages share header and columns: no "PLAYLIST" eyebrow, Sort (Custom / Recently added / Title / Artist), Date added, duration. *Done: `NoirCollectionToolbar` uses the rows' own grid, so the headings sit over their columns (verified by measuring both pages); Favorites has no Custom (no hand-made order). Playlist tracks now get `addedAt` when added (older ones show an empty date). Durations come from the track or, mostly, from listening events (`useKnownDurations`) — all 12 here filled. A non-Custom sort is a view: no dragging, nothing rewritten.*
+- [x] ⚪ Library grid: ~~New playlist last~~ (done in batch 8). Mixes without rank numbers. No row hairlines on chart/mix pages. *Done: mixes, genres and starter sets keep the cell (bars, hover play) without a number; charts rank, albums number. Hairlines gone, rows 2 px apart.*
+- [x] 🟡 Cover flight: grid card / sidebar thumb → collection page header (`layoutId`, `MOTION.scene`), reverse on Back. *Done without `layoutId` (the scroll container would clip it and the grid ↔ page swap is `mode="wait"`): `NoirCoverFlight` flies a fixed ghost over `MOTION.scene` with EASE_PREMIUM, steering to the target every frame so a settling page never causes a jump at hand-off; the header takes off by itself when the page leaves (back link or Back). Measured: card → header and back land on the exact rects, ~465 ms, 56 frames; sidebar thumb (22 px) → header from Home.*
+- [x] ⚪ Empty playlist panel: a "Suggested" tab once the playlist has a song (radio from its tracks). *Done: one radio per newest 3 songs, taken in turns, minus what's in the playlist; seeds fixed when the tab opens, so adding doesn't reshuffle. Missing covers use NOIR's fallback. Verified: 24 suggestions for Playlist #1.*
 
 **15 · Small personal touches** (S, Sonnet)
 - [x] ⚪ Artist hero line "N plays · since Mon" from listening data (nothing when 0). *Done: end of the meta line, "17 plays since September" (skips don't count; year added when it isn't this year) — `services/listening/artistPlays.ts`.*

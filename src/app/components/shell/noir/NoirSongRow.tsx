@@ -26,8 +26,10 @@ type NoirSongRowProps = {
   onRemoveFromPlaylist?: (track: SearchResult) => void;
   showArtistColumn?: boolean;
   showDuration?: boolean;
-  /** Epoch ms — shows a Spotify-style “Date added” column when set. */
-  favoritedAt?: number;
+  /** Epoch ms for the “Date added” column (Favorites, playlists). */
+  addedAt?: number;
+  /** Keep the Date added column even when this row has no date, so the columns line up. */
+  showAdded?: boolean;
   /** The cover is still being looked up: hold an exact-shape skeleton, never the fallback (D3). */
   artworkPending?: boolean;
   /** Rendered in the hover action group, before add-to-queue. */
@@ -60,7 +62,8 @@ export function NoirSongRow({
   showArtistColumn = true,
   showDuration = false,
   artworkPending = false,
-  favoritedAt,
+  addedAt,
+  showAdded = false,
   extraAction,
   allowExternalDrag = true,
 }: NoirSongRowProps) {
@@ -75,9 +78,8 @@ export function NoirSongRow({
     : youtubeThumb(track.videoId, 'mq') || '';
   const hasThumb = !!artUrl;
   const addedLabel =
-    typeof favoritedAt === 'number' && Number.isFinite(favoritedAt)
-      ? formatFavoritedAt(favoritedAt)
-      : null;
+    typeof addedAt === 'number' && Number.isFinite(addedAt) ? formatFavoritedAt(addedAt) : null;
+  const addedColumn = showAdded || !!addedLabel;
 
   return (
     <motion.div
@@ -111,7 +113,7 @@ export function NoirSongRow({
       }}
       className={`noir-track-row noir-song-grid noir-track-row--unranked group cursor-pointer px-3 py-3 ${
         showDuration ? 'noir-track-row--with-duration' : ''
-      }${addedLabel ? ' noir-track-row--with-added' : ''}`}
+      }${addedColumn ? ' noir-track-row--with-added' : ''}`}
       whileTap={reduced || isLoading ? undefined : { scale: 0.985 }}
       transition={MOTION.pop}
     >
@@ -177,8 +179,8 @@ export function NoirSongRow({
           {track.duration !== undefined ? formatDuration(track.duration) : null}
         </span>
       )}
-      {addedLabel && (
-        <span className="noir-song-added" data-tip={strings.library.favoritesDateAdded}>
+      {addedColumn && (
+        <span className="noir-song-added" data-tip={addedLabel ? strings.library.favoritesDateAdded : undefined}>
           {addedLabel}
         </span>
       )}

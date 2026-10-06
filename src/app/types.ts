@@ -14,6 +14,8 @@ export interface SearchResult {
   genre?: string;
   /** Epoch ms when the track was added to Favorites (Library / Spotify-style). */
   favoritedAt?: number;
+  /** Epoch ms when the track was added to a user playlist (set from 2026-10-06; older entries have none). */
+  addedAt?: number;
 }
 
 export type ArtistConfidence = 'high' | 'medium' | 'low';

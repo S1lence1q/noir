@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, ListMusic, Plus, Shuffle, AudioLines, Settings, History } from 'lucide-react';
 import { SearchResult } from '../../../types';
@@ -16,12 +16,19 @@ import { NoirAddSongsPanel, NoirUserPlaylistPage } from './NoirUserPlaylistPage'
 import { NoirStatsView } from './NoirStatsView';
 import { NoirHistoryView } from './NoirHistoryView';
 import { createPlaylist, usePlaylists } from '../../../utils/playlistStore';
+import { isTrackFavorite } from '../../../utils/favoriteUtils';
 import {
-  formatFavoritedAt,
-  isTrackFavorite,
-  sortFavorites,
-  type FavoritesSort,
-} from '../../../utils/favoriteUtils';
+  sortCollection,
+  useKnownDurations,
+  withKnownDuration,
+  type CollectionSort,
+} from '../../../utils/collectionSort';
+import { NoirCollectionToolbar } from './NoirCollectionToolbar';
+import { NoirCoverSlot, startCoverFlight } from './NoirCoverFlight';
+
+/** Take off from the card's own cover. */
+const flyFrom = (key: string, card: HTMLElement) =>
+  startCoverFlight(key, card.querySelector(`[data-cover-flight="${CSS.escape(key)}"]`));
 import { MOTION, withReducedMotion } from '../../../utils/motionPresets';
 
 type LibrarySection = 'favorites' | 'playlists' | 'history' | 'stats';
@@ -82,7 +89,8 @@ export function NoirLibraryView({
   const show = (kind: Exclude<CollectionFilter, 'all'>) => !hasSaved || filter === 'all' || filter === kind;
   const favoritesMark = useCollectionMark(strings.home.favorites);
   const [section, setSection] = useState<LibrarySection>(focus?.section ?? 'playlists');
-  const [favoritesSort, setFavoritesSort] = useState<FavoritesSort>('recent');
+  const [favoritesSort, setFavoritesSort] = useState<CollectionSort>('recent');
+  const durations = useKnownDurations();
   const [addPanelOpen, setAddPanelOpen] = useState(false);
   const playlists = usePlaylists();
   const [selectedPlaylistId, setSelectedPlaylistId] = useState<string | null>(
@@ -90,8 +98,8 @@ export function NoirLibraryView({
   );
 
   const sortedFavorites = useMemo(
-    () => sortFavorites(favorites, favoritesSort),
-    [favorites, favoritesSort]
+    () => sortCollection(favorites, favoritesSort, (t) => t.favoritedAt).map((t) => withKnownDuration(t, durations)),
+    [favorites, favoritesSort, durations]
   );
 
   useEffect(() => {
@@ -180,8 +188,10 @@ export function NoirLibraryView({
                 <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
                 {strings.playlist.back}
               </button>
-              <header className="mb-6 mt-5 flex items-end gap-6">
-                <NoirFavoritesCover size={200} />
+              <header className="mt-5 flex items-end gap-6">
+                <NoirCoverSlot flightKey="favorites" takeOffOnLeave className="block shrink-0">
+                  <NoirFavoritesCover size={200} />
+                </NoirCoverSlot>
                 <div className="min-w-0 flex-1 pb-1">
                   <h1 className="noir-collection-title">{strings.home.favorites}</h1>
                   <p className="mt-2 text-[13px] text-[color:var(--noir-text-secondary)]">
@@ -230,31 +240,21 @@ export function NoirLibraryView({
                 </div>
               </header>
               {favorites.length > 0 ? (
-                <div className="flex flex-col gap-0.5">
-                  <div className="noir-favorites-toolbar">
-                    <label className="noir-favorites-sort">
-                      <span className="noir-favorites-sort-label">{strings.library.favoritesSortLabel}</span>
-                      <select
-                        value={favoritesSort}
-                        onChange={(e) => setFavoritesSort(e.target.value as FavoritesSort)}
-                        className="noir-favorites-sort-select noir-focus-ring"
-                        aria-label={strings.library.favoritesSortLabel}
-                      >
-                        <option value="recent">{strings.library.favoritesSortRecent}</option>
-                        <option value="title">{strings.library.favoritesSortTitle}</option>
-                        <option value="artist">{strings.library.favoritesSortArtist}</option>
-                      </select>
-                    </label>
-                    <span className="noir-favorites-date-heading" aria-hidden>
-                      {strings.library.favoritesDateAdded}
-                    </span>
-                  </div>
+                <div className="mt-10 flex flex-col gap-0.5" style={{ '--noir-row-actions': '112px' } as CSSProperties}>
+                  {/* Favorites have no hand-made order, so no Custom: newest first is theirs. */}
+                  <NoirCollectionToolbar
+                    sort={favoritesSort}
+                    options={['recent', 'title', 'artist']}
+                    onSort={setFavoritesSort}
+                  />
                   {sortedFavorites.map((track, index) => (
                     <NoirSongRow
                       key={track.id}
                       track={track}
                       isFavorite
-                      favoritedAt={track.favoritedAt}
+                      showDuration
+                      showAdded
+                      addedAt={track.favoritedAt}
                       onPlay={() => onPlayPlaylist(sortedFavorites, strings.home.favorites, index)}
                       onAddToQueue={onAddToQueue}
                       onPlayNext={onPlayNext}
@@ -263,7 +263,7 @@ export function NoirLibraryView({
                   ))}
                 </div>
               ) : (
-                <div className="py-6">
+                <div className="mt-6 py-6">
                   <p className="relative text-[15px] text-[color:var(--noir-text-primary)]">
                     {strings.empty.favoritesTitle}
                   </p>
@@ -350,10 +350,15 @@ export function NoirLibraryView({
                 {show('playlists') && (
                   <button
                     type="button"
-                    onClick={() => setSection('favorites')}
+                    onClick={(e) => {
+                      flyFrom('favorites', e.currentTarget);
+                      setSection('favorites');
+                    }}
                     className="noir-collection-card noir-focus-ring"
                   >
-                    <NoirFavoritesCover size={168} className="!h-auto !w-full aspect-square" />
+                    <NoirCoverSlot flightKey="favorites" className="block w-full">
+                      <NoirFavoritesCover size={168} className="!h-auto !w-full aspect-square" />
+                    </NoirCoverSlot>
                     <span className="min-w-0">
                       <span className="noir-song-title block truncate">{strings.home.favorites}</span>
                       <span className="noir-song-meta mt-0.5 block truncate">
@@ -367,15 +372,20 @@ export function NoirLibraryView({
                     <button
                       key={playlist.id}
                       type="button"
-                      onClick={() => openPlaylist(playlist.id)}
+                      onClick={(e) => {
+                        flyFrom(`playlist:${playlist.id}`, e.currentTarget);
+                        openPlaylist(playlist.id);
+                      }}
                       className="noir-collection-card noir-focus-ring"
                     >
-                      <NoirPlaylistCover
-                        playlistId={playlist.id}
-                        trackCount={playlist.tracks.length}
-                        size={168}
-                        className="!h-auto !w-full aspect-square"
-                      />
+                      <NoirCoverSlot flightKey={`playlist:${playlist.id}`} className="block w-full">
+                        <NoirPlaylistCover
+                          playlistId={playlist.id}
+                          trackCount={playlist.tracks.length}
+                          size={168}
+                          className="!h-auto !w-full aspect-square"
+                        />
+                      </NoirCoverSlot>
                       <span className="min-w-0">
                         <span className="noir-song-title block truncate">{playlist.name}</span>
                         <span className="noir-song-meta mt-0.5 block truncate">
@@ -447,8 +457,9 @@ export function NoirLibraryView({
           {section === 'playlists' && selectedPlaylist && (
             <motion.div
               key={`playlist-${selectedPlaylist.id}`}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
+              // No rise: the header cover is a flight target and must not move under it.
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
               exit={{ opacity: 0, transition: { duration: 0 } }}
               transition={withReducedMotion(MOTION.panel)}
             >

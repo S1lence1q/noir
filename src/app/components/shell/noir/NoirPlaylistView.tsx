@@ -194,6 +194,8 @@ export function NoirPlaylistView({
                   track={track}
                   hideArt={hideArt}
                   calm
+                  // Charts rank and albums number their tracks; a mix, genre or starter set only has an order.
+                  unnumbered={!!symbolKind && symbolKind !== 'Chart'}
                   playing={isActiveTrack(track, activeSongKey, activeTrack)}
                   isPlaying={isPlaying}
                   isFavorite={isTrackFavorite(favorites, track)}

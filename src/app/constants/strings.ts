@@ -210,6 +210,8 @@ export const strings = {
   },
   library: {
     favoritesSortLabel: 'Sort by',
+    sortCustom: 'Custom order',
+    durationHeading: 'Duration',
     favoritesSortRecent: 'Recently added',
     favoritesSortTitle: 'Title',
     favoritesSortArtist: 'Artist',
@@ -368,6 +370,9 @@ export const strings = {
     emptyWithPanel: 'No songs yet. Pick some on the right.',
     tabFavorites: 'Favorites',
     tabRecents: 'Recently played',
+    tabSuggested: 'Suggested',
+    findingSuggestions: 'Finding songs like these…',
+    noSuggestions: 'Nothing found yet. Add a few more songs.',
     noFavorites: 'No favorites yet. Search instead.',
     noRecents: 'Nothing played yet. Search instead.',
     searchPlaceholder: 'Search songs to add',
