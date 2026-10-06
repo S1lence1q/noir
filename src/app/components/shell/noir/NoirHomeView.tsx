@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { getSongChangeDir, songSwapVariants } from '../../../utils/songChange';
 import { NoirStateNotice } from './NoirStateNotice';
 import { ReleaseCard, openRelease, playRelease } from './NoirReleaseCard';
 import { NoirTrackCard } from './NoirTrackCard';
@@ -119,6 +120,8 @@ export function NoirHomeView({
   onPlayPlaylist,
 }: NoirHomeViewProps) {
   const reduced = prefersReducedMotion();
+  const songDir = getSongChangeDir();
+  const swapVariants = songSwapVariants(reduced);
   const playlists = usePlaylists();
   const savedArtists = useSavedArtists();
   const savedAlbums = useSavedAlbums();
@@ -719,14 +722,15 @@ export function NoirHomeView({
                   className="noir-home-day-art noir-focus-ring"
                   aria-label={`${strings.home.continue}: ${featuredTrack.title}`}
                 >
-                  <AnimatePresence mode="popLayout" initial={false}>
+                  <AnimatePresence mode="popLayout" initial={false} custom={songDir}>
                     <motion.span
                       key={featuredTrack.id || featuredTrack.thumbnail}
                       className="block"
-                      initial={{ opacity: 0, scale: 0.96 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 1.02 }}
-                      transition={MOTION.reveal}
+                      custom={songDir}
+                      variants={swapVariants}
+                      initial="initial"
+                      animate="animate"
+                      exit="exit"
                     >
                       <NoirArtwork
                         source={featuredTrack.thumbnail}
@@ -741,17 +745,14 @@ export function NoirHomeView({
                   <p className="noir-home-day-label">
                     {isFeaturedPlaying ? strings.home.nowPlaying : strings.home.continue}
                   </p>
-                  <AnimatePresence mode="popLayout" initial={false}>
+                  <AnimatePresence mode="popLayout" initial={false} custom={songDir}>
                     <motion.div
                       key={featuredTrack.id || featuredTrack.title}
-                      initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={
-                        reduced
-                          ? { opacity: 0, transition: { duration: 0.1 } }
-                          : { opacity: 0, y: -4, transition: MOTION.exit }
-                      }
-                      transition={MOTION.swap}
+                      custom={songDir}
+                      variants={swapVariants}
+                      initial="initial"
+                      animate="animate"
+                      exit="exit"
                     >
                       <p className="noir-home-continue-title">{featuredTrack.title}</p>
                       <p className="noir-home-continue-artist">{featuredTrack.artist}</p>

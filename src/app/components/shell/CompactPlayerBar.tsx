@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { getSongChangeDir, songSwapVariants } from '../../utils/songChange';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ChevronDown,
@@ -87,6 +88,8 @@ export function CompactPlayerBar({
   onOpenArtist,
 }: CompactPlayerBarProps) {
   const reduced = prefersReducedMotion();
+  const songDir = getSongChangeDir();
+  const swapVariants = songSwapVariants(reduced);
   const songKey = `${song.title}::${song.artist}::${song.artworkUrl}`;
   const titleKey = `${song.title}::${song.artist}`;
   // Previous-render value of `expanded`: the title only animates in when coming back from Now Playing.
@@ -365,18 +368,15 @@ export function CompactPlayerBar({
             >
               {/* The new title arrives at once; the old one steps out on top of it (popLayout),
                   never holding the new song back. Keyed on the song, not its artwork. */}
-              <AnimatePresence mode="popLayout" initial={false}>
+              <AnimatePresence mode="popLayout" initial={false} custom={songDir}>
                 <motion.span
                   key={titleKey}
                   className="block min-w-0"
-                  initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={
-                    reduced
-                      ? { opacity: 0, transition: { duration: 0.1 } }
-                      : { opacity: 0, y: -6, transition: MOTION.exit }
-                  }
-                  transition={{ duration: reduced ? 0.12 : 0.28, ease: EASE_PREMIUM }}
+                  custom={songDir}
+                  variants={swapVariants}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
                 >
                   <button
                     type="button"

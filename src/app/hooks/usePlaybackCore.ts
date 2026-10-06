@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { markSongChange } from '../utils/songChange';
 import { noirToast } from '../components/shell/noir/NoirToast';
 import { strings } from '../constants/strings';
 import { useFadeVolume } from './useFadeVolume';
@@ -571,6 +572,7 @@ export function usePlaybackCore({
   const handleNextSong = useCallback(async () => {
     const activeKey = getPlaybackSongKey(songDataRef.current);
     if (!claimAdvanceFrom(activeKey)) return;
+    markSongChange('next');
 
     // Abort crossfade since user takes manual skip control
     abortActiveCrossfade();
@@ -606,6 +608,7 @@ export function usePlaybackCore({
   }, [fadeVolumeA, fadeVolumeB, onSelectFromQueue, abortActiveCrossfade, claimAdvanceFrom]);
 
   const handlePreviousSong = useCallback(async () => {
+    markSongChange('prev');
     abortActiveCrossfade();
     clearEndWatch();
 

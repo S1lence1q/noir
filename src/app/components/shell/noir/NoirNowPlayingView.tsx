@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { getSongChangeDir, songSwapVariants } from '../../../utils/songChange';
 import { useGraphicsTheme } from '../../../utils/graphicsTheme';
 import { AnimatePresence, motion, Reorder, useIsPresent } from 'motion/react';
 import { Compass, Heart, Plus, Radio, Shuffle, X } from 'lucide-react';
@@ -178,6 +179,8 @@ export function NoirNowPlayingView({
   sidePanelOpen = true,
 }: NoirNowPlayingViewProps) {
   const reduced = prefersReducedMotion();
+  const songDir = getSongChangeDir();
+  const swapVariants = songSwapVariants(reduced);
   // "Playing from Desperado" under the song Desperado says nothing: show a source only when it adds one.
   const showSource = !!queueSource && queueSource.trim().toLowerCase() !== song.title.trim().toLowerCase();
   const stacked = useStackedLayout();
@@ -257,7 +260,14 @@ export function NoirNowPlayingView({
   const prevDeckRef = useRef<{ key: string; index: number; dir: 1 | -1 }>({ key: '', index: -1, dir: 1 });
   let deckDir: 1 | -1 = prevDeckRef.current.dir;
   if (prevDeckRef.current.key && prevDeckRef.current.key !== (currentKey ?? '')) {
-    deckDir = currentIndex >= 0 && prevDeckRef.current.index >= 0 && currentIndex < prevDeckRef.current.index ? -1 : 1;
+    deckDir =
+      songDir === 'prev'
+        ? -1
+        : songDir === 'next'
+          ? 1
+          : currentIndex >= 0 && prevDeckRef.current.index >= 0 && currentIndex < prevDeckRef.current.index
+            ? -1
+            : 1;
   }
   useEffect(() => {
     prevDeckRef.current = { key: currentKey ?? '', index: currentIndex, dir: deckDir };
@@ -441,18 +451,15 @@ export function NoirNowPlayingView({
               transition={{ duration: reduced ? 0.15 : 0.34, ease: sheetEase, delay: reduced ? 0 : 0.1 }}
             >
               {/* In step with the cover deck: the new title arrives at once, the old steps out on top. */}
-              <AnimatePresence mode="popLayout" initial={false}>
+              <AnimatePresence mode="popLayout" initial={false} custom={songDir}>
                 <motion.div
                   key={songKey}
                   className="min-w-0"
-                  initial={{ opacity: 0, y: reduced ? 0 : 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{
-                    opacity: 0,
-                    y: reduced ? 0 : -8,
-                    transition: { duration: reduced ? 0.1 : 0.16, ease: sheetEase },
-                  }}
-                  transition={{ duration: reduced ? 0.15 : 0.32, ease: sheetEase }}
+                  custom={songDir}
+                  variants={swapVariants}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
                 >
                   <h1 className="noir-now-playing-title">{song.title}</h1>
                   <div className="mt-2 flex items-center gap-3">
