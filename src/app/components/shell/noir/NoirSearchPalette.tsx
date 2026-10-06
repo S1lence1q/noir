@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { ChevronRight, Heart, Loader2, Plus, X } from 'lucide-react';
+import { ChevronRight, Heart, Plus, X } from 'lucide-react';
 import { SearchResult, VerifiedArtist } from '../../../types';
 import {
   executeSearchAPI,
@@ -10,7 +10,7 @@ import {
   shouldShowArtistCard,
 } from '../../../utils/apiUtils';
 import { isTrackFavorite } from '../../../utils/favoriteUtils';
-import { EASE_PREMIUM, MOTION, prefersReducedMotion } from '../../../utils/motionPresets';
+import { EASE_PREMIUM, MOTION, prefersReducedMotion, withReducedMotion } from '../../../utils/motionPresets';
 import { resolveLink, type UnsupportedReason } from '../../../utils/api/linkResolver';
 import { strings } from '../../../constants/strings';
 import { useOnline } from '../../../hooks/useOnline';
@@ -92,6 +92,8 @@ type Row =
       large?: boolean;
       open: () => void;
     };
+
+const SKELETON_ROWS: Array<[number, number]> = [[52, 30], [64, 26], [44, 34], [58, 28], [48, 32]];
 
 const GROUP_LABEL: Record<Group, string> = {
   recent: strings.search.recent,
@@ -178,6 +180,8 @@ export function NoirSearchPalette({
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
+  // The query the shown results belong to: while a newer query runs, the old rows (and their artist card) stay, dimmed.
+  const [resultsQuery, setResultsQuery] = useState('');
   const [searchFailed, setSearchFailed] = useState(false);
   // What a pasted link turned out to be: explained in the palette itself, where the person is looking.
   const [linkNote, setLinkNote] = useState<UnsupportedReason | 'spotify' | null>(null);
@@ -188,9 +192,15 @@ export function NoirSearchPalette({
   const suggestions = recentTracks.slice(0, 3);
   const showingSuggestions = !query.trim() && !isSearching;
   const artistCard = useMemo(
-    () => (!showingSuggestions && !isSearching ? artistFromQuery(query, results) : null),
-    [query, results, showingSuggestions, isSearching]
+    () => (!showingSuggestions ? artistFromQuery(resultsQuery, results) : null),
+    [resultsQuery, results, showingSuggestions]
   );
+  // Nothing remote for this query yet: the places where Artist / Songs will land hold exact-shape skeletons.
+  const showSkeleton = !showingSuggestions && isSearching && results.length === 0 && !!query.trim();
+  const skeletonArtist = showSkeleton && shouldShowArtistCard(query);
+  // The palette body animates between heights instead of snapping when the content changes.
+  const bodyInnerRef = useRef<HTMLDivElement | null>(null);
+  const [bodyHeight, setBodyHeight] = useState<number | null>(null);
 
   const openAndClose = (fn: () => void) => () => {
     fn();
@@ -283,7 +293,7 @@ export function NoirSearchPalette({
         open: openAndClose(() => onViewArtist(artistCard)),
       };
       // Typing an artist's whole name means the artist: it goes first, above your own songs.
-      if (foldForSearch(artistCard.name) === foldForSearch(query)) out.unshift(artistRow);
+      if (foldForSearch(artistCard.name) === foldForSearch(resultsQuery)) out.unshift(artistRow);
       else out.push(artistRow);
     }
 
@@ -292,7 +302,7 @@ export function NoirSearchPalette({
       out.push({ group: 'songs', key: `song:${track.id}`, kind: 'track', track });
     }
 
-    if (!isSearching && onOpenAlbum) {
+    if (onOpenAlbum) {
       for (const album of albums) {
         if (shownAlbums.has(`album:${album.id}`)) continue;
         out.push({
@@ -308,7 +318,7 @@ export function NoirSearchPalette({
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showingSuggestions, suggestions.map((t) => t.id).join('|'), libraryHits, artistCard, results, albums, isSearching, query]);
+  }, [showingSuggestions, suggestions.map((t) => t.id).join('|'), libraryHits, artistCard, results, albums, resultsQuery, query]);
 
   const rowCount = rows.length;
 
@@ -316,6 +326,7 @@ export function NoirSearchPalette({
     if (!open) return;
     setQuery('');
     setResults([]);
+    setResultsQuery('');
     setAlbums([]);
     setIsSearching(false);
     setSearchFailed(false);
@@ -329,6 +340,17 @@ export function NoirSearchPalette({
   useEffect(() => {
     setFocusedIndex(0);
   }, [rowCount, showingSuggestions]);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const el = bodyInnerRef.current;
+    if (!el) return;
+    const measure = () => setBodyHeight(el.offsetHeight);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -347,6 +369,7 @@ export function NoirSearchPalette({
     const q = raw.trim();
     if (!q) {
       setResults([]);
+      setResultsQuery('');
       setAlbums([]);
       setIsSearching(false);
       return;
@@ -363,6 +386,7 @@ export function NoirSearchPalette({
         if (req !== requestIdRef.current) return;
         if (link.kind === 'track') {
           setResults([link.track]);
+          setResultsQuery(q);
           setIsSearching(false);
           return;
         }
@@ -393,6 +417,7 @@ export function NoirSearchPalette({
       const [next, nextAlbums] = await Promise.all([executeSearchAPI(query, 8, { throwOnFail: true }), albumsPromise]);
       if (req !== requestIdRef.current) return;
       setResults(next);
+      setResultsQuery(q);
       setAlbums(nextAlbums);
     } catch {
       if (req !== requestIdRef.current) return;
@@ -407,6 +432,7 @@ export function NoirSearchPalette({
     if (debounceRef.current) clearTimeout(debounceRef.current);
     if (!val.trim()) {
       setResults([]);
+      setResultsQuery('');
       setAlbums([]);
       setLinkNote(null);
       setIsSearching(false);
@@ -458,11 +484,7 @@ export function NoirSearchPalette({
             <div className="noir-search-palette-input-row">
               {/* One fixed slot, so the text doesn't shift when the mark swaps for the spinner. */}
               <span className="flex h-4 w-4 shrink-0 items-center justify-center" data-tip={strings.tips.search}>
-                {isSearching ? (
-                  <Loader2 className="h-4 w-4 animate-spin text-[color:var(--noir-text-tertiary)]" />
-                ) : (
-                  <NoirMark size={11} className="text-[color:var(--noir-text-primary)]" />
-                )}
+                <NoirMark size={11} spin={isSearching} className="text-[color:var(--noir-text-primary)]" />
               </span>
               <input
                 ref={inputRef}
@@ -519,7 +541,13 @@ export function NoirSearchPalette({
               </button>
             </div>
 
-            <div className="noir-search-palette-body">
+            <motion.div
+              className="noir-search-palette-body"
+              initial={false}
+              animate={bodyHeight == null ? undefined : { height: bodyHeight + 14 }}
+              transition={withReducedMotion(MOTION.panel)}
+            >
+              <div ref={bodyInnerRef}>
               {!showingSuggestions && !isSearching && rows.length === 0 && query.trim() && (
                 searchFailed ? (
                   <div className="noir-search-palette-empty">
@@ -550,12 +578,19 @@ export function NoirSearchPalette({
               )}
 
               {/* Rows that arrive with a new result set stagger in; rows that stay put don't move. */}
-              <div className="noir-stagger-rows flex flex-col gap-0.5">
+              <div
+                className="noir-stagger-rows flex flex-col gap-0.5"
+                // Results landing where a skeleton or dimmed rows were arrive in one step, not a stagger.
+                data-quiet={!isSearching && resultsQuery ? 'true' : undefined}
+              >
                 {rows.map((row, rowIndex) => {
                   const active = rowIndex === focusedIndex;
+                  const stale = isSearching && (row.group === 'artist' || row.group === 'songs' || row.group === 'albums');
                   const label =
                     rowIndex === 0 || rows[rowIndex - 1].group !== row.group ? (
-                      <p className="noir-search-palette-label">{GROUP_LABEL[row.group]}</p>
+                      <p className="noir-search-palette-label" data-stale={stale ? 'true' : undefined}>
+                        {GROUP_LABEL[row.group]}
+                      </p>
                     ) : null;
 
                   if (row.kind === 'link') {
@@ -565,6 +600,7 @@ export function NoirSearchPalette({
                         <button
                           type="button"
                           data-active={active ? 'true' : 'false'}
+                          data-stale={stale ? 'true' : undefined}
                           className={`noir-search-palette-row ${row.large ? 'noir-search-palette-row--artist' : 'noir-search-palette-row--link'} noir-settle`}
                           onMouseEnter={() => setFocusedIndex(rowIndex)}
                           onClick={row.open}
@@ -599,6 +635,7 @@ export function NoirSearchPalette({
                       {label}
                       <div
                         data-active={active ? 'true' : 'false'}
+                        data-stale={stale ? 'true' : undefined}
                         data-fly-source
                         className="noir-search-palette-row group"
                         onMouseEnter={() => setFocusedIndex(rowIndex)}
@@ -650,8 +687,32 @@ export function NoirSearchPalette({
                     </Fragment>
                   );
                 })}
+                {skeletonArtist && (
+                  <div className="noir-search-palette-row noir-search-palette-row--artist noir-search-skeleton" aria-hidden>
+                    <span className="noir-search-artist-avatar noir-skeleton-box" />
+                    <span className="noir-search-skeleton-lines">
+                      <span className="noir-skeleton-box" style={{ width: '38%' }} />
+                      <span className="noir-skeleton-box" style={{ width: '24%' }} />
+                    </span>
+                  </div>
+                )}
+                {showSkeleton && (
+                  <>
+                    <p className="noir-search-palette-label" aria-hidden>{GROUP_LABEL.songs}</p>
+                    {SKELETON_ROWS.map(([a, b], i) => (
+                      <div key={i} className="noir-search-palette-row noir-search-skeleton" aria-hidden>
+                        <span className="noir-search-track-art noir-skeleton-box" />
+                        <span className="noir-search-skeleton-lines">
+                          <span className="noir-skeleton-box" style={{ width: `${a}%` }} />
+                          <span className="noir-skeleton-box" style={{ width: `${b}%` }} />
+                        </span>
+                      </div>
+                    ))}
+                  </>
+                )}
               </div>
-            </div>
+              </div>
+            </motion.div>
           </motion.div>
         </motion.div>
       )}

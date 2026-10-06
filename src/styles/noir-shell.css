@@ -1212,7 +1212,8 @@
 
 .noir-search-palette-body {
   min-height: 0;
-  flex: 1;
+  /* Height is set (and animated) from the content; it only shrinks when the palette hits its max. */
+  flex: 0 1 auto;
   overflow-y: auto;
   padding: 4px 8px 10px;
 }
@@ -6174,4 +6175,39 @@ button.noir-now-playing-source:hover {
   color: rgba(255, 255, 255, 0.4);
   font-size: 14px;
   letter-spacing: -0.01em;
+}
+
+/* Palette: the old remote rows wait, dimmed, while a newer query runs; skeleton rows match the real ones. */
+.noir-search-palette-row[data-stale='true'],
+.noir-search-palette-label[data-stale='true'] {
+  opacity: 0.45;
+}
+.noir-search-palette-row:not(.noir-search-palette-row--artist),
+.noir-search-palette-label {
+  transition: opacity var(--noir-dur-hover) ease;
+}
+.noir-search-palette-row--artist {
+  transition: background-color var(--noir-dur-hover) ease, border-color var(--noir-dur-hover) ease, opacity var(--noir-dur-hover) ease;
+}
+.noir-stagger-rows[data-quiet='true'] > * {
+  animation: none;
+}
+.noir-search-skeleton {
+  gap: 12px;
+}
+.noir-search-skeleton-lines {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}
+.noir-search-skeleton .noir-search-skeleton-lines .noir-skeleton-box {
+  height: 11px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .noir-search-palette-row,
+  .noir-search-palette-label {
+    transition: none;
+  }
 }
