@@ -16,6 +16,7 @@ import {
   type GraphRelease,
   type GraphTrack,
 } from '../musicGraph';
+import { searchDeezerArtists } from '../musicGraph/deezer';
 import { normalizeName } from '../musicGraph/normalize';
 import { resolveMixCover } from '../../components/shell/noir/NoirMixCover';
 import { genreTitle } from '../../utils/genreName';
@@ -197,22 +198,43 @@ async function buildArtistsLike(
   );
 
   const seen = new Set<string>();
-  const cards: DiscoverArtistCard[] = [];
   const seedKeys = seedArtists.map(normalizeName).filter((name) => name.length >= 4);
   // "Kim Larsen & Kjukken" / "Kim Larsen Og Bellami" are not new to someone who plays Kim Larsen.
   const isVariantOfSeed = (key: string) => seedKeys.some((seed) => key.startsWith(`${seed} `) || seed.startsWith(`${key} `));
 
+  const candidates: { artist: GraphArtist; seed: string; key: string }[] = [];
   for (const batch of batches) {
     for (const { artist, seed } of batch) {
       const key = normalizeName(artist.name);
       if (!key || known.has(key) || seen.has(key) || isVariantOfSeed(key)) continue;
       seen.add(key);
-      cards.push({
-        ...artist,
-        id: `like:${key}`,
-        seedArtist: seed,
-      });
+      candidates.push({ artist, seed, key });
     }
+  }
+
+  // Last.fm "similar artists" include albums, songs and misspelt names. Only a Deezer artist with the
+  // same name counts, and its spelling wins ("Tv-2" → "TV-2").
+  const resolved = await Promise.all(
+    candidates.slice(0, 30).map(async (candidate) => {
+      const matches = await searchDeezerArtists(candidate.artist.name, 5).catch(() => []);
+      return { candidate, match: matches.find((m) => m.exactName) };
+    })
+  );
+
+  const cards: DiscoverArtistCard[] = [];
+  const cardKeys = new Set<string>();
+  for (const { candidate, match } of resolved) {
+    if (!match) continue;
+    const key = normalizeName(match.name);
+    if (!key || known.has(key) || cardKeys.has(key) || isVariantOfSeed(key)) continue;
+    cardKeys.add(key);
+    cards.push({
+      ...candidate.artist,
+      name: match.name,
+      image: match.image ?? candidate.artist.image,
+      id: `like:${key}`,
+      seedArtist: candidate.seed,
+    });
   }
 
   // Prefer artists with images; fill missing images for the first shelf worth.
