@@ -3386,6 +3386,47 @@ button.noir-now-playing-source:hover {
   scrollbar-width: none;
 }
 
+/* Shelf edge buttons: floating surface (black + hairline), centred on the artwork row, only on hover. */
+.noir-home-shelf-wrap {
+  position: relative;
+}
+.noir-shelf-step {
+  position: absolute;
+  top: 38%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-top: -18px;
+  border-radius: 999px;
+  background: var(--noir-black, #000);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 8px 24px rgba(0, 0, 0, 0.5);
+  color: var(--noir-text-primary);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, box-shadow 0.12s ease;
+}
+.noir-shelf-step[data-dir='prev'] {
+  left: -6px;
+}
+.noir-shelf-step[data-dir='next'] {
+  right: -6px;
+}
+.noir-home-shelf-wrap:hover .noir-shelf-step[data-show] {
+  opacity: 1;
+  pointer-events: auto;
+}
+.noir-shelf-step:hover {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28), 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+@media (hover: none) {
+  .noir-shelf-step {
+    display: none;
+  }
+}
+
 .noir-home-shelf-card {
   width: 188px;
   flex-shrink: 0;

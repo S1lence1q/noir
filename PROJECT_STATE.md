@@ -42,7 +42,7 @@ Not restated here (one place per kind of truth): taste and do/don't in `design/H
 
 | Screen | What it is |
 |---|---|
-| **Home** (`NoirHomeView`) | Built from *you*: greeting hero (time-of-day) with Continue, Jump back in, Your library, latest releases from artists you play, one daily "Because you play X" row, mix fan, artist circles. Cold start (`NoirColdStart`): pick artists to seed taste. |
+| **Home** (`NoirHomeView`) | Built from *you*, in one fixed order: greeting hero (time-of-day greeting, the NOIR mark on the song's field) with Continue, Jump back in, Your library (last played first), one daily "Because you play X" row, mix fan, latest releases from artists you play, artist circles. Shelves have hover edge buttons. Cold start (`NoirColdStart`): pick artists to seed taste. |
 | **Discover** (`NoirDiscoverView`) | Built from *the world*: Spotlight (the biggest chart mover, else #1), chart cards (DK + Global → chart page), Climbing (real movement since the last day's snapshot, hidden until there is one), Genres, two "Because you play" rows around New from artists like yours, Artists you might like. |
 | **Library** (`NoirLibraryView`) | Collection grid (Favorites card, playlists, New playlist) with tabs Playlists · History · Your sound. Favorites and playlists are sub-pages with a back link. History is the play log grouped by day; Your sound = week/month stats, top artists/tracks, listening clock, streak, NOIR Replay story. |
 | **Artist** (`NoirArtistView`) | Hero + Popular + Latest release + discography (filter) + Fans also like + About. Identity resolved before heavy loading (`services/artistIdentity`). Opens as a stacked detail overlay. |

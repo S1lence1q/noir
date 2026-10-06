@@ -29,6 +29,7 @@ import { NoirHomeShelf } from './NoirHomeShelf';
 import { NoirColdStart } from './NoirColdStart';
 import type { Playlist } from '../../../types';
 import { getListeningEvents } from '../../../services/listening/eventsStore';
+import { normalizeName } from '../../../services/musicGraph/normalize';
 import { topArtists } from '../../../services/listening/tasteProfile';
 import { isTasteEmpty } from '../../../services/listening/seedTaste';
 import { getArtistImage } from '../../../services/musicGraph';
@@ -48,13 +49,9 @@ function daypartAt(hour: number): Daypart {
   return 'evening';
 }
 
-/** Jump back in always leads (it is the most used); the rest follows the hour. The two cover shelves (because, releases) never sit side by side. */
-const SECTION_ORDER: Record<Daypart, HomeSection[]> = {
-  morning: ['recents', 'mixes', 'because', 'artists', 'releases', 'library'],
-  afternoon: ['recents', 'artists', 'because', 'mixes', 'releases', 'library'],
-  evening: ['recents', 'library', 'because', 'artists', 'releases', 'mixes'],
-  lateNight: ['recents', 'library', 'because', 'mixes', 'releases', 'artists'],
-};
+/** One fixed order, so every section is where you left it; the hour only changes the greeting.
+    Jump back in leads; the two cover shelves (because, releases) never sit side by side. */
+const SECTION_ORDER: HomeSection[] = ['recents', 'library', 'because', 'mixes', 'releases', 'artists'];
 
 /** Section title with one quiet line of data on the right. */
 function SectionHead({
@@ -142,6 +139,8 @@ export function NoirHomeView({
   const [artistSlots, setArtistSlots] = useState(0);
   /** Plays in the last 7 days, for the quiet line under Jump back in. */
   const [weekPlays, setWeekPlays] = useState(0);
+  /** Latest listen per song (artist::title), to put the collection you played last first. */
+  const [lastPlayed, setLastPlayed] = useState<Map<string, number>>(() => new Map());
   /** null = still loading; the feed is warmed at startup, so this is usually instant. */
   const [releases, setReleases] = useState<DiscoverReleaseCard[] | null>(null);
   /** True when nothing is new and the shelf shows each artist's latest instead. */
@@ -203,6 +202,13 @@ export function NoirHomeView({
             if (!cancelled) setReleases([]);
           }
         })();
+        const latest = new Map<string, number>();
+        for (const event of events) {
+          if (event.source === 'seed') continue;
+          const key = `${normalizeName(event.artist)}::${normalizeName(event.title)}`;
+          if ((latest.get(key) ?? 0) < event.startedAt) latest.set(key, event.startedAt);
+        }
+        if (!cancelled) setLastPlayed(latest);
         const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
         if (!cancelled) setWeekPlays(events.filter((event) => event.source !== 'seed' && event.startedAt >= weekAgo).length);
         const cards = await Promise.all(
@@ -468,58 +474,79 @@ export function NoirHomeView({
     </>
   );
 
+  // Your library, the collection you played last first (Home is visited more than Library, so it
+  // shows the collection — not a copy of the sidebar). New playlist only when there is none yet.
+  const playedAt = (tracks: SearchResult[]) =>
+    tracks.reduce(
+      (latest, t) => Math.max(latest, lastPlayed.get(`${normalizeName(t.artist)}::${normalizeName(t.title)}`) ?? 0),
+      0
+    );
+  const libraryItems = [
+    ...(favorites.length > 0 ? [{ kind: 'favorites' as const, at: playedAt(favorites) }] : []),
+    ...playlists.map((playlist) => ({ kind: 'playlist' as const, playlist, at: playedAt(playlist.tracks) })),
+  ].sort((a, b) => b.at - a.at);
+
   const libraryBlock = (
     <>
-    {(favorites.length > 0 || playlists.length > 0) && (
+    {libraryItems.length > 0 && (
       <section>
         <SectionHead title={strings.home.yourLibrary} meta={strings.home.meta.library(favorites.length, playlists.length)} />
         {/* Compact rows, same shape as Jump back in: the covers live in Library, not here. */}
         <div className="noir-home-tiles">
-          {favorites.length > 0 && (
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new Event('noir-open-favorites'))}
-              className="noir-home-tile noir-focus-ring"
-            >
-              <span className="noir-home-tile-art">
-                <NoirFavoritesCover size={64} radius={0} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="noir-song-title block truncate">{strings.home.favorites}</span>
-                <span className="noir-song-meta block truncate">{strings.playlist.songCount(favorites.length)}</span>
-              </span>
-            </button>
+          {libraryItems.map((item) =>
+            item.kind === 'favorites' ? (
+              <button
+                key="favorites"
+                type="button"
+                onClick={() => window.dispatchEvent(new Event('noir-open-favorites'))}
+                className="noir-home-tile noir-focus-ring"
+              >
+                <span className="noir-home-tile-art">
+                  <NoirFavoritesCover size={64} radius={0} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="noir-song-title block truncate">{strings.home.favorites}</span>
+                  <span className="noir-song-meta block truncate">{strings.playlist.songCount(favorites.length)}</span>
+                </span>
+              </button>
+            ) : (
+              <button
+                key={item.playlist.id}
+                type="button"
+                onClick={() =>
+                  window.dispatchEvent(new CustomEvent('noir-open-playlist', { detail: { id: item.playlist.id } }))
+                }
+                className="noir-home-tile noir-focus-ring"
+              >
+                <span className="noir-home-tile-art">
+                  <NoirPlaylistCover
+                    playlistId={item.playlist.id}
+                    trackCount={item.playlist.tracks.length}
+                    size={64}
+                    radius={0}
+                  />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="noir-song-title block truncate">{item.playlist.name}</span>
+                  <span className="noir-song-meta block truncate">{strings.playlist.songCount(item.playlist.tracks.length)}</span>
+                </span>
+              </button>
+            )
           )}
-          {playlists.map((playlist) => (
+          {playlists.length === 0 && (
             <button
-              key={playlist.id}
               type="button"
               onClick={() =>
-                window.dispatchEvent(new CustomEvent('noir-open-playlist', { detail: { id: playlist.id } }))
+                window.dispatchEvent(new CustomEvent('noir-open-playlist', { detail: { id: createPlaylist().id } }))
               }
               className="noir-home-tile noir-focus-ring"
             >
-              <span className="noir-home-tile-art">
-                <NoirPlaylistCover playlistId={playlist.id} trackCount={playlist.tracks.length} size={64} radius={0} />
+              <span className="noir-home-tile-art flex items-center justify-center text-[color:var(--noir-text-secondary)]">
+                <Plus className="h-5 w-5" strokeWidth={1.5} />
               </span>
-              <span className="min-w-0 flex-1">
-                <span className="noir-song-title block truncate">{playlist.name}</span>
-                <span className="noir-song-meta block truncate">{strings.playlist.songCount(playlist.tracks.length)}</span>
-              </span>
+              <span className="noir-song-title block truncate">{strings.playlist.newPlaylist}</span>
             </button>
-          ))}
-          <button
-            type="button"
-            onClick={() =>
-              window.dispatchEvent(new CustomEvent('noir-open-playlist', { detail: { id: createPlaylist().id } }))
-            }
-            className="noir-home-tile noir-focus-ring"
-          >
-            <span className="noir-home-tile-art flex items-center justify-center text-[color:var(--noir-text-secondary)]">
-              <Plus className="h-5 w-5" strokeWidth={1.5} />
-            </span>
-            <span className="noir-song-title block truncate">{strings.playlist.newPlaylist}</span>
-          </button>
+          )}
         </div>
       </section>
     )}
@@ -575,7 +602,7 @@ export function NoirHomeView({
     </section>
   ) : null;
 
-  const sectionOrder = SECTION_ORDER[daypart];
+  const sectionOrder = SECTION_ORDER;
   const blocks: Record<HomeSection, ReactNode> = {
     artists: artistsBlock,
     releases: releasesBlock,
@@ -695,35 +722,19 @@ export function NoirHomeView({
 
           {!featuredTrack && needsColdStart === false && !mixesLoading && displayMixes.length === 0 && (
             <div className="noir-home-start-card mb-10 max-w-xl">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[color:var(--noir-text-tertiary)]">
-                Start listening
-              </p>
-              <h2 className="mt-3 max-w-md text-[clamp(1.65rem,3.5vw,2.35rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-[color:var(--noir-text-primary)]">
-                Find something you want to hear.
-              </h2>
-              <p className="mt-3 max-w-md text-[14px] leading-relaxed text-[color:var(--noir-text-secondary)]">
-                Search for a track or browse what is moving right now.
+              <h2 className="noir-section-heading !mt-0">{strings.home.startTitle}</h2>
+              <p className="max-w-md text-[14px] leading-relaxed text-[color:var(--noir-text-secondary)]">
+                {strings.home.startBody}
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={openSearchPalette}
-                  className="inline-flex h-9 items-center gap-2 rounded-[var(--noir-radius-md)] bg-white/[0.1] px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-white/[0.15] noir-focus-ring"
-                >
+                <button type="button" onClick={openSearchPalette} className="noir-button-primary noir-focus-ring">
                   <Search className="h-3.5 w-3.5" strokeWidth={1.9} />
-                  Search
-                  <kbd className="ml-1 rounded border border-white/10 px-1.5 py-0.5 text-[10px] text-white/50">
-                    ⌘K
-                  </kbd>
+                  {strings.nav.search}
                 </button>
                 {onOpenDiscover && (
-                  <button
-                    type="button"
-                    onClick={onOpenDiscover}
-                    className="inline-flex h-9 items-center gap-2 rounded-[var(--noir-radius-md)] border border-white/10 px-3.5 text-[13px] font-medium text-[color:var(--noir-text-secondary)] transition-colors hover:border-white/20 hover:bg-white/[0.05] hover:text-white noir-focus-ring"
-                  >
+                  <button type="button" onClick={onOpenDiscover} className="noir-button-secondary noir-focus-ring">
                     <Compass className="h-3.5 w-3.5" strokeWidth={1.75} />
-                    Discover
+                    {strings.nav.discover}
                   </button>
                 )}
               </div>

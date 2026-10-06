@@ -48,10 +48,10 @@ Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who
 - [ ] ⚪ Discover: drop "artists" that aren't ("På Slaget 12" is an album, from Last.fm similar artists); canonical names ("Tv-2" → "TV-2").
 
 **7 · Home calm pass** (S, Opus)
-- [ ] 🟡 One fixed section order (Jump back in · Because you play · Your mixes · Latest from artists you play · Artists you play); daypart changes only the greeting.
-- [ ] ⚪ Keep "Your library" (user, 2026-10-06: Home is visited more than Library, so it's the place to show your collection) but make it more than a sidebar copy: order by last played / last changed, drop the New playlist tile unless you have no playlists (the sidebar + covers it), and after batch 8 include followed artists and saved albums so it becomes your library at a glance.
-- [ ] 🟡 Shelves: quiet ‹ › edge buttons on shelf hover, smooth one-page scroll (mouse users can't scroll them today).
-- [ ] ⚪ "Start listening" empty card: copy to `strings.home`, scaffold type (no uppercase-tracked label, no 2.35 rem heading); fix the stale "line grows from midnight" comment.
+- [x] 🟡 One fixed section order; daypart changes only the greeting. *Done: Jump back in · Your library · Because you play · Your mixes · Latest from artists you play · Artists you play (Your library kept, per the user).*
+- [x] ⚪ Keep "Your library" (user, 2026-10-06: Home is visited more than Library) but make it more than a sidebar copy: ordered by when you last played something from each collection; New playlist tile only when you have no playlists. *Still open: include followed artists and saved albums once batch 8 exists.*
+- [x] 🟡 Shelves: quiet ‹ › edge buttons on shelf hover, smooth one-page scroll. *Done in `NoirHomeShelf` (all shelves, Home and Discover): black + hairline, only where there is more, hidden on touch. Verified: show/hide state follows the scroll position. Not measured: the smooth scroll itself (the browser pane was hidden at the time).*
+- [x] ⚪ "Start listening" empty card: copy to `strings.home`, section-heading type, the shared primary/secondary buttons; stale hero comment rewritten (batch 4).
 
 **8 · Library: follow + save** (L, Opus design → Sonnet build)
 - [ ] 🟡 Follow on the artist hero, Save on album pages; Library grid adds Artists (portraits) and Albums (covers) after Favorites + playlists, filter chips Playlists · Artists · Albums.
