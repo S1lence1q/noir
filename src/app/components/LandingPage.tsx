@@ -26,7 +26,7 @@ interface LandingPageProps {
   /** Now Playing covers the page: a tab change made from it drops the old page (see dropOldPageRef). */
   nowPlayingOpen?: boolean;
   libraryFocus?: {
-    section: 'favorites' | 'playlists';
+    section: 'favorites' | 'playlists' | 'history' | 'stats';
     playlistId: string | null;
     requestId: number;
   };

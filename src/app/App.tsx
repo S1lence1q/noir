@@ -7,7 +7,7 @@ import { AccentColor, ACCENT_THEMES } from './components/themeUtils';
 import { KeyboardShortcutsModal } from './components/KeyboardShortcutsModal';
 import { FluidBackground } from './components/FluidBackground';
 import { showMiniHUD } from './utils/hudUtils';
-import { SearchResult, Playlist } from './types';
+import { SearchResult, Playlist, VerifiedArtist } from './types';
 import { getDynamicFallbackColors, extractColorsFromImage } from './utils/playerColorUtils';
 import { resolveYouTubeForChartTrack } from './utils/chartPlaybackUtils';
 import { isLikelyMusicVideoStream } from './utils/apiUtils';
@@ -42,6 +42,7 @@ import { useScrollTracking } from './hooks/useScrollTracking';
 import { useBackgroundColors } from './hooks/useBackgroundColors';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useSearchLogic } from './hooks/useSearchLogic';
+import { useNavigationHistory } from './hooks/useNavigationHistory';
 import { useListeningRecorder } from './hooks/useListeningRecorder';
 import { useLyrics, prefetchLyrics } from './hooks/useLyrics';
 import { LandingPage } from './components/LandingPage';
@@ -102,6 +103,30 @@ async function hydrateLocalTracks(list: SearchResult[]) {
 /** Below this width, cover + lyrics + Next up don't fit side by side. */
 const NP_DUAL_MIN_WIDTH = 1200;
 
+type LibrarySection = 'favorites' | 'playlists' | 'history' | 'stats';
+
+/** What browser Back restores: the page, its overlays and Now Playing. */
+type NavSnapshot = {
+  tab: ShellTab;
+  nowPlaying: boolean;
+  artist: VerifiedArtist | null;
+  playlist: Playlist | null;
+  librarySection: LibrarySection;
+  libraryPlaylistId: string | null;
+};
+
+function navKey(s: NavSnapshot): string {
+  const library = s.tab === 'myhub' ? `${s.librarySection}:${s.libraryPlaylistId ?? ''}` : '';
+  return [s.tab, s.nowPlaying ? 'np' : '', s.artist?.name ?? '', s.playlist?.id ?? '', library].join('|');
+}
+
+/** Same page, artist name corrected by identity resolution. */
+function isArtistRename(from: string, to: string): boolean {
+  const a = from.split('|');
+  const b = to.split('|');
+  return a.length === b.length && !!a[2] && !!b[2] && a[2] !== b[2] && a.every((v, i) => i === 2 || v === b[i]);
+}
+
 export default function App() {
   const [appState, setAppState] = useState<AppState>('landing');
   // Settings is now a tab in the shell, not a modal
@@ -161,7 +186,7 @@ export default function App() {
 
   const [selectedPlaylist, setSelectedPlaylist] = useState<Playlist | null>(null);
   const [libraryFocus, setLibraryFocus] = useState<{
-    section: 'favorites' | 'playlists';
+    section: LibrarySection;
     playlistId: string | null;
     requestId: number;
   }>(() => {
@@ -175,6 +200,8 @@ export default function App() {
   const [libraryOpenPlaylistId, setLibraryOpenPlaylistId] = useState<string | null>(
     () => readShellUiSession()?.libraryOpenPlaylistId ?? null
   );
+  /** Library's own sub-page (incl. History / Your sound), set at once when App asks for one so Back sees no in-between state. */
+  const [librarySection, setLibrarySection] = useState<LibrarySection>(libraryFocus.section);
 
   const [resolvedVideoIds, setResolvedVideoIds] = useState<Record<string, string>>(() => {
     try {
@@ -325,7 +352,7 @@ export default function App() {
       activeTab,
       nowPlayingOpen,
       libraryOpenPlaylistId,
-      libraryFocusSection: libraryFocus.section,
+      libraryFocusSection: libraryFocus.section === 'favorites' ? 'favorites' : 'playlists',
     });
   }, [activeTab, nowPlayingOpen, libraryOpenPlaylistId, libraryFocus.section]);
 
@@ -1250,6 +1277,8 @@ export default function App() {
 
   const openLibraryFavorites = () => {
     closeDetailOverlays();
+    setLibrarySection('favorites');
+    setLibraryOpenPlaylistId(null);
     setLibraryFocus((prev) => ({
       section: 'favorites',
       playlistId: null,
@@ -1259,13 +1288,57 @@ export default function App() {
   };
 
   /** Keeps the sidebar in step when Favorites is opened/left from inside Library. requestId untouched → no refocus loop. */
-  const syncLibrarySection = useCallback((section: 'favorites' | 'playlists' | 'history' | 'stats') => {
+  const syncLibrarySection = useCallback((section: LibrarySection) => {
+    setLibrarySection(section);
     const next = section === 'favorites' ? 'favorites' : 'playlists';
     setLibraryFocus((prev) => (prev.section === next ? prev : { ...prev, section: next }));
   }, []);
 
+  useNavigationHistory<NavSnapshot>(
+    {
+      tab: activeTab,
+      nowPlaying: nowPlayingOpen,
+      artist: selectedArtist,
+      playlist: selectedPlaylist,
+      librarySection,
+      libraryPlaylistId: libraryOpenPlaylistId,
+    },
+    navKey({
+      tab: activeTab,
+      nowPlaying: nowPlayingOpen,
+      artist: selectedArtist,
+      playlist: selectedPlaylist,
+      librarySection,
+      libraryPlaylistId: libraryOpenPlaylistId,
+    }),
+    (snap) => {
+      setSearchPaletteOpen(false);
+      setNowPlayingOpen(snap.nowPlaying && !!songData);
+      setActiveTabState(snap.tab);
+      setSelectedPlaylist(snap.playlist);
+      if (snap.artist) {
+        if (searchLogic.selectedArtist?.name !== snap.artist.name) void searchLogic.handleViewArtistProfile(snap.artist);
+      } else {
+        searchLogic.setSelectedArtist(null);
+        searchLogic.setArtistCandidates?.(null);
+      }
+      if (snap.tab === 'myhub') {
+        setLibrarySection(snap.librarySection);
+        setLibraryOpenPlaylistId(snap.libraryPlaylistId);
+        setLibraryFocus((prev) => ({
+          section: snap.librarySection,
+          playlistId: snap.libraryPlaylistId,
+          requestId: prev.requestId + 1,
+        }));
+      }
+    },
+    isArtistRename
+  );
+
   const openLibraryPlaylist = (playlistId: string) => {
     closeDetailOverlays();
+    setLibrarySection('playlists');
+    setLibraryOpenPlaylistId(playlistId);
     setLibraryFocus((prev) => ({
       section: 'playlists',
       playlistId,
@@ -1642,6 +1715,8 @@ export default function App() {
               closeDetailOverlays();
               // Library in the sidebar always lands on the Library root, never a dead click.
               if (tab === 'myhub') {
+                setLibrarySection('playlists');
+                setLibraryOpenPlaylistId(null);
                 setLibraryFocus((prev) => ({ section: 'playlists', playlistId: null, requestId: prev.requestId + 1 }));
               }
               setActiveTab(tab);
