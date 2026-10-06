@@ -115,7 +115,7 @@ window.__sample = (selectors, ms) => new Promise((resolve) => {
       const el = document.querySelector(sel);
       if (!el) { row[name] = null; continue; }
       const r = el.getBoundingClientRect();
-      row[name] = { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), o: +getComputedStyle(el).opacity };
+      row[name] = { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), o: +getComputedStyle(el).opacity, bg: getComputedStyle(el).backgroundPositionX };
     }
     rows.push(row);
     if (t < ms) requestAnimationFrame(tick); else resolve(rows);
@@ -189,6 +189,18 @@ async function main() {
     const closeNowPlaying = () =>
       cdp.evaluate(`(async () => { __btn(/close/i)?.click(); await __w(900); })()`);
 
+    // Discover builds its feed from the library; wait (up to 25 s) for "Artists you might like".
+    const openDiscover = () =>
+      cdp.evaluate(`(async () => {
+        window.__artistCard = () => {
+          const h = [...document.querySelectorAll('h2,h3')].find((e) => e.textContent === 'Artists you might like');
+          return h?.closest('section')?.querySelector('button,a');
+        };
+        __btn('Discover').click();
+        for (let i = 0; i < 50 && !__artistCard(); i++) await __w(500);
+        return !!__artistCard();
+      })()`);
+
     /** What a scenario needs on screen before its recording starts. */
     const setups = {
       'np-open': startPlaying,
@@ -200,6 +212,8 @@ async function main() {
         await startPlaying();
         await openNowPlaying();
       },
+      'artist-load': openDiscover,
+      skeleton: openDiscover,
     };
 
     const scenarios = {
@@ -216,14 +230,17 @@ async function main() {
           document.querySelector('button.noir-now-playing-artist')?.click(); return s; })()`);
       },
       'artist-load': async () => {
-        return cdp.evaluate(`(async () => { __btn('Discover').click(); await __w(5000);
-          const h = [...document.querySelectorAll('h2,h3')].find((e) => e.textContent === 'Artists you might like');
-          const card = h?.closest('section')?.querySelector('button,a'); if (!card) return 'no artist card';
-          const s = __sample({ hero: '.noir-artist-hero', skeleton: '[aria-busy=true]', page: '.noir-artist-hero ~ div' }, 3500);
+        return cdp.evaluate(`(async () => {
+          const card = __artistCard(); if (!card) return 'no artist card';
+          const s = __sample({ hero: '.noir-artist-hero', skeleton: '[aria-busy=true]', shimmer: '.noir-skeleton-box' }, 3500);
           card.click(); return s; })()`);
       },
+      // Same page load, read for the skeleton shimmer: background-position must travel and opacity must hold.
       skeleton: async () => {
-        return cdp.evaluate(`(async () => { const s = __sample({ box: '.noir-skeleton, .noir-skeleton-box' }, 2600); return s.map((r) => ({ t: r.t, o: r.box?.o })); })()`);
+        return cdp.evaluate(`(async () => {
+          const card = __artistCard(); if (!card) return 'no artist card';
+          const s = __sample({ shimmer: '.noir-skeleton-box' }, 1500);
+          card.click(); return s; })()`);
       },
     };
 

@@ -1,6 +1,6 @@
 # NOIR — Handoff
 
-> **Type:** Rules · **Status:** Current · **Reviewed:** 2026-10-06 · Rewritten 2026-10-06: the old "what is done / next" lists are gone (see `PROJECT_STATE.md` §4 and `POLISH.md`).
+> **Type:** Rules · **Status:** Current · **Reviewed:** 2026-10-06 (re-checked after batches 11–12, Now Playing hand-off, motion-check) · Rewritten 2026-10-06: the old "what is done / next" lists are gone (see `PROJECT_STATE.md` §4 and `POLISH.md`).
 
 **Read this first in a new chat.** Then, depending on the job:
 
@@ -36,7 +36,7 @@
 - Favorites has its own fixed cover (ember + spray asterisk) — recognizable everywhere.
 - Suggestions are fine but must not be intrusive or always in the way.
 - **Similar artists** do **not** live permanently under the NP title block (parked; revisit artist-page / on-demand).
-- Closing NP: fade title/queue/atmosphere immediately (`useIsPresent`); keep cover flight slot intact (no CSS transform/filter on `layoutId="np-cover"`; AppShell exit opacity stays 1).
+- Closing NP: fade title/queue/atmosphere immediately (`useIsPresent`); keep cover flight slot intact (no CSS transform/filter on `layoutId="np-cover"`; AppShell exit opacity stays 1). The Now Playing copy of the cover fades in 0.14 s so one cover flies, not two. **Exception — a page opened from NP** (artist, queue source): `nowPlayingHandoff` in `AppShell` fades the whole NP layer in 0.14 s with no flight, and the page is there at once (`markDetailHandoff` in `NoirDetailOverlay`).
 
 ### Graphics taste (learned by trial and rejection, 2026-09-30 → 10-02)
 
@@ -47,9 +47,9 @@
 
 ## Do / don't
 
-**Do:** `--noir-*` tokens; `MOTION` tokens + `withReducedMotion`; copy in `strings.ts`; toasts with Undo for reversible actions; one graphic beat per screen; keep `PlaybackEngine` mounted (audio engine).
+**Do:** `--noir-*` tokens; `MOTION` tokens (`tap`, `exit`, `panel`, `scene`, `reveal`, `swap`, `pop`, `tuck`, `settle`, `stagger()`) + `withReducedMotion`; copy in `strings.ts`; toasts with Undo for reversible actions; one graphic beat per screen; keep `PlaybackEngine` mounted (audio engine).
 
-**Don't:** glassmorphism/backdrop blur; opaque grey surfaces; editorial type; paste JPEG graphics; text printed on covers; AnimatePresence exit-waits around shared-layout elements (caused a double title); `overflow: hidden` on ancestors of flying elements (clipped the cover flight); fade the whole NP layer on exit (kills cover flight — fade chrome only).
+**Don't:** glassmorphism/backdrop blur (the only blur left is the sidebar and queue over Grain Now Playing, decision 001); opaque grey surfaces; editorial type; paste JPEG graphics; text printed on covers; AnimatePresence exit-waits around shared-layout elements (caused a double title); `overflow: hidden` on ancestors of flying elements (clipped the cover flight); fade the whole NP layer on exit (kills cover flight — fade chrome only).
 
 ## Key files
 

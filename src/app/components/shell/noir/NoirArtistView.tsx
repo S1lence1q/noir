@@ -458,12 +458,13 @@ export function NoirArtistView({
       </motion.section>
 
       {/* Skeleton and page cross-fade (popLayout: the skeleton lifts out and fades while the page arrives). */}
+      <div className="relative mt-10">
       <AnimatePresence mode="popLayout" initial={false}>
       {!revealed ? (
         // Exact-shape skeleton of Popular + Latest release; both reveal together.
         <motion.div
           key="skeleton"
-          className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_240px]"
+          className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_240px]"
           aria-busy="true"
           aria-label={strings.artist.loading}
           exit={{ opacity: 0, transition: MOTION.panel }}
@@ -484,7 +485,7 @@ export function NoirArtistView({
       ) : (
         <motion.div
           key="page"
-          className={`mt-10 grid gap-10 ${latestRelease ? 'lg:grid-cols-[minmax(0,1fr)_240px]' : 'grid-cols-1'}`}
+          className={`grid gap-10 ${latestRelease ? 'lg:grid-cols-[minmax(0,1fr)_240px]' : 'grid-cols-1'}`}
           initial={reduced ? false : { opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={MOTION.panel}
@@ -592,6 +593,7 @@ export function NoirArtistView({
       </motion.div>
       )}
       </AnimatePresence>
+      </div>
 
       {revealed && discography.length > 0 && (
         <section className="mt-12">

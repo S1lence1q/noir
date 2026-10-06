@@ -82,6 +82,8 @@ Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who
 
 - [x] ⚪ Now Playing → artist page and Now Playing close, measured in `scripts/motion-check.mjs`: (1) opening an artist left Now Playing (big cover, title, queue) ghosted over the page while the page faded up from 0 → the page is now there at once and Now Playing fades as one layer in 0.14 s with no cover flight (`nowPlayingHandoff` in `AppShell`); (2) on a normal close two cover copies flew at once, the Now Playing one stuck at x≈432 while the bar's flew to x=266 → the Now Playing copy now fades out in 0.14 s, one cover flies. Verified frame by frame.
 
+- [x] ⚪ Artist page skeleton → page cross-fade measured (`artist-load`): skeleton 1 → 0 in ~0.25 s, shimmer travels steadily (`skeleton`). It jumped 36 px down when it lifted out (margin counted twice) → the margin now sits on a wrapper. Verified: no step at the reveal.
+
 **13 · First-song safety** (S, Sonnet)
 - [x] ~~🟡 Cold start: first song sat paused~~ — user checked on noir.arkivet.xyz in a private Chrome window (2026-10-06): it starts by itself. It was the app pane's autoplay policy. Nothing to build.
 
