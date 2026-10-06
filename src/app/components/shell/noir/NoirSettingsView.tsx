@@ -186,6 +186,10 @@ function clearCachedData() {
       keysToRemove.push(key);
     }
   }
+  // Stream ids chosen for songs, and the versions the user rejected.
+  for (const key of ['noir_resolved_video_ids', 'noir_rejected_video_ids']) {
+    if (localStorage.getItem(key) !== null) keysToRemove.push(key);
+  }
   keysToRemove.forEach((key) => localStorage.removeItem(key));
   return keysToRemove.length;
 }

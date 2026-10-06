@@ -1,12 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronRight, Heart, ListMusic, MoreHorizontal, Play, Plus, Radio, Search, UserRound, X } from 'lucide-react';
+import { Check, ChevronRight, Heart, ListMusic, MoreHorizontal, Play, Plus, Radio, RefreshCw, Search, UserRound, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import type { SearchResult } from '../types';
 import { strings } from '../constants/strings';
 import { addTrackToPlaylist, createPlaylist, playlistHasTrack, usePlaylists } from '../utils/playlistStore';
 import { MOTION, withReducedMotion } from '../utils/motionPresets';
 import { noirToast } from './shell/noir/NoirToast';
+
+const isLocalTrack = (track: SearchResult) => track.id.startsWith('local_') || !!track.audioUrl?.startsWith('blob:');
 
 const MENU_WIDTH = 232;
 const SUBMENU_WIDTH = 248;
@@ -20,6 +22,7 @@ export type SongMenuActions = {
   onGoToArtist?: (artist: string, channelId?: string) => void;
   onRemoveFromQueue?: (track: SearchResult) => (() => void) | void;
   onRemoveFromPlaylist?: (track: SearchResult) => void;
+  onWrongVersion?: (track: SearchResult) => void;
   isFavorite?: boolean;
 };
 
@@ -156,6 +159,7 @@ function MenuItem({
 }
 
 export function NoirSongMenuHost({
+  onWrongVersion,
   onPlayNext,
   onAddToQueue,
   onStartRadio,
@@ -232,6 +236,7 @@ export function NoirSongMenuHost({
     onGoToArtist: request.actions.onGoToArtist ?? onGoToArtist,
     onRemoveFromQueue: request.actions.onRemoveFromQueue ?? onRemoveFromQueue,
     onRemoveFromPlaylist: request.actions.onRemoveFromPlaylist ?? onRemoveFromPlaylist,
+    onWrongVersion: request.actions.onWrongVersion ?? onWrongVersion,
     isFavorite: request.actions.isFavorite ?? isFavoriteForTrack?.(track) ?? false,
   };
 
@@ -334,6 +339,16 @@ export function NoirSongMenuHost({
           close();
         }}
       />
+      {actions.onWrongVersion && !isLocalTrack(track) && (
+        <MenuItem
+          icon={RefreshCw}
+          label={strings.songMenu.wrongVersion}
+          onClick={() => {
+            actions.onWrongVersion?.(track);
+            close();
+          }}
+        />
+      )}
       {actions.onRemoveFromPlaylist && (
         <MenuItem
           icon={X}

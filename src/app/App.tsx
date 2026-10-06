@@ -19,7 +19,12 @@ import { favoriteBurst, flyToQueue } from './utils/actionMotion';
 import { restoreLocalTrack, saveLocalTrack } from './utils/localTrackStorage';
 import { strings } from './constants/strings';
 import { waitForYouTubeApi } from './utils/youtubeApiReady';
-import { addTrackToPlaylist, createPlaylist, readPlaylists } from './utils/playlistStore';
+import {
+  addTrackToPlaylist,
+  createPlaylist,
+  patchPlaylistTrackVideoId,
+  readPlaylists,
+} from './utils/playlistStore';
 import { displayArtistName } from './utils/stringUtils';
 import { hasRealArtwork, youtubeThumb } from './utils/artwork';
 import { getTrackImage } from './services/musicGraph';
@@ -196,6 +201,8 @@ export default function App() {
     return session.song;
   });
   useListeningRecorder(songData, shellPlayback);
+  const songDataRef = useRef(songData);
+  songDataRef.current = songData;
 
   const EMPTY_LYRICS_SONG: PlaybackSongData = {
     title: '',
@@ -530,6 +537,78 @@ export default function App() {
     patchTrackInLists(trackId, {
       videoId,
       ...(hasRealArtwork(thumbnail) ? { thumbnail: thumbnail! } : {}),
+    });
+  };
+
+  /** Point a song at another stream everywhere it is stored. An empty id clears it (re-resolved on next play). */
+  const applyVideoIdEverywhere = (track: SearchResult, oldVideoId: string, videoId: string) => {
+    const matches = (item: SearchResult) =>
+      item.id === track.id || (!!oldVideoId && item.videoId === oldVideoId);
+    const patch = (item: SearchResult): SearchResult => (matches(item) ? { ...item, videoId } : item);
+
+    setResolvedVideoIds((prev) => {
+      const next = { ...prev };
+      if (videoId) next[track.id] = videoId;
+      else delete next[track.id];
+      localStorage.setItem('noir_resolved_video_ids', JSON.stringify(next));
+      return next;
+    });
+    setQueue((prev) => prev.map(patch));
+    setArtistTracksRef.current?.((prev) => prev.map(patch));
+    setFavorites((prev) => {
+      const next = prev.map(patch);
+      localStorage.setItem('noir_favorites', JSON.stringify(next));
+      return next;
+    });
+    setRecentlyPlayed((prev) => {
+      const next = prev.map(patch);
+      localStorage.setItem('noir_recently_played', JSON.stringify(next));
+      return next;
+    });
+    patchPlaylistTrackVideoId(track.id, oldVideoId, videoId);
+  };
+
+  /** "Wrong version?": find another upload, remember the rejected one, switch playback if it is the current song. */
+  const handleWrongVersion = async (track: SearchResult) => {
+    const oldVideoId = track.videoId || resolvedVideoIdsRef.current[track.id] || '';
+    let rejected: Record<string, string[]> = {};
+    try {
+      rejected = JSON.parse(localStorage.getItem('noir_rejected_video_ids') || '{}');
+    } catch {
+      /* start empty */
+    }
+    const exclude = new Set([...(rejected[track.id] ?? []), ...(oldVideoId ? [oldVideoId] : [])]);
+
+    let resolved: Awaited<ReturnType<typeof resolveYouTubeForChartTrack>> = null;
+    try {
+      resolved = await resolveYouTubeForChartTrack({ ...track, videoId: '' }, exclude);
+    } catch {
+      /* treated as not found */
+    }
+    if (!resolved?.videoId) {
+      noirToast({ text: strings.songMenu.noOtherVersion, cover: track.thumbnail });
+      return;
+    }
+
+    rejected[track.id] = [...exclude];
+    localStorage.setItem('noir_rejected_video_ids', JSON.stringify(rejected));
+
+    const isCurrent = songDataRef.current?.id === track.id;
+    applyVideoIdEverywhere(track, oldVideoId, resolved.videoId);
+    if (isCurrent) void handleSelectSong({ ...track, videoId: resolved.videoId });
+
+    const newVideoId = resolved.videoId;
+    noirToast({
+      text: strings.songMenu.versionSwitched,
+      cover: track.thumbnail,
+      action: {
+        label: strings.songMenu.undo,
+        onClick: () => {
+          applyVideoIdEverywhere(track, newVideoId, oldVideoId);
+          const current = songDataRef.current?.id === track.id;
+          if (current && oldVideoId) void handleSelectSong({ ...track, videoId: oldVideoId });
+        },
+      },
     });
   };
 
@@ -1768,6 +1847,7 @@ export default function App() {
         onAddToQueue={handleAddToQueue}
         onStartRadio={handleStartRadio}
         onToggleFavorite={handleToggleFavorite}
+        onWrongVersion={(track) => void handleWrongVersion(track)}
         onGoToArtist={openArtistByName}
         onRemoveFromQueue={(track) => handleRemoveFromQueue(track.id)}
         isFavoriteForTrack={(track) => isTrackFavorite(favorites, track)}

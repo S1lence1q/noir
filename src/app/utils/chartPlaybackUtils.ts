@@ -176,7 +176,8 @@ function toResolvedFromCandidate(candidate: SearchResult): ResolvedYouTubePlayba
  * Parallel searches + fast path for high-confidence matches; verify at most 2 candidates in parallel.
  */
 export async function resolveYouTubeForChartTrack(
-  expected: SearchResult
+  expected: SearchResult,
+  excludeVideoIds?: ReadonlySet<string>
 ): Promise<ResolvedYouTubePlayback | null> {
   const primary = getPrimaryArtist(expected.artist);
   const audioQuery = buildChartResolveQuery(expected);
@@ -191,7 +192,7 @@ export async function resolveYouTubeForChartTrack(
   const pool: SearchResult[] = [];
 
   for (const r of [...audioResults, ...topicResults]) {
-    if (r.videoId?.length === 11 && !seenIds.has(r.videoId)) {
+    if (r.videoId?.length === 11 && !seenIds.has(r.videoId) && !excludeVideoIds?.has(r.videoId)) {
       seenIds.add(r.videoId);
       pool.push(r);
     }
@@ -200,7 +201,7 @@ export async function resolveYouTubeForChartTrack(
   if (pool.length < 4) {
     const fallback = await executeSearchAPI(`${expected.title} ${expected.artist}`.trim(), 10);
     for (const r of fallback) {
-      if (r.videoId?.length === 11 && !seenIds.has(r.videoId)) {
+      if (r.videoId?.length === 11 && !seenIds.has(r.videoId) && !excludeVideoIds?.has(r.videoId)) {
         seenIds.add(r.videoId);
         pool.push(r);
       }

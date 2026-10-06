@@ -23,6 +23,9 @@ export const strings = {
     addedToFavorites: 'Added to favorites',
     removedFromFavorites: 'Removed from favorites',
     removedFromQueue: 'Removed from queue',
+    wrongVersion: 'Wrong version?',
+    versionSwitched: 'Switched to another version',
+    noOtherVersion: 'No other version found',
     undo: 'Undo',
   },
   toast: {

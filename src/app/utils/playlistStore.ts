@@ -134,6 +134,20 @@ export function removeTrackFromPlaylist(id: string, trackId: string): () => void
     });
 }
 
+/** Swap the stream id of a song in every playlist ("Wrong version?"). Matches by id or by the old stream id. */
+export function patchPlaylistTrackVideoId(trackId: string, oldVideoId: string, videoId: string) {
+  let changed = false;
+  const next = readPlaylists().map((p) => ({
+    ...p,
+    tracks: p.tracks.map((t) => {
+      if (t.id !== trackId && !(oldVideoId && t.videoId === oldVideoId)) return t;
+      changed = true;
+      return { ...t, videoId };
+    }),
+  }));
+  if (changed) writePlaylists(next);
+}
+
 export function reorderPlaylist(id: string, orderedTrackIds: string[]) {
   update(id, (p) => {
     const byId = new Map(p.tracks.map((t) => [t.id, t]));
