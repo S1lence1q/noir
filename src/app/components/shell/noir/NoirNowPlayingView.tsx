@@ -12,7 +12,7 @@ import { noirToast } from './NoirToast';
 import { openSongMenu, SongRowOptions } from '../../SongRowOptions';
 import { displayArtistName } from '../../../utils/stringUtils';
 import { hasRealArtwork } from '../../../utils/artwork';
-import { renderGrainField, worldForCollection } from '../../../utils/ditherCover';
+import { coverLightness, renderGrainField, worldForCollection } from '../../../utils/ditherCover';
 import { NoirDitherCover } from './NoirDitherCover';
 import type { LyricLine } from '../../../types';
 
@@ -110,6 +110,29 @@ function useGrainField(source: string | undefined, enabled: boolean) {
   return url;
 }
 
+/** The atmosphere may add at most this much brightness (opacity × cover lightness): pale covers stay dark-led. */
+const ATMOSPHERE_MAX_LIGHT = 0.14;
+
+/** 1 for ordinary covers, less for pale ones, so `opacity × lightness` never passes ATMOSPHERE_MAX_LIGHT. */
+function useAtmosphereScale(source: string | undefined, baseOpacity: number) {
+  const [scale, setScale] = useState(1);
+  useEffect(() => {
+    if (!source) {
+      setScale(1);
+      return;
+    }
+    let cancelled = false;
+    coverLightness(source).then((light) => {
+      if (cancelled) return;
+      setScale(light > 0 ? Math.min(1, ATMOSPHERE_MAX_LIGHT / (baseOpacity * light)) : 1);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [source, baseOpacity]);
+  return scale;
+}
+
 function useStackedLayout() {
   const query = '(max-width: 960px)';
   const [stacked, setStacked] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches);
@@ -158,6 +181,10 @@ export function NoirNowPlayingView({
   // Graphics theme: grain = dither atmosphere, heat = the soft glow.
   const atmosphere = useGraphicsTheme() === 'grain' ? 'grain' : 'glow';
   const grainUrl = useGrainField(hasRealArtwork(song.artworkUrl) ? song.artworkUrl : undefined, atmosphere === 'grain');
+  const atmosphereScale = useAtmosphereScale(
+    hasRealArtwork(song.artworkUrl) ? song.artworkUrl : undefined,
+    atmosphere === 'grain' ? 0.42 : 0.28
+  );
   /** While cover flies home, keep layoutId mounted but fade everything else so title/queue don't ghost. */
   const isPresent = useIsPresent();
   const chromeFade = {
@@ -291,7 +318,7 @@ export function NoirNowPlayingView({
                 alt=""
                 className="noir-now-playing-atmosphere-grain"
                 initial={{ opacity: 0 }}
-                animate={{ opacity: 0.42 }}
+                animate={{ opacity: 0.42 * atmosphereScale }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: reduced ? 0.2 : 0.9, ease: sheetEase }}
               />
@@ -303,7 +330,7 @@ export function NoirNowPlayingView({
               alt=""
               className="noir-now-playing-atmosphere-img"
               initial={{ opacity: 0 }}
-              animate={{ opacity: 0.28 }}
+              animate={{ opacity: 0.28 * atmosphereScale }}
               exit={{ opacity: 0 }}
               transition={{ duration: reduced ? 0.2 : 0.8, ease: sheetEase }}
             />
@@ -314,7 +341,7 @@ export function NoirNowPlayingView({
           key={songKey + '-wash'}
           className="noir-now-playing-atmosphere-wash"
           initial={{ opacity: 0 }}
-          animate={{ opacity: 0.55 }}
+          animate={{ opacity: 0.55 * atmosphereScale }}
           transition={{ duration: reduced ? 0.2 : 0.8, ease: sheetEase }}
           style={
             colors

@@ -100,6 +100,33 @@ async function loadSourceImage(source: string, px: number): Promise<HTMLImageEle
   }
 }
 
+const lightnessCache = new Map<string, Promise<number>>();
+
+/**
+ * Mean brightness of a cover, 0 (black) … 1 (white), from a 16 × 16 sample. Cached per source.
+ * Now Playing uses it to keep the atmosphere dark-led under pale covers. Unreadable → 0.5.
+ */
+export function coverLightness(source: string): Promise<number> {
+  const hit = lightnessCache.get(source);
+  if (hit) return hit;
+  const run = loadSourceImage(source, 32)
+    .then((img) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 16;
+      canvas.height = 16;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return 0.5;
+      ctx.drawImage(img, 0, 0, 16, 16);
+      const { data } = ctx.getImageData(0, 0, 16, 16);
+      let sum = 0;
+      for (let i = 0; i < data.length; i += 4) sum += (0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]) / 255;
+      return sum / (data.length / 4);
+    })
+    .catch(() => 0.5);
+  lightnessCache.set(source, run);
+  return run;
+}
+
 const CACHE_VERSION = 'v2';
 const memoryCache = new Map<string, string>();
 const inflight = new Map<string, Promise<string>>();

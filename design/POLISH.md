@@ -35,7 +35,7 @@ Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who
 - [ ] 🟡 Rule: the Heat/Grain theme changes the material, never the object. Home hero Grain = the spray mark as dither on the song's field (not the cover as grain).
 - [ ] 🟡 History hero gets its own object: a play-count form (limbs = plays this week), Heat (today's `NoirHistoryHeat`) and Grain (halftone). No more cover grain / smooth pink gradient.
 - [ ] 🟡 Settings › Graphics previews show the Home hero object in each material.
-- [ ] 🟡 Now Playing atmosphere: cap its lightness (≈ L 20 %, bottom 40 % black-led) — a white cover turns the canvas mid-grey today.
+- [x] 🟡 Now Playing atmosphere: cap its lightness — a white cover turned the canvas mid-grey. *Done: `coverLightness()` (16 × 16 sample, cached) scales the atmosphere so opacity × cover lightness ≤ 0.14, in both materials (grain image, glow image and wash). Ordinary covers are unchanged; a pale one (SEFØLIII, L ≈ 0.5) goes 0.42 → 0.27. The existing bottom-up black gradient already keeps the lower half black-led.*
 
 **5 · Artwork** (M, Sonnet)
 - [x] 🟡 Save `thumbnail` on every listen event; lazily backfill old events (Deezer search by artist + title, cached once per song). *Done: listens store `thumbnail` + `videoId` (the last ones seen while the song played — the cover often arrives after the start); History uses known tracks → the listen's saved cover → a lookup via `getTrackImage` (4 at a time, graph-cached, Last.fm's "no image" star ignored). Rows waiting for a lookup hold a skeleton, never the fallback (D3). Measured on the user's profile: 22 of 62 rows had a cover before, 62 of 62 after ~1.5 s.*
