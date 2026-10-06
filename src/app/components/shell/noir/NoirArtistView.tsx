@@ -12,7 +12,7 @@ import { NoirArtistDisambiguation } from './NoirArtistDisambiguation';
 import { NoirHomeShelf } from './NoirHomeShelf';
 import { isTrackFavorite } from '../../../utils/favoriteUtils';
 import { worldForCollection } from '../../../utils/ditherCover';
-import { EASE_PREMIUM, MOTION, prefersReducedMotion } from '../../../utils/motionPresets';
+import { EASE_PREMIUM, MOTION, prefersReducedMotion, stagger } from '../../../utils/motionPresets';
 import { strings } from '../../../constants/strings';
 import {
   getArtistAlbums,
@@ -512,7 +512,7 @@ export function NoirArtistView({
               className="noir-artist-latest group noir-focus-ring"
               initial={reduced ? false : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.36, ease: EASE_PREMIUM }}
+              transition={MOTION.reveal}
             >
               <div className="noir-artist-latest-cover">
                 <NoirArtwork
@@ -600,7 +600,7 @@ export function NoirArtistView({
                 className="noir-collection-card noir-home-shelf-card group noir-focus-ring cursor-pointer"
                 initial={reduced ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.36, ease: EASE_PREMIUM, delay: i * 0.025 }}
+                transition={{ ...MOTION.reveal, delay: stagger(i, 0.025) }}
               >
                 <span className="relative block">
                   <NoirArtwork

@@ -17,7 +17,7 @@ import { SearchResult, VerifiedArtist } from '../../../types';
 import { strings } from '../../../constants/strings';
 import { getPlaybackSongKey } from '../../../utils/playbackSongKey';
 import { ThemeColors } from '../../themeUtils';
-import { EASE_PREMIUM, MOTION, prefersReducedMotion } from '../../../utils/motionPresets';
+import { EASE_PREMIUM, MOTION, prefersReducedMotion, stagger } from '../../../utils/motionPresets';
 import { createPlaylist, usePlaylists } from '../../../utils/playlistStore';
 import { savedAlbumAsPlaylist, useSavedAlbums, useSavedArtists } from '../../../utils/libraryStore';
 import { NoirDitherCover } from './NoirDitherCover';
@@ -367,7 +367,7 @@ export function NoirHomeView({
                 data-playing={playing ? 'true' : 'false'}
                 initial={reduced ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.36, ease: EASE_PREMIUM, delay: 0.1 + i * 0.03 }}
+                transition={{ ...MOTION.reveal, delay: 0.1 + stagger(i) }}
               >
                 <img src={track.thumbnail} alt="" className="noir-home-tile-art" />
                 <span className="min-w-0 flex-1">
@@ -718,7 +718,7 @@ export function NoirHomeView({
                       initial={{ opacity: 0, scale: 0.96 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 1.02 }}
-                      transition={{ duration: 0.36, ease: EASE_PREMIUM }}
+                      transition={MOTION.reveal}
                     >
                       <NoirArtwork
                         source={featuredTrack.thumbnail}
@@ -743,7 +743,7 @@ export function NoirHomeView({
                           ? { opacity: 0, transition: { duration: 0.1 } }
                           : { opacity: 0, y: -4, transition: MOTION.exit }
                       }
-                      transition={{ duration: 0.26, ease: EASE_PREMIUM }}
+                      transition={MOTION.swap}
                     >
                       <p className="noir-home-continue-title">{featuredTrack.title}</p>
                       <p className="noir-home-continue-artist">{featuredTrack.artist}</p>

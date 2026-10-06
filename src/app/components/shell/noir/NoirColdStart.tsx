@@ -5,7 +5,7 @@ import { strings } from '../../../constants/strings';
 import { fetchAppleMusicChart, getCachedChartTracks, readProfileCountry } from '../../../utils/chartFeeds';
 import { executeSearchAPI } from '../../../utils/api/pipedSearch';
 import { worldForCollection } from '../../../utils/ditherCover';
-import { EASE_PREMIUM, MOTION, prefersReducedMotion, withReducedMotion } from '../../../utils/motionPresets';
+import { EASE_PREMIUM, MOTION, prefersReducedMotion, withReducedMotion, stagger } from '../../../utils/motionPresets';
 import { normalizeName } from '../../../services/musicGraph/normalize';
 import { getArtistImage } from '../../../services/musicGraph';
 import {
@@ -360,7 +360,7 @@ export function NoirColdStart({ onSeeded, onBrowseDiscover }: NoirColdStartProps
                         initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.4 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: reduced ? 1 : 0.6, transition: { duration: 0.12 } }}
-                        transition={reduced ? { duration: 0.1 } : { type: 'spring', stiffness: 520, damping: 26 }}
+                        transition={reduced ? { duration: 0.1 } : MOTION.pop}
                       >
                         <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
                       </motion.span>

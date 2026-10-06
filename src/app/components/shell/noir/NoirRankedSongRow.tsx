@@ -2,10 +2,10 @@ import { motion } from 'motion/react';
 import { Heart, Play, Plus } from 'lucide-react';
 import { SearchResult } from '../../../types';
 import { openSongMenu, SongRowOptions } from '../../SongRowOptions';
-import { prefersReducedMotion } from '../../../utils/motionPresets';
+import { prefersReducedMotion, MOTION } from '../../../utils/motionPresets';
 import { encodePlaylistTrack, PLAYLIST_TRACK_DRAG_MIME } from '../../../utils/playlistStore';
 import { hasRealArtwork, youtubeThumb } from '../../../utils/artwork';
-import { displayArtistName } from '../../../utils/stringUtils';
+import { displayArtistName, displayTitle } from '../../../utils/stringUtils';
 import { NoirDitherCover } from './NoirDitherCover';
 import { useTrackMark } from './NoirNowPlayingContext';
 
@@ -88,7 +88,7 @@ export function NoirRankedSongRow({
         showDuration ? 'noir-track-row--with-duration' : ''
       } ${hideArt ? 'noir-track-row--no-art' : ''}`}
       whileTap={reduced ? undefined : { scale: 0.985 }}
-      transition={{ type: 'spring', stiffness: 520, damping: 34 }}
+      transition={MOTION.pop}
     >
       {calm ? (
         <span className="noir-rank-cell" aria-hidden>
@@ -121,7 +121,7 @@ export function NoirRankedSongRow({
               alt=""
               className="h-full w-full object-cover"
               whileTap={reduced ? undefined : { scale: 0.92 }}
-              transition={{ type: 'spring', stiffness: 450, damping: 30 }}
+              transition={MOTION.pop}
               onError={(e) => {
                 e.currentTarget.onerror = null;
                 const fallback = youtubeThumb(track.videoId, 'mq');
@@ -143,7 +143,7 @@ export function NoirRankedSongRow({
 
       <div className="min-w-0">
         <p className="noir-song-title truncate">
-          {track.title}
+          {displayTitle(track.title)}
         </p>
         <p className="noir-song-meta mt-0.5 truncate">{displayArtistName(track.artist)}</p>
       </div>

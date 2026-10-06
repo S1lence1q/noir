@@ -4,9 +4,9 @@ import { Heart, Plus } from 'lucide-react';
 import { SearchResult } from '../../../types';
 import { strings } from '../../../constants/strings';
 import { openSongMenu, SongRowOptions } from '../../SongRowOptions';
-import { prefersReducedMotion } from '../../../utils/motionPresets';
+import { prefersReducedMotion, MOTION } from '../../../utils/motionPresets';
 import { encodePlaylistTrack, PLAYLIST_TRACK_DRAG_MIME } from '../../../utils/playlistStore';
-import { displayArtistName } from '../../../utils/stringUtils';
+import { displayArtistName, displayTitle } from '../../../utils/stringUtils';
 import { hasRealArtwork, youtubeThumb } from '../../../utils/artwork';
 import { formatFavoritedAt } from '../../../utils/favoriteUtils';
 import { NoirDitherCover } from './NoirDitherCover';
@@ -113,7 +113,7 @@ export function NoirSongRow({
         showDuration ? 'noir-track-row--with-duration' : ''
       }${addedLabel ? ' noir-track-row--with-added' : ''}`}
       whileTap={reduced || isLoading ? undefined : { scale: 0.985 }}
-      transition={{ type: 'spring', stiffness: 520, damping: 34 }}
+      transition={MOTION.pop}
     >
       <div className={`noir-art relative h-12 w-12 overflow-hidden ${hasThumb ? 'bg-[color:var(--noir-gray-dark)]' : ''}`}>
         {hasThumb ? (
@@ -122,7 +122,7 @@ export function NoirSongRow({
             alt=""
             className={`h-full w-full object-cover ${isLoading ? 'opacity-50' : ''}`}
             whileTap={reduced || isLoading ? undefined : { scale: 0.92 }}
-            transition={{ type: 'spring', stiffness: 450, damping: 30 }}
+            transition={MOTION.pop}
             onError={(e) => {
               e.currentTarget.onerror = null;
               const fallback = youtubeThumb(track.videoId, 'mq');
@@ -165,7 +165,7 @@ export function NoirSongRow({
               : 'text-[color:var(--noir-text-primary)]'
           }`}
         >
-          {track.title}
+          {displayTitle(track.title)}
         </p>
         {showArtistColumn && (
           <p className="noir-song-meta mt-0.5 truncate">{displayArtistName(track.artist)}</p>

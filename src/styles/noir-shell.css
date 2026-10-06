@@ -1,5 +1,7 @@
 /* ─── NOIR — soft precision tokens ─────────────────────────────────────── */
 :root {
+  --noir-dur-tap: 120ms;
+  --noir-dur-hover: 150ms;
   --noir-black: #000000;
   --noir-canvas: #000000;
   --noir-chrome: #111111;
@@ -120,7 +122,7 @@
   inset: 0;
   border-radius: inherit;
   background: rgba(255, 255, 255, 0);
-  transition: background-color 0.15s ease;
+  transition: background-color var(--noir-dur-hover) ease;
 }
 
 .noir-compact-now:hover .noir-compact-art-hint {
@@ -178,7 +180,7 @@
   padding: 0 12px 0 4px;
   border-radius: var(--noir-radius-md);
   color: var(--noir-text-secondary);
-  transition: color 0.15s ease, background-color 0.15s ease;
+  transition: color var(--noir-dur-hover) ease, background-color var(--noir-dur-hover) ease;
 }
 
 .noir-compact-close:hover {
@@ -217,7 +219,7 @@
   justify-content: center;
   border-radius: 50%;
   color: var(--noir-text-secondary);
-  transition: color 0.15s ease, transform 0.15s ease;
+  transition: color var(--noir-dur-hover) ease, transform var(--noir-dur-hover) ease;
 }
 
 .noir-compact-ctrl:hover {
@@ -234,7 +236,7 @@
   border-radius: 50%;
   background: #fff;
   color: #000;
-  transition: transform 0.15s ease, background-color 0.15s ease;
+  transition: transform var(--noir-dur-hover) ease, background-color var(--noir-dur-hover) ease;
 }
 
 .noir-compact-play:hover {
@@ -297,7 +299,7 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
   transform: translate(-50%, -50%) scale(0);
   opacity: 0;
-  transition: transform 0.12s ease, opacity 0.12s ease, left 0.26s linear;
+  transition: transform var(--noir-dur-tap) ease, opacity var(--noir-dur-tap) ease, left 0.26s linear;
 }
 
 .noir-compact-seek:hover .noir-compact-seek-track,
@@ -327,7 +329,7 @@
   padding: 0 8px 0 7px;
   border-radius: var(--noir-radius-md);
   color: var(--noir-text-secondary);
-  transition: color 0.15s ease, background-color 0.15s ease;
+  transition: color var(--noir-dur-hover) ease, background-color var(--noir-dur-hover) ease;
 }
 
 .noir-compact-queue:hover:not(:disabled) {
@@ -470,7 +472,7 @@
 
 .noir-section-meta-link {
   cursor: pointer;
-  transition: color 0.15s ease;
+  transition: color var(--noir-dur-hover) ease;
 }
 
 .noir-section-meta-link:hover {
@@ -617,7 +619,7 @@
 
 .noir-track-actions > * {
   opacity: 0;
-  transition: opacity 0.12s ease;
+  transition: opacity var(--noir-dur-tap) ease;
 }
 
 .noir-track-actions > .noir-track-action--pinned,
@@ -668,7 +670,7 @@
 .noir-sidebar-wordmark--cycle {
   position: relative;
   border-radius: 8px;
-  transition: background-color 0.15s ease;
+  transition: background-color var(--noir-dur-hover) ease;
 }
 
 .noir-sidebar-wordmark--cycle:hover {
@@ -685,7 +687,7 @@
   opacity: 0;
   pointer-events: none;
   white-space: nowrap;
-  transition: opacity 0.15s ease;
+  transition: opacity var(--noir-dur-hover) ease;
 }
 
 .noir-sidebar-wordmark--cycle:hover .noir-sidebar-brand-hint,
@@ -801,7 +803,7 @@
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: color 0.15s ease, border-color 0.15s ease;
+  transition: color var(--noir-dur-hover) ease, border-color var(--noir-dur-hover) ease;
 }
 
 .noir-cold-start-skip:hover {
@@ -822,7 +824,7 @@
   background: rgba(255, 255, 255, 0.05);
   color: var(--noir-text-tertiary);
   cursor: text;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color var(--noir-dur-hover) ease, color var(--noir-dur-hover) ease;
 }
 
 .noir-cold-start-search:hover {
@@ -846,7 +848,7 @@
   font-weight: 500;
   letter-spacing: 0.02em;
   color: var(--noir-text-tertiary);
-  transition: opacity 0.15s ease;
+  transition: opacity var(--noir-dur-hover) ease;
 }
 
 .noir-cold-start-search:focus-within .noir-cold-start-kbd {
@@ -1171,7 +1173,7 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--noir-text-tertiary);
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color var(--noir-dur-hover) ease, color var(--noir-dur-hover) ease;
 }
 
 .noir-search-palette-file:hover,
@@ -1189,7 +1191,7 @@
   justify-content: center;
   border-radius: 999px;
   color: var(--noir-text-tertiary);
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color var(--noir-dur-hover) ease, color var(--noir-dur-hover) ease;
 }
 
 .noir-search-palette-close:hover,
@@ -1242,7 +1244,7 @@
   border: 1px solid rgba(255, 255, 255, 0.06);
   background: rgba(255, 255, 255, 0.03);
   text-align: left;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color var(--noir-dur-hover) ease, border-color var(--noir-dur-hover) ease;
 }
 
 .noir-search-palette-row--artist[data-active='true'],
@@ -1303,7 +1305,7 @@
   justify-content: center;
   border-radius: 999px;
   color: var(--noir-text-secondary);
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color var(--noir-dur-hover) ease, color var(--noir-dur-hover) ease;
 }
 
 .noir-search-row-action:hover {
@@ -1313,7 +1315,7 @@
 
 .noir-nav-item {
   border-radius: var(--noir-radius-md);
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color var(--noir-dur-hover) ease, color var(--noir-dur-hover) ease;
 }
 
 .noir-nav-item[data-active='true'] {
@@ -1341,7 +1343,7 @@
   letter-spacing: 0.02em;
   color: var(--noir-text-tertiary);
   opacity: 0;
-  transition: opacity 0.15s ease;
+  transition: opacity var(--noir-dur-hover) ease;
 }
 
 /* The hint is quiet: visible on hover/focus, so the nav reads as a list, not a toolbar. */
@@ -1983,7 +1985,7 @@ button.noir-now-playing-source:hover {
 
 @media (prefers-reduced-motion: reduce) {
   .noir-lyrics-line {
-    transition: color 0.15s ease;
+    transition: color var(--noir-dur-hover) ease;
   }
 
   .noir-lyrics-line.is-active {
@@ -2106,7 +2108,7 @@ button.noir-now-playing-source:hover {
   font-size: 13px;
   font-weight: 500;
   color: var(--noir-text-secondary);
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color var(--noir-dur-hover) ease, color var(--noir-dur-hover) ease;
 }
 .noir-settings-confirm-btn:hover {
   background: rgba(255, 255, 255, 0.14);
@@ -2260,7 +2262,7 @@ button.noir-now-playing-source:hover {
   border-radius: 50%;
   background: #fff;
   opacity: 0;
-  transition: opacity 0.15s ease;
+  transition: opacity var(--noir-dur-hover) ease;
 }
 
 .noir-settings-slider:hover .noir-settings-slider-thumb,
@@ -2322,7 +2324,7 @@ button.noir-now-playing-source:hover {
   font-size: 14px;
   color: var(--noir-text-primary);
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color var(--noir-dur-hover) ease, border-color var(--noir-dur-hover) ease;
 }
 
 .noir-settings-select:hover {
@@ -2346,7 +2348,7 @@ button.noir-now-playing-source:hover {
   font-size: 14px;
   font-weight: 500;
   color: var(--noir-text-secondary);
-  transition: color 0.15s ease;
+  transition: color var(--noir-dur-hover) ease;
 }
 
 .noir-settings-action:hover {
@@ -2695,7 +2697,7 @@ button.noir-now-playing-source:hover {
   font-size: 13px;
   font-weight: 600;
   opacity: 0.78;
-  transition: opacity 0.12s ease;
+  transition: opacity var(--noir-dur-tap) ease;
 }
 .noir-field-pill:hover,
 .noir-field-pill[data-on] {
@@ -2876,7 +2878,7 @@ button.noir-now-playing-source:hover {
   font-size: 13px;
   font-weight: 500;
   color: var(--noir-text-secondary);
-  transition: color 0.12s ease, background-color 0.12s ease;
+  transition: color var(--noir-dur-tap) ease, background-color var(--noir-dur-tap) ease;
 }
 
 .noir-back-link:hover {
@@ -2947,7 +2949,7 @@ button.noir-now-playing-source:hover {
   height: 40px;
   border-radius: 999px;
   color: var(--noir-text-secondary);
-  transition: color 0.12s ease, background-color 0.12s ease;
+  transition: color var(--noir-dur-tap) ease, background-color var(--noir-dur-tap) ease;
 }
 
 .noir-icon-button:hover {
@@ -3009,7 +3011,7 @@ button.noir-now-playing-source:hover {
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 999px;
   background: transparent;
-  transition: border-color 0.12s ease;
+  transition: border-color var(--noir-dur-tap) ease;
 }
 
 .noir-inline-search:hover {
@@ -3068,7 +3070,7 @@ button.noir-now-playing-source:hover {
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 999px;
   color: var(--noir-text-primary);
-  transition: border-color 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+  transition: border-color var(--noir-dur-tap) ease, background-color var(--noir-dur-tap) ease, color var(--noir-dur-tap) ease;
 }
 
 .noir-add-icon:hover {
@@ -3132,7 +3134,7 @@ button.noir-now-playing-source:hover {
   gap: 12px;
   padding: 8px;
   border-radius: var(--noir-radius-md);
-  transition: background-color 0.12s ease;
+  transition: background-color var(--noir-dur-tap) ease;
 }
 
 .noir-add-row:hover {
@@ -3361,7 +3363,7 @@ button.noir-now-playing-source:hover {
   border-radius: var(--noir-radius-md);
   background: rgba(255, 255, 255, 0.05);
   text-align: left;
-  transition: background-color 0.15s ease;
+  transition: background-color var(--noir-dur-hover) ease;
 }
 
 .noir-home-tile:hover,
@@ -3388,7 +3390,7 @@ button.noir-now-playing-source:hover {
   color: #000;
   opacity: 0;
   transform: translateY(4px);
-  transition: opacity 0.15s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity var(--noir-dur-hover) ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .noir-home-tile:hover .noir-home-tile-play,
@@ -3435,7 +3437,7 @@ button.noir-now-playing-source:hover {
   color: var(--noir-text-primary);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.15s ease, box-shadow 0.12s ease;
+  transition: opacity var(--noir-dur-hover) ease, box-shadow var(--noir-dur-tap) ease;
 }
 .noir-shelf-step[data-dir='prev'] {
   left: -6px;
@@ -3467,7 +3469,7 @@ button.noir-now-playing-source:hover {
   flex-shrink: 0;
   padding: 10px;
   border-radius: var(--noir-radius-lg);
-  transition: background-color 0.15s ease;
+  transition: background-color var(--noir-dur-hover) ease;
 }
 
 .noir-home-artist:hover {
@@ -3616,7 +3618,7 @@ button.noir-now-playing-source:hover {
   border-radius: 999px;
   color: inherit;
   opacity: 0.8;
-  transition: opacity 0.12s ease, background-color 0.12s ease;
+  transition: opacity var(--noir-dur-tap) ease, background-color var(--noir-dur-tap) ease;
 }
 
 .noir-artist-icon:hover {
@@ -3693,7 +3695,7 @@ button.noir-now-playing-source:hover {
   font-size: 13px;
   font-weight: 500;
   color: var(--noir-text-tertiary);
-  transition: color 0.15s ease;
+  transition: color var(--noir-dur-hover) ease;
 }
 .noir-filter-tab:hover,
 .noir-filter-tab[data-active='true'] {
@@ -3823,7 +3825,7 @@ button.noir-now-playing-source:hover {
   font-size: 13px;
   font-weight: 600;
   color: var(--noir-text-secondary);
-  transition: color 0.12s ease;
+  transition: color var(--noir-dur-tap) ease;
 }
 
 .noir-link:hover {
@@ -3857,7 +3859,7 @@ button.noir-now-playing-source:hover {
   bottom: 10px;
   opacity: 0;
   transform: translateY(4px);
-  transition: opacity 0.15s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity var(--noir-dur-hover) ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
@@ -3883,7 +3885,7 @@ button.noir-now-playing-source:hover {
   margin: -10px;
   border-radius: var(--noir-radius-lg);
   text-align: left;
-  transition: background-color 0.12s ease;
+  transition: background-color var(--noir-dur-tap) ease;
 }
 
 /* No hover box: the artwork answers (dims a touch, play appears), like Latest release. */
@@ -3904,7 +3906,7 @@ button.noir-now-playing-source:hover {
   border: 1px dashed rgba(255, 255, 255, 0.16);
   border-radius: var(--noir-radius-md);
   color: var(--noir-text-secondary);
-  transition: border-color 0.12s ease, color 0.12s ease;
+  transition: border-color var(--noir-dur-tap) ease, color var(--noir-dur-tap) ease;
 }
 
 .noir-collection-card:hover .noir-collection-card-new {
@@ -4096,8 +4098,8 @@ button.noir-now-playing-source:hover {
   font-weight: 600;
   color: var(--noir-text-primary);
   transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
+    background-color var(--noir-dur-hover) ease,
+    color var(--noir-dur-hover) ease;
 }
 
 .noir-toast-action:hover {
@@ -4251,7 +4253,7 @@ button.noir-now-playing-source:hover {
   border-radius: 999px;
   font-size: 13px;
   font-weight: 600;
-  transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.12s ease;
+  transition: background-color var(--noir-dur-tap) ease, border-color var(--noir-dur-tap) ease, transform var(--noir-dur-tap) ease;
 }
 
 .noir-button-primary {
@@ -4394,7 +4396,7 @@ button.noir-now-playing-source:hover {
   font-weight: 600;
   letter-spacing: -0.01em;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: background var(--noir-dur-hover) ease, border-color var(--noir-dur-hover) ease, color var(--noir-dur-hover) ease;
 }
 
 .noir-crash-btn-primary {
@@ -5215,7 +5217,7 @@ button.noir-now-playing-source:hover {
     font-size: 11px;
     font-weight: 500;
     color: var(--noir-text-tertiary);
-    transition: color 0.15s ease;
+    transition: color var(--noir-dur-hover) ease;
   }
   .noir-tabbar-item[data-active='true'] {
     color: var(--noir-text-primary);
@@ -5815,7 +5817,7 @@ button.noir-now-playing-source:hover {
   padding: 6px 10px 6px 4px;
   border-radius: var(--noir-radius-sm);
   text-align: left;
-  transition: background-color 0.15s ease;
+  transition: background-color var(--noir-dur-hover) ease;
 }
 
 .noir-rank-row:hover {
@@ -5861,7 +5863,7 @@ button.noir-now-playing-source:hover {
   padding: 8px 12px 8px 8px;
   border-radius: var(--noir-radius-md);
   text-align: left;
-  transition: background-color 0.15s ease;
+  transition: background-color var(--noir-dur-hover) ease;
 }
 
 .noir-genre-row:hover {
@@ -5882,7 +5884,7 @@ button.noir-now-playing-source:hover {
   border-radius: var(--noir-radius-md);
   background: rgba(255, 255, 255, 0.04);
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  transition: background-color var(--noir-dur-hover) ease;
 }
 
 .noir-chart-row:hover {
@@ -5950,7 +5952,7 @@ button.noir-now-playing-source:hover {
   color: #000;
   opacity: 0;
   transform: translateY(4px);
-  transition: opacity 0.15s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity var(--noir-dur-hover) ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .noir-home-poster:hover .noir-home-poster-play,

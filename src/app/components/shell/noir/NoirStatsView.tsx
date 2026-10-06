@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { displayTitle } from '../../../utils/stringUtils';
+
 import { AnimatePresence, motion } from 'motion/react';
 import { strings } from '../../../constants/strings';
 import type { SearchResult } from '../../../types';
@@ -375,7 +377,7 @@ export function NoirStatsView({ favorites = [], recentTracks = [] }: NoirStatsVi
                     <span className="noir-stats-tile-rank">{index + 1}</span>
                   </span>
                   <span className="noir-stats-tile-copy">
-                    <span className="noir-stats-tile-label block truncate">{track.title}</span>
+                    <span className="noir-stats-tile-label block truncate">{displayTitle(track.title)}</span>
                     <span className="noir-stats-tile-byline">
                       <span className="truncate">{track.artist}</span>
                       <span className="noir-stats-tile-plays">{strings.stats.plays(track.plays)}</span>

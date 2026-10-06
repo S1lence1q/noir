@@ -34,7 +34,7 @@ export function NoirDetailOverlay({ children, onClose, title, backLabel }: NoirD
               y: '7%',
               scale: 0.94,
               borderRadius: 36,
-              transition: { duration: 0.3, ease: [0.6, 0, 0.9, 0.4], opacity: { duration: 0.24, delay: 0.06 } },
+              transition: { ...MOTION.tuck, opacity: { duration: 0.24, delay: 0.06 } },
             }
       }
       transition={reduced ? { duration: 0.15 } : { ...MOTION.settle, opacity: { duration: 0.22 } }}

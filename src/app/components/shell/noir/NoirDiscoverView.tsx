@@ -11,7 +11,7 @@ import { NoirHomeShelf } from './NoirHomeShelf';
 import { ReleaseCard, openRelease, playRelease } from './NoirReleaseCard';
 import { NoirTrackCard } from './NoirTrackCard';
 import { COLOR_WORLDS, worldForCollection } from '../../../utils/ditherCover';
-import { EASE_PREMIUM, prefersReducedMotion } from '../../../utils/motionPresets';
+import { EASE_PREMIUM, prefersReducedMotion, stagger, MOTION } from '../../../utils/motionPresets';
 import { strings } from '../../../constants/strings';
 import { getListeningEvents } from '../../../services/listening/eventsStore';
 import { topArtists } from '../../../services/listening/tasteProfile';
@@ -337,7 +337,7 @@ export function NoirDiscoverView({
                     key={`${move.chartId}:${move.track.id}`}
                     initial={reduced ? false : { opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.32, ease: EASE_PREMIUM, delay: 0.04 + i * 0.03 }}
+                    transition={{ ...MOTION.reveal, delay: 0.04 + stagger(i) }}
                   >
                     <button
                       type="button"
@@ -382,7 +382,7 @@ export function NoirDiscoverView({
                 onClick={() => openTagShelf(shelf.title, shelf.tracks, shelf.id)}
                 initial={reduced ? false : { opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.32, ease: EASE_PREMIUM, delay: i * 0.04 }}
+                transition={{ ...MOTION.reveal, delay: stagger(i, 0.04) }}
               >
                 <NoirMixCover tag={shelf.title} size={72} radius={10} />
                 <span className="min-w-0 flex-1">
@@ -499,7 +499,7 @@ function ArtistCard({
       className="noir-home-artist group noir-focus-ring"
       initial={reduced ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.36, ease: EASE_PREMIUM, delay: 0.06 + index * 0.03 }}
+      transition={{ ...MOTION.reveal, delay: 0.06 + stagger(index) }}
     >
       <span className="noir-home-artist-art">
         <NoirArtwork

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { EASE_PREMIUM, prefersReducedMotion } from '../../../utils/motionPresets';
+import { prefersReducedMotion, MOTION } from '../../../utils/motionPresets';
 import { NoirMark } from './NoirMark';
 
 export type NoirToastAction = {
@@ -93,7 +93,7 @@ export function NoirToastHost() {
                 ? { opacity: 0, transition: { duration: 0.12 } }
                 : { opacity: 0, y: 10, scale: 0.96, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }
             }
-            transition={reduced ? { duration: 0.12 } : { type: 'spring', stiffness: 420, damping: 28, mass: 0.8 }}
+            transition={reduced ? { duration: 0.12 } : MOTION.pop}
             onMouseEnter={pause}
             onMouseLeave={resume}
           >
@@ -101,7 +101,7 @@ export function NoirToastHost() {
               className="noir-toast-lead"
               initial={reduced ? false : { scale: 0.3, rotate: -20 }}
               animate={{ scale: 1, rotate: 0 }}
-              transition={{ type: 'spring', stiffness: 420, damping: 18, delay: 0.08 }}
+              transition={{ ...MOTION.pop, delay: 0.08 }}
             >
               {toast.cover ? (
                 <img src={toast.cover} alt="" className="noir-toast-cover" />
@@ -113,7 +113,7 @@ export function NoirToastHost() {
               className="noir-toast-body"
               initial={reduced ? false : { opacity: 0, x: -6 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.26, ease: EASE_PREMIUM, delay: 0.1 }}
+              transition={{ ...MOTION.swap, delay: 0.1 }}
             >
               <span className="noir-toast-text">{toast.text}</span>
               {toast.description && <span className="noir-toast-description">{toast.description}</span>}

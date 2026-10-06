@@ -678,7 +678,7 @@ function AddRow({
             initial={{ opacity: 0, scale: 0.5, rotate: added ? -30 : 0 }}
             animate={{ opacity: 1, scale: 1, rotate: 0 }}
             exit={{ opacity: 0, scale: 0.5 }}
-            transition={{ type: 'spring', stiffness: 500, damping: 26 }}
+            transition={MOTION.pop}
           >
             {added ? <Check className="h-4 w-4" strokeWidth={2.5} /> : <Plus className="h-4 w-4" strokeWidth={2.25} />}
           </motion.span>

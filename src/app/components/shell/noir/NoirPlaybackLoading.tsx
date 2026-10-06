@@ -1,4 +1,5 @@
 import { motion } from 'motion/react';
+import { strings } from '../../../constants/strings';
 import { NoirMark } from './NoirMark';
 import { EASE_PREMIUM, prefersReducedMotion } from '../../../utils/motionPresets';
 
@@ -35,14 +36,14 @@ export function NoirPlaybackLoading({ title, artist }: NoirPlaybackLoadingProps)
         >
           <NoirMark size={36} variant="spray" color="var(--noir-accent)" />
         </motion.span>
-        <p className="noir-playback-loading-kicker">Cueing</p>
+        <p className="noir-playback-loading-kicker">{strings.playbackLoading.kicker}</p>
         {hasTrack ? (
           <div className="noir-playback-loading-meta">
             <p className="noir-playback-loading-title">{title}</p>
             {artist ? <p className="noir-playback-loading-artist">{artist}</p> : null}
           </div>
         ) : (
-          <p className="noir-playback-loading-artist">Getting the track ready</p>
+          <p className="noir-playback-loading-artist">{strings.playbackLoading.line}</p>
         )}
       </div>
     </motion.div>

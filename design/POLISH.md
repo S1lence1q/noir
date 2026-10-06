@@ -65,13 +65,13 @@ Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who
 - [ ] 🟡 Settings › Library: Export (one JSON: favorites, playlists, history, settings) and Import (merge, toast with count).
 
 **11 · Motion tokens, no blur** (M, Sonnet)
-- [ ] ⚪ Tokens `MOTION.reveal` (0.32 s premium), `swap` (0.26 s), `pop` (spring 500/30), `tuck` (overlay close) + `stagger(i, 0.03, cap 0.24)`; CSS `--noir-dur-tap/hover`; replace the ~98 raw durations and 20 raw springs in `components/shell`.
+- [x] ⚪ Tokens `MOTION.reveal` (0.32 s premium), `swap` (0.26 s), `pop` (spring 500/30), `tuck` (overlay close) + `stagger(i, 0.03, cap 0.24)`; CSS `--noir-dur-tap/hover`; replace the ~98 raw durations and 20 raw springs in `components/shell`. *Done: tokens + `stagger()` in `motionPresets.ts`, CSS vars in `noir-shell.css`; the reveal/swap/pop/tuck clusters and every CSS `transition` of 0.12/0.15 s now use them. One-off durations (Now Playing choreography, exits, loops) stay raw on purpose.*
 - [x] ⚪ Blur where nothing is behind it does nothing visible but costs GPU: `.noir-cold-start-bar`, `.noir-playback-loading-veil`, `.noir-stats-tile-rank`, `.noir-shortcuts-root`, the song-row menu (`SongRowOptions` `backdrop-blur-2xl`) → solid black ≈ .85 + 12 % hairline. **Keep** the sidebar + queue blur over Grain Now Playing: there it sits over real content and keeps text readable (the exception decision 001 allows). (Corrected 2026-10-06: the review counted six and missed the song menu.)
 
 **12 · Copy sweep** (S, Sonnet)
-- [ ] ⚪ Settings in the sidebar never gets `aria-current="page"` (it only looks active).
-- [ ] ⚪ ~35 inline strings → `strings.ts` (`AppSidebar` headings/tips, palette labels/aria, `NoirPlaybackLoading`, overlay "Back", bar aria-labels, Home start card); delete dead legacy groups.
-- [ ] ⚪ `displayTitle()` strips " - 2011 - Remaster", "(Remastered)" etc. for display (mix pages, Replay).
+- [x] ⚪ Settings in the sidebar never gets `aria-current="page"` (it only looks active).
+- [ ] ⚪ ~35 inline strings → `strings.ts` *(partly: sidebar, Cueing screen, search palette, bar aria-labels moved, ~20 strings; overlay "Back", Home start card and dead legacy string groups remain)* (`AppSidebar` headings/tips, palette labels/aria, `NoirPlaybackLoading`, overlay "Back", bar aria-labels, Home start card); delete dead legacy groups.
+- [x] ⚪ `displayTitle()` strips " - 2011 - Remaster", "(Remastered)" etc. for display (mix pages, Replay).
 - [ ] ⚪ Dead graphics: `NoirGraphicAccent` is imported in `NoirLibraryView` but never rendered; it is the only user of `assets/noir/brand-plate-wave.jpeg`, `empty-halftone-cloud.jpeg`, `brand-spray-asterisk.png`. Delete the component, the import and the three files. Same for `LegacySongRowOptions` in `SongRowOptions.tsx`: never rendered (the file re-exports `NoirSongMenu`).
 
 **13 · First-song safety** (S, Sonnet)

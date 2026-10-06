@@ -3,7 +3,7 @@ import { Play } from 'lucide-react';
 import { SearchResult } from '../../../types';
 import { NoirArtwork } from './NoirArtwork';
 import { worldForCollection } from '../../../utils/ditherCover';
-import { EASE_PREMIUM, MOTION } from '../../../utils/motionPresets';
+import { MOTION, stagger } from '../../../utils/motionPresets';
 import { strings } from '../../../constants/strings';
 
 /** A song as a cover card for shelves: tap plays it. */
@@ -32,7 +32,7 @@ export function NoirTrackCard({
       className="noir-collection-card noir-home-shelf-card group noir-focus-ring"
       initial={reduced ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.36, ease: EASE_PREMIUM, delay: index * 0.03 }}
+      transition={{ ...MOTION.reveal, delay: stagger(index) }}
     >
       <span className="relative block">
         <NoirArtwork

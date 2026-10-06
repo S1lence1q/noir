@@ -361,7 +361,7 @@ export function CompactPlayerBar({
               className="noir-compact-meta relative"
               initial={returningFromExpanded ? (reduced ? { opacity: 0 } : { opacity: 0, x: -6 }) : false}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.26, ease: EASE_PREMIUM, delay: reduced ? 0 : 0.22 }}
+              transition={{ ...MOTION.swap, delay: reduced ? 0 : 0.22 }}
             >
               {/* The new title arrives at once; the old one steps out on top of it (popLayout),
                   never holding the new song back. Keyed on the song, not its artwork. */}
@@ -440,7 +440,7 @@ export function CompactPlayerBar({
             type="button"
             onClick={() => window.dispatchEvent(new Event('noir-play-prev'))}
             className="noir-compact-ctrl"
-            aria-label="Previous"
+            aria-label={strings.compact.previous}
           >
             <SkipBack className="h-[15px] w-[15px]" fill="currentColor" />
           </button>
@@ -450,7 +450,7 @@ export function CompactPlayerBar({
             className="noir-compact-play"
             aria-label={playback.isPlaying ? 'Pause' : 'Play'}
             whileTap={reduced ? undefined : { scale: 0.9 }}
-            transition={{ type: 'spring', stiffness: 500, damping: 28 }}
+            transition={MOTION.pop}
           >
             <NoirPlayPauseIcon playing={playback.isPlaying} size={17} />
           </motion.button>
@@ -458,7 +458,7 @@ export function CompactPlayerBar({
             type="button"
             onClick={() => window.dispatchEvent(new Event('noir-play-next'))}
             className="noir-compact-ctrl"
-            aria-label="Next"
+            aria-label={strings.compact.next}
           >
             <SkipForward className="h-[15px] w-[15px]" fill="currentColor" />
           </button>
@@ -470,7 +470,7 @@ export function CompactPlayerBar({
             className="noir-compact-seek"
             role="slider"
             tabIndex={0}
-            aria-label="Seek"
+            aria-label={strings.compact.seek}
             aria-valuemin={0}
             aria-valuemax={Math.floor(playback.duration) || 0}
             aria-valuenow={Math.floor(playback.currentTime) || 0}
@@ -551,7 +551,7 @@ export function CompactPlayerBar({
                   initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
-                  transition={{ duration: 0.26, ease: EASE_PREMIUM }}
+                  transition={MOTION.swap}
                 >
                   {upNextCount > 99 ? '99+' : upNextCount}
                 </motion.span>
@@ -651,7 +651,7 @@ export function CompactPlayerBar({
             className="noir-compact-volume-seek"
             role="slider"
             tabIndex={0}
-            aria-label="Volume"
+            aria-label={strings.compact.volume}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={volume}

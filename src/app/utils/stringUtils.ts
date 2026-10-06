@@ -141,3 +141,14 @@ export function lyricsArtistVariants(artist: string): string[] {
   const first = primary.split(/\s+(?:&|and|x|\+)\s+|\s*,\s*/i)[0].trim();
   return [primary, first].filter((v, i, all) => v.length > 0 && all.indexOf(v) === i);
 }
+
+/**
+ * Title as shown in lists: drops catalogue suffixes like " - 2011 - Remaster", " - Remastered 2011"
+ * and "(Remastered)". Playback and lyrics keep the raw title.
+ */
+export function displayTitle(title: string): string {
+  const t = title
+    .replace(/\s+[-–—]\s+(?:\d{4}\s+[-–—]\s+)?(?:\d{4}\s+)?remaster(?:ed)?(?:\s+(?:version|\d{4}))?\s*$/i, '')
+    .replace(/\s*[(\[]\s*(?:\d{4}\s+)?remaster(?:ed)?(?:\s+(?:version|\d{4}))?\s*[)\]]/gi, '');
+  return squash(t) || title;
+}

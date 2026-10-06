@@ -245,7 +245,7 @@ export function NoirSearchPalette({
           <button
             type="button"
             className="noir-search-palette-backdrop"
-            aria-label="Close search"
+            aria-label={strings.search.close}
             onClick={onClose}
           />
           <motion.div
@@ -294,7 +294,7 @@ export function NoirSearchPalette({
                     }
                   }
                 }}
-                placeholder="Search songs or artists…"
+                placeholder={strings.search.placeholder}
                 className="noir-search-palette-input"
                 autoComplete="off"
                 spellCheck={false}
@@ -305,7 +305,7 @@ export function NoirSearchPalette({
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     className="noir-search-palette-file noir-focus-ring"
-                    aria-label="Upload audio"
+                    aria-label={strings.search.uploadAudio}
                     data-tip={strings.tips.uploadFile}
                   >
                     File
@@ -323,7 +323,7 @@ export function NoirSearchPalette({
                 type="button"
                 onClick={onClose}
                 className="noir-search-palette-close noir-focus-ring"
-                aria-label="Close"
+                aria-label={strings.search.closeShort}
               >
                 <X className="h-4 w-4" strokeWidth={1.75} />
               </button>
@@ -331,7 +331,7 @@ export function NoirSearchPalette({
 
             <div className="noir-search-palette-body">
               {showingSuggestions && suggestions.length > 0 && (
-                <p className="noir-search-palette-label">Recent</p>
+                <p className="noir-search-palette-label">{strings.search.recent}</p>
               )}
               {!showingSuggestions &&
                 !isSearching &&
@@ -356,7 +356,7 @@ export function NoirSearchPalette({
 
               {showArtistRow && artistCard && (
                 <>
-                  <p className="noir-search-palette-label">Artist</p>
+                  <p className="noir-search-palette-label">{strings.search.artist}</p>
                   <button
                     type="button"
                     data-active={focusedIndex === 0 ? 'true' : 'false'}
@@ -389,7 +389,7 @@ export function NoirSearchPalette({
               )}
 
               {trackRows.length > 0 && !showingSuggestions && (
-                <p className="noir-search-palette-label">Songs</p>
+                <p className="noir-search-palette-label">{strings.search.songs}</p>
               )}
 
               {/* Rows that arrive with a new result set stagger in; rows that stay put don't move. */}
@@ -432,8 +432,8 @@ export function NoirSearchPalette({
                           type="button"
                           onClick={() => onAddToQueue(track)}
                           className="noir-search-row-action"
-                          aria-label="Add to queue"
-                          data-tip="Add to queue"
+                          aria-label={strings.search.addToQueue}
+                          data-tip={strings.search.addToQueue}
                         >
                           <Plus className="h-3.5 w-3.5" strokeWidth={2} />
                         </button>
@@ -442,8 +442,8 @@ export function NoirSearchPalette({
                             type="button"
                             onClick={() => onPlayNext(track)}
                             className="noir-search-row-action"
-                            aria-label="Play next"
-                            data-tip="Play next"
+                            aria-label={strings.search.playNext}
+                            data-tip={strings.search.playNext}
                           >
                             <QueueNextIcon />
                           </button>
