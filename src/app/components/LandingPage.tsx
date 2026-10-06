@@ -10,6 +10,7 @@ import { NoirLibraryView } from './shell/noir/NoirLibraryView';
 import { NoirPageScaffold } from './shell/noir/NoirPageScaffold';
 import { NoirSettingsView } from './shell/noir/NoirSettingsView';
 import { strings } from '../constants/strings';
+import { savedAlbumAsPlaylist } from '../utils/libraryStore';
 import { getAlbumTracks } from '../services/musicGraph';
 import { graphTrackToSearchResult } from '../services/discover/discoverFeed';
 
@@ -305,6 +306,8 @@ export function LandingPage({
                   onAddToQueue={handleAddToQueue}
                   onPlayPlaylist={handlePlayPlaylist}
                   onPlayNext={handlePlayNext}
+                  onOpenArtist={(artist) => void handleViewArtistByName(artist.name, undefined, artist.image)}
+                  onOpenAlbum={(album) => setSelectedPlaylist(savedAlbumAsPlaylist(album))}
                 />
               </NoirPageScaffold>
             </motion.div>

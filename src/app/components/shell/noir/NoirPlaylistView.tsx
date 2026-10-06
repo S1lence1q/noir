@@ -1,4 +1,8 @@
 import type { CSSProperties } from 'react';
+import { Check, ListPlus, Plus } from 'lucide-react';
+import { toggleSaveAlbum, useSavedAlbums } from '../../../utils/libraryStore';
+import { consumePendingRename, createPlaylist, deletePlaylist, renamePlaylist } from '../../../utils/playlistStore';
+import { noirToast } from './NoirToast';
 import { NoirPlayPauseIcon } from './NoirPlayPauseIcon';
 import { isActiveTrack, useCollectionMark } from './NoirNowPlayingContext';
 import { getPlaybackSongKey } from '../../../utils/playbackSongKey';
@@ -96,6 +100,45 @@ export function NoirPlaylistView({
     </button>
   );
 
+  const albumSaved = useSavedAlbums().some((a) => a.id === playlist.id);
+  // Albums are kept as they are; mixes, genres and charts change daily, so you keep today's as a playlist.
+  const keepAction = isRelease ? (
+    <button
+      type="button"
+      className="noir-field-pill noir-focus-ring"
+      data-on={albumSaved || undefined}
+      aria-pressed={albumSaved}
+      onClick={() => {
+        const { saved, undo } = toggleSaveAlbum(playlist);
+        noirToast({
+          text: saved ? strings.playlist.albumSaved : strings.playlist.albumRemoved,
+          cover: cover || undefined,
+          action: { label: strings.songMenu.undo, onClick: undo },
+        });
+      }}
+    >
+      {albumSaved ? <Check className="h-4 w-4" strokeWidth={2} /> : <Plus className="h-4 w-4" strokeWidth={2} />}
+      {albumSaved ? strings.playlist.albumIsSaved : strings.playlist.saveAlbum}
+    </button>
+  ) : symbolKind && playlist.tracks.length > 0 ? (
+    <button
+      type="button"
+      className="noir-field-pill noir-focus-ring"
+      onClick={() => {
+        const created = createPlaylist(playlist.tracks);
+        consumePendingRename(created.id);
+        renamePlaylist(created.id, playlist.name);
+        noirToast({
+          text: strings.playlist.savedAsPlaylist(playlist.name),
+          action: { label: strings.songMenu.undo, onClick: () => deletePlaylist(created.id) },
+        });
+      }}
+    >
+      <ListPlus className="h-4 w-4" strokeWidth={2} />
+      {strings.playlist.saveAsPlaylist}
+    </button>
+  ) : null;
+
   return (
     <div
       className="flex w-full flex-col gap-10"
@@ -124,7 +167,10 @@ export function NoirPlaylistView({
           <p className="noir-collection-hero-meta">
             {symbolKind ? meta : strings.playlist.songCount(playlist.tracks.length)}
           </p>
-          {playAll}
+          <div className="noir-collection-hero-actions">
+            {playAll}
+            {keepAction}
+          </div>
         </div>
         {symbolKind ? (
           <span className="noir-collection-hero-art" aria-hidden>

@@ -2673,6 +2673,39 @@ button.noir-now-playing-source:hover {
   transform: scale(1.03);
 }
 
+/* Play all + keep (Save / Save as playlist) on one line. */
+.noir-collection-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+.noir-collection-hero-actions .noir-collection-hero-play {
+  margin-top: 0;
+}
+
+/* Follow / Save / Save as playlist: a quiet outline pill in the hero's own ink, on any colour field. */
+.noir-field-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  margin-left: 4px;
+  padding: 0 14px 0 12px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px currentColor;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.78;
+  transition: opacity 0.12s ease;
+}
+.noir-field-pill:hover,
+.noir-field-pill[data-on] {
+  opacity: 1;
+}
+
 .noir-collection-hero-art {
   position: absolute;
   top: 50%;

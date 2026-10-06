@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { NoirStateNotice } from './NoirStateNotice';
 import { AnimatePresence, motion } from 'motion/react';
-import { Play, Radio, Shuffle } from 'lucide-react';
+import { Check, Play, Plus, Radio, Shuffle } from 'lucide-react';
 import { NoirPlayPauseIcon } from './NoirPlayPauseIcon';
 import { useCollectionMark } from './NoirNowPlayingContext';
 import { SearchResult, VerifiedArtist } from '../../../types';
@@ -24,6 +24,8 @@ import {
 } from '../../../services/musicGraph';
 import { heroField, heroInk, heroWorld } from './NoirHomeHero';
 import { prefetchArtistProfile } from '../../../utils/artistDiscographyLoader';
+import { toggleFollowArtist, useSavedArtists } from '../../../utils/libraryStore';
+import { noirToast } from './NoirToast';
 import type { ArtistIdentity } from '../../../services/artistIdentity';
 
 export type NoirArtistViewProps = {
@@ -416,6 +418,7 @@ export function NoirArtistView({
                 <Radio className="h-[18px] w-[18px]" strokeWidth={1.9} />
               </button>
             )}
+            <FollowButton name={artist.name} image={artist.thumbnail || undefined} />
           </div>
         </div>
       </motion.section>
@@ -751,5 +754,29 @@ export function NoirArtistView({
         </motion.section>
       )}
     </div>
+  );
+}
+
+/** Follow puts the artist in your Library (and on Home's Your library). Toast with Undo, like every reversible action. */
+function FollowButton({ name, image }: { name: string; image?: string }) {
+  const followed = useSavedArtists().some((a) => a.name.trim().toLowerCase() === name.trim().toLowerCase());
+  return (
+    <button
+      type="button"
+      className="noir-field-pill noir-focus-ring"
+      data-on={followed || undefined}
+      aria-pressed={followed}
+      onClick={() => {
+        const { following, undo } = toggleFollowArtist(name, image);
+        noirToast({
+          text: following ? strings.artist.followed(name) : strings.artist.unfollowed(name),
+          cover: image,
+          action: { label: strings.songMenu.undo, onClick: undo },
+        });
+      }}
+    >
+      {followed ? <Check className="h-4 w-4" strokeWidth={2} /> : <Plus className="h-4 w-4" strokeWidth={2} />}
+      {followed ? strings.artist.following : strings.artist.follow}
+    </button>
   );
 }

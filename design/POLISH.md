@@ -49,13 +49,13 @@ Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who
 
 **7 · Home calm pass** (S, Opus)
 - [x] 🟡 One fixed section order; daypart changes only the greeting. *Done: Jump back in · Your library · Because you play · Your mixes · Latest from artists you play · Artists you play (Your library kept, per the user).*
-- [x] ⚪ Keep "Your library" (user, 2026-10-06: Home is visited more than Library) but make it more than a sidebar copy: ordered by when you last played something from each collection; New playlist tile only when you have no playlists. *Still open: include followed artists and saved albums once batch 8 exists.*
+- [x] ⚪ Keep "Your library" (user, 2026-10-06: Home is visited more than Library) but make it more than a sidebar copy: ordered by when you last played something from each collection; New playlist tile only when you have no playlists. *Batch 8: followed artists and saved albums join it (from when you saved or last played them), 9 tiles at most.*
 - [x] 🟡 Shelves: quiet ‹ › edge buttons on shelf hover, smooth one-page scroll. *Done in `NoirHomeShelf` (all shelves, Home and Discover): black + hairline, only where there is more, hidden on touch. Verified: show/hide state follows the scroll position. Not measured: the smooth scroll itself (the browser pane was hidden at the time).*
 - [x] ⚪ "Start listening" empty card: copy to `strings.home`, section-heading type, the shared primary/secondary buttons; stale hero comment rewritten (batch 4).
 
 **8 · Library: follow + save** (L, Opus design → Sonnet build)
-- [ ] 🟡 Follow on the artist hero, Save on album pages; Library grid adds Artists (portraits) and Albums (covers) after Favorites + playlists, filter chips Playlists · Artists · Albums.
-- [ ] ⚪ Mix header menu: "Save as playlist" (copies today's tracks, toast with Undo).
+- [x] 🟡 Follow on the artist hero, Save on album pages; Library grid adds Artists (portraits) and Albums (covers) after Favorites + playlists, filters. *Done: `utils/libraryStore.ts` (local, an album is saved with its tracks so it reopens offline); Follow / Following and Save / Saved are outline pills in the hero's ink (`.noir-field-pill`), toast with Undo. Library's first tab is now **Collection** with All · Playlists · Artists · Albums (the discography's filter tabs), shown only once something besides playlists is saved; New playlist last. Verified: follow, save, filter, open from Library ("← Library"), album under artist ("← Kundo"), Undo; test data removed.*
+- [x] ⚪ "Save as playlist" on mix, genre and chart pages (they change daily): copies today's tracks under the page's name, toast with Undo. Verified: Danish Mix → playlist with 25 songs, Undo removes it.
 
 **9 · Search scope** (M, Sonnet)
 - [ ] 🟡 Palette groups: In your library (local, instant: playlists, songs in favorites/playlists/history) · Artist · Songs · Albums.

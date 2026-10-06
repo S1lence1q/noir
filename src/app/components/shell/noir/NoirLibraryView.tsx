@@ -8,6 +8,9 @@ import { NoirPlayPauseIcon } from './NoirPlayPauseIcon';
 import { useCollectionMark } from './NoirNowPlayingContext';
 import { NoirGraphicAccent } from './NoirGraphicAccent';
 import { NoirPlaylistCover } from './NoirPlaylistCover';
+import { NoirArtwork } from './NoirArtwork';
+import { worldForCollection } from '../../../utils/ditherCover';
+import { useSavedAlbums, useSavedArtists, type SavedAlbum, type SavedArtist } from '../../../utils/libraryStore';
 import { NoirFavoritesCover } from './NoirFavoritesCover';
 import { NoirAddSongsPanel, NoirUserPlaylistPage } from './NoirUserPlaylistPage';
 import { NoirStatsView } from './NoirStatsView';
@@ -40,7 +43,12 @@ export type NoirLibraryViewProps = {
   onAddToQueue: (song: SearchResult) => void;
   onPlayPlaylist: (tracks: SearchResult[], label?: string, startIndex?: number) => void;
   onPlayNext?: (song: SearchResult) => void;
+  /** Followed artists and saved albums open as their pages. */
+  onOpenArtist?: (artist: SavedArtist) => void;
+  onOpenAlbum?: (album: SavedAlbum) => void;
 };
+
+type CollectionFilter = 'all' | 'playlists' | 'artists' | 'albums';
 
 /**
  * Library root is the collection grid (Favorites card first, then playlists).
@@ -48,7 +56,7 @@ export type NoirLibraryViewProps = {
  * so the sidebar's Library button always has somewhere to go.
  */
 const SECTIONS: { id: LibrarySection; label: string; icon: typeof ListMusic }[] = [
-  { id: 'playlists', label: 'Playlists', icon: ListMusic },
+  { id: 'playlists', label: strings.library.collection, icon: ListMusic },
   { id: 'history', label: strings.library.history, icon: History },
   { id: 'stats', label: strings.stats.tab, icon: AudioLines },
 ];
@@ -64,7 +72,14 @@ export function NoirLibraryView({
   onAddToQueue,
   onPlayPlaylist,
   onPlayNext,
+  onOpenArtist,
+  onOpenAlbum,
 }: NoirLibraryViewProps) {
+  const savedArtists = useSavedArtists();
+  const savedAlbums = useSavedAlbums();
+  const [filter, setFilter] = useState<CollectionFilter>('all');
+  const hasSaved = savedArtists.length > 0 || savedAlbums.length > 0;
+  const show = (kind: Exclude<CollectionFilter, 'all'>) => !hasSaved || filter === 'all' || filter === kind;
   const favoritesMark = useCollectionMark(strings.home.favorites);
   const [section, setSection] = useState<LibrarySection>(focus?.section ?? 'playlists');
   const [favoritesSort, setFavoritesSort] = useState<FavoritesSort>('recent');
@@ -292,56 +307,139 @@ export function NoirLibraryView({
               exit={{ opacity: 0, transition: { duration: 0 } }}
               transition={withReducedMotion(MOTION.panel)}
             >
-              <p className="mb-5 text-[13px] text-[color:var(--noir-text-secondary)]">
-                {playlists.length > 0
-                  ? strings.playlist.libraryCount(playlists.length)
-                  : strings.playlist.libraryEmptyBody}
-              </p>
+              <div className="mb-5 flex flex-wrap items-baseline gap-x-8 gap-y-2">
+                <p className="text-[13px] text-[color:var(--noir-text-secondary)]">
+                  {playlists.length > 0 || hasSaved
+                    ? strings.library.savedCount(playlists.length, savedArtists.length, savedAlbums.length)
+                    : strings.playlist.libraryEmptyBody}
+                </p>
+                {/* Filters only once there is more than playlists to sort through. */}
+                {hasSaved && (
+                  <div className="flex items-center gap-5" role="tablist" aria-label={strings.library.collection}>
+                    {(
+                      [
+                        ['all', strings.library.filterAll],
+                        ['playlists', strings.library.filterPlaylists],
+                        ['artists', strings.library.filterArtists],
+                        ['albums', strings.library.filterAlbums],
+                      ] as const
+                    ).map(([id, label]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        role="tab"
+                        aria-selected={filter === id}
+                        onClick={() => setFilter(id)}
+                        data-active={filter === id}
+                        className="noir-filter-tab noir-focus-ring cursor-pointer"
+                      >
+                        {label}
+                        {filter === id && (
+                          <motion.span
+                            layoutId="noir-library-filter"
+                            className="noir-filter-tab-mark"
+                            transition={withReducedMotion(MOTION.panel)}
+                          />
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
               <div className="noir-collection-grid">
-                <button
-                  type="button"
-                  onClick={() => setSection('favorites')}
-                  className="noir-collection-card noir-focus-ring"
-                >
-                  <NoirFavoritesCover size={168} className="!h-auto !w-full aspect-square" />
-                  <span className="min-w-0">
-                    <span className="noir-song-title block truncate">{strings.home.favorites}</span>
-                    <span className="noir-song-meta mt-0.5 block truncate">
-                      {strings.playlist.songCount(favorites.length)}
-                    </span>
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openPlaylist(createPlaylist().id)}
-                  className="noir-collection-card noir-focus-ring"
-                >
-                  <span className="noir-collection-card-new">
-                    <Plus className="h-6 w-6" strokeWidth={1.5} />
-                  </span>
-                  <span className="noir-song-title truncate">{strings.playlist.newPlaylist}</span>
-                </button>
-                {playlists.map((playlist) => (
+                {show('playlists') && (
                   <button
-                    key={playlist.id}
                     type="button"
-                    onClick={() => openPlaylist(playlist.id)}
+                    onClick={() => setSection('favorites')}
                     className="noir-collection-card noir-focus-ring"
                   >
-                    <NoirPlaylistCover
-                      playlistId={playlist.id}
-                      trackCount={playlist.tracks.length}
-                      size={168}
-                      className="!h-auto !w-full aspect-square"
-                    />
+                    <NoirFavoritesCover size={168} className="!h-auto !w-full aspect-square" />
                     <span className="min-w-0">
-                      <span className="noir-song-title block truncate">{playlist.name}</span>
+                      <span className="noir-song-title block truncate">{strings.home.favorites}</span>
                       <span className="noir-song-meta mt-0.5 block truncate">
-                        {strings.playlist.songCount(playlist.tracks.length)}
+                        {strings.playlist.songCount(favorites.length)}
                       </span>
                     </span>
                   </button>
-                ))}
+                )}
+                {show('playlists') &&
+                  playlists.map((playlist) => (
+                    <button
+                      key={playlist.id}
+                      type="button"
+                      onClick={() => openPlaylist(playlist.id)}
+                      className="noir-collection-card noir-focus-ring"
+                    >
+                      <NoirPlaylistCover
+                        playlistId={playlist.id}
+                        trackCount={playlist.tracks.length}
+                        size={168}
+                        className="!h-auto !w-full aspect-square"
+                      />
+                      <span className="min-w-0">
+                        <span className="noir-song-title block truncate">{playlist.name}</span>
+                        <span className="noir-song-meta mt-0.5 block truncate">
+                          {strings.playlist.songCount(playlist.tracks.length)}
+                        </span>
+                      </span>
+                    </button>
+                  ))}
+                {show('albums') &&
+                  savedAlbums.map((album) => (
+                    <button
+                      key={album.id}
+                      type="button"
+                      onClick={() => onOpenAlbum?.(album)}
+                      className="noir-collection-card noir-focus-ring"
+                    >
+                      <NoirArtwork
+                        source={album.image || undefined}
+                        world={worldForCollection(album.id)}
+                        seed={album.id}
+                        size={168}
+                        className="!h-auto !w-full aspect-square"
+                      />
+                      <span className="min-w-0">
+                        <span className="noir-song-title block truncate">{album.title}</span>
+                        <span className="noir-song-meta mt-0.5 block truncate">{album.description}</span>
+                      </span>
+                    </button>
+                  ))}
+                {show('artists') &&
+                  savedArtists.map((artist) => (
+                    <button
+                      key={artist.name}
+                      type="button"
+                      onClick={() => onOpenArtist?.(artist)}
+                      className="noir-collection-card noir-focus-ring"
+                    >
+                      <NoirArtwork
+                        source={artist.image || undefined}
+                        world={worldForCollection(`artist:${artist.name}`)}
+                        seed={`artist:${artist.name}`}
+                        size={168}
+                        round
+                        className="!h-auto !w-full aspect-square"
+                      />
+                      <span className="min-w-0">
+                        <span className="noir-song-title block truncate">{artist.name}</span>
+                        <span className="noir-song-meta mt-0.5 block truncate">{strings.library.artistKind}</span>
+                      </span>
+                    </button>
+                  ))}
+                {/* Last, so your own things come first (review 2026-10-06). */}
+                {show('playlists') && (
+                  <button
+                    type="button"
+                    onClick={() => openPlaylist(createPlaylist().id)}
+                    className="noir-collection-card noir-focus-ring"
+                  >
+                    <span className="noir-collection-card-new">
+                      <Plus className="h-6 w-6" strokeWidth={1.5} />
+                    </span>
+                    <span className="noir-song-title truncate">{strings.playlist.newPlaylist}</span>
+                  </button>
+                )}
               </div>
             </motion.div>
           )}

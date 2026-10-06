@@ -19,6 +19,7 @@ import { getPlaybackSongKey } from '../../../utils/playbackSongKey';
 import { ThemeColors } from '../../themeUtils';
 import { EASE_PREMIUM, MOTION, prefersReducedMotion } from '../../../utils/motionPresets';
 import { createPlaylist, usePlaylists } from '../../../utils/playlistStore';
+import { savedAlbumAsPlaylist, useSavedAlbums, useSavedArtists } from '../../../utils/libraryStore';
 import { NoirDitherCover } from './NoirDitherCover';
 import { NoirMixCover, NoirMixCoverGallery, assignMixWorlds, inkOn } from './NoirMixCover';
 import { NoirPlaylistCover } from './NoirPlaylistCover';
@@ -118,6 +119,8 @@ export function NoirHomeView({
 }: NoirHomeViewProps) {
   const reduced = prefersReducedMotion();
   const playlists = usePlaylists();
+  const savedArtists = useSavedArtists();
+  const savedAlbums = useSavedAlbums();
   const [mixes, setMixes] = useState<DailyMix[]>([]);
   const [mixesLoading, setMixesLoading] = useState(true);
   const [mixesFailed, setMixesFailed] = useState(false);
@@ -481,10 +484,21 @@ export function NoirHomeView({
       (latest, t) => Math.max(latest, lastPlayed.get(`${normalizeName(t.artist)}::${normalizeName(t.title)}`) ?? 0),
       0
     );
+  const artistPlayedAt = (name: string) => {
+    const prefix = `${normalizeName(name)}::`;
+    let latest = 0;
+    for (const [key, at] of lastPlayed) if (key.startsWith(prefix) && at > latest) latest = at;
+    return latest;
+  };
   const libraryItems = [
     ...(favorites.length > 0 ? [{ kind: 'favorites' as const, at: playedAt(favorites) }] : []),
     ...playlists.map((playlist) => ({ kind: 'playlist' as const, playlist, at: playedAt(playlist.tracks) })),
-  ].sort((a, b) => b.at - a.at);
+    // Followed artists and saved albums count from when you saved them, or last played them.
+    ...savedAlbums.map((album) => ({ kind: 'album' as const, album, at: Math.max(album.savedAt, playedAt(album.tracks)) })),
+    ...savedArtists.map((artist) => ({ kind: 'artist' as const, artist, at: Math.max(artist.savedAt, artistPlayedAt(artist.name)) })),
+  ]
+    .sort((a, b) => b.at - a.at)
+    .slice(0, 9);
 
   const libraryBlock = (
     <>
@@ -494,7 +508,49 @@ export function NoirHomeView({
         {/* Compact rows, same shape as Jump back in: the covers live in Library, not here. */}
         <div className="noir-home-tiles">
           {libraryItems.map((item) =>
-            item.kind === 'favorites' ? (
+            item.kind === 'album' ? (
+              <button
+                key={item.album.id}
+                type="button"
+                onClick={() => onSelectPlaylist?.(savedAlbumAsPlaylist(item.album))}
+                className="noir-home-tile noir-focus-ring"
+              >
+                <span className="noir-home-tile-art">
+                  <NoirArtwork
+                    source={item.album.image || undefined}
+                    world={worldForCollection(item.album.id)}
+                    seed={item.album.id}
+                    size={64}
+                    radius={0}
+                  />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="noir-song-title block truncate">{item.album.title}</span>
+                  <span className="noir-song-meta block truncate">{item.album.description}</span>
+                </span>
+              </button>
+            ) : item.kind === 'artist' ? (
+              <button
+                key={`artist:${item.artist.name}`}
+                type="button"
+                onClick={() => handleViewArtistProfile({ name: item.artist.name, thumbnail: item.artist.image || '' })}
+                className="noir-home-tile noir-focus-ring"
+              >
+                <span className="noir-home-tile-art">
+                  <NoirArtwork
+                    source={item.artist.image || undefined}
+                    world={worldForCollection(`artist:${item.artist.name}`)}
+                    seed={`artist:${item.artist.name}`}
+                    size={64}
+                    radius={0}
+                  />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="noir-song-title block truncate">{item.artist.name}</span>
+                  <span className="noir-song-meta block truncate">{strings.library.artistKind}</span>
+                </span>
+              </button>
+            ) : item.kind === 'favorites' ? (
               <button
                 key="favorites"
                 type="button"
