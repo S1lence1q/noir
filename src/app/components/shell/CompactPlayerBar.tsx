@@ -421,8 +421,8 @@ export function CompactPlayerBar({
               type="button"
               onClick={onToggleFavorite}
               className="noir-compact-ctrl shrink-0"
-              aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-              data-tip={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+              aria-label={isFavorite ? strings.search.removeFavorite : strings.search.addFavorite}
+              data-tip={isFavorite ? strings.search.removeFavorite : strings.search.addFavorite}
             >
               <Heart
                 className={`h-4 w-4 ${isFavorite ? 'fill-current text-[color:var(--noir-accent)]' : ''}`}
@@ -448,7 +448,7 @@ export function CompactPlayerBar({
             type="button"
             onClick={() => window.dispatchEvent(new Event('noir-toggle-play'))}
             className="noir-compact-play"
-            aria-label={playback.isPlaying ? 'Pause' : 'Play'}
+            aria-label={playback.isPlaying ? strings.player.pause : strings.player.play}
             whileTap={reduced ? undefined : { scale: 0.9 }}
             transition={MOTION.pop}
           >
@@ -581,10 +581,10 @@ export function CompactPlayerBar({
             className="noir-compact-ctrl touch-none"
             aria-label={
               chargeVolume !== null
-                ? `Charging volume ${chargeVolume}`
+                ? strings.player.chargingVolume(chargeVolume)
                 : volume === 0
-                  ? 'Unmute'
-                  : 'Mute — hold to charge and shoot volume'
+                  ? strings.player.unmute
+                  : strings.player.mute
             }
             data-tip={strings.tips.volume}
             onKeyDown={(e) => {

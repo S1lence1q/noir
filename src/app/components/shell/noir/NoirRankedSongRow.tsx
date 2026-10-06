@@ -1,4 +1,5 @@
 import { motion } from 'motion/react';
+import { strings } from '../../../constants/strings';
 import { Heart, Play, Plus } from 'lucide-react';
 import { SearchResult } from '../../../types';
 import { openSongMenu, SongRowOptions } from '../../SongRowOptions';
@@ -168,8 +169,8 @@ export function NoirRankedSongRow({
               type="button"
               onClick={() => onToggleFavorite(track)}
               className="flex h-9 w-9 items-center justify-center rounded-full text-[color:var(--noir-text-secondary)] hover:bg-white/[0.08] hover:text-white"
-              aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-              data-tip={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+              aria-label={isFavorite ? strings.search.removeFavorite : strings.search.addFavorite}
+              data-tip={isFavorite ? strings.search.removeFavorite : strings.search.addFavorite}
             >
               <Heart
                 className={`h-4 w-4 ${isFavorite ? 'fill-current text-[color:var(--noir-accent)]' : ''}`}
@@ -183,8 +184,8 @@ export function NoirRankedSongRow({
             type="button"
             onClick={() => onAddToQueue(track)}
             className="flex h-9 w-9 items-center justify-center rounded-full text-[color:var(--noir-text-secondary)] hover:bg-white/[0.08] hover:text-white"
-            aria-label="Add to queue"
-            data-tip="Add to queue"
+            aria-label={strings.search.addToQueue}
+            data-tip={strings.search.addToQueue}
           >
             <Plus className="h-4 w-4" strokeWidth={2} />
           </button>

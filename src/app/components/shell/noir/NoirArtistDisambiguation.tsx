@@ -48,7 +48,7 @@ export function NoirArtistDisambiguation({
               <p className="truncate text-[13px] text-[color:var(--noir-text-secondary)]">
                 {candidate.disambiguation ||
                   candidate.country ||
-                  (candidate.deezerId != null ? 'Artist' : 'Artist')}
+                  strings.search.artist}
               </p>
             </div>
           </button>

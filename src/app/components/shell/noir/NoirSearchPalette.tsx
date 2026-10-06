@@ -427,7 +427,7 @@ export function NoirSearchPalette({
           <motion.div
             role="dialog"
             aria-modal="true"
-            aria-label="Search"
+            aria-label={strings.nav.search}
             className="noir-search-palette"
             initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -481,7 +481,7 @@ export function NoirSearchPalette({
                     aria-label={strings.search.uploadAudio}
                     data-tip={strings.tips.uploadFile}
                   >
-                    File
+                    {strings.search.file}
                   </button>
                   <input
                     ref={fileInputRef}

@@ -34,10 +34,10 @@ export type NoirPlaylistViewProps = {
 
 /** What kind of symbol collection this is, for the kicker; null for albums and everything with real covers. */
 function symbolCollectionKind(playlist: Playlist): string | null {
-  if (playlist.id.startsWith('mix:')) return 'Mix';
-  if (playlist.id.startsWith('start:')) return 'Start here';
-  if (playlist.id.startsWith('tag:')) return 'Genre';
-  if (playlist.id === 'dk_hits' || playlist.id === 'global_hits') return 'Chart';
+  if (playlist.id.startsWith('mix:')) return strings.collectionKind.mix;
+  if (playlist.id.startsWith('start:')) return strings.collectionKind.startHere;
+  if (playlist.id.startsWith('tag:')) return strings.collectionKind.genre;
+  if (playlist.id === 'dk_hits' || playlist.id === 'global_hits') return strings.collectionKind.chart;
   return null;
 }
 
@@ -195,7 +195,7 @@ export function NoirPlaylistView({
                   hideArt={hideArt}
                   calm
                   // Charts rank and albums number their tracks; a mix, genre or starter set only has an order.
-                  unnumbered={!!symbolKind && symbolKind !== 'Chart'}
+                  unnumbered={!!symbolKind && symbolKind !== strings.collectionKind.chart}
                   playing={isActiveTrack(track, activeSongKey, activeTrack)}
                   isPlaying={isPlaying}
                   isFavorite={isTrackFavorite(favorites, track)}

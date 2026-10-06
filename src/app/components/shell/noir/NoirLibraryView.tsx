@@ -142,7 +142,7 @@ export function NoirLibraryView({
             type="button"
             className="noir-phone-only noir-icon-button absolute right-0 top-0 noir-focus-ring"
             onClick={() => window.dispatchEvent(new Event('noir-open-settings'))}
-            aria-label="Settings"
+            aria-label={strings.nav.settings}
           >
             <Settings className="h-[18px] w-[18px]" strokeWidth={1.75} />
           </button>

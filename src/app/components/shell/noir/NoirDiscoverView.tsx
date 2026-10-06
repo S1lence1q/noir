@@ -87,8 +87,8 @@ export function NoirDiscoverView({
 
   const globalPlaylist: Playlist = {
     id: 'global_hits',
-    name: 'Top Hits: Global',
-    description: 'The biggest tracks from charts around the world.',
+    name: strings.discover.globalName,
+    description: strings.discover.globalDesc,
     tracks: globalHits,
     thumbnail: globalHits[0]?.thumbnail ?? '',
     accent: 'navy',
@@ -118,7 +118,7 @@ export function NoirDiscoverView({
     recordChartSnapshot('chart:us', global.tracks);
 
     if (local.tracks.length === 0 && global.tracks.length === 0) {
-      setLoadError(local.error ?? global.error ?? 'Charts unavailable');
+      setLoadError(local.error ?? global.error ?? strings.discover.chartsUnavailable);
     }
 
     setChartsLoading(false);

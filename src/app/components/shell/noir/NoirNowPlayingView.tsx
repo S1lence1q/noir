@@ -476,8 +476,8 @@ export function NoirNowPlayingView({
                         type="button"
                         onClick={onToggleFavorite}
                         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[color:var(--noir-text-secondary)] hover:bg-white/[0.08] hover:text-white noir-focus-ring"
-                        aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-                        data-tip={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+                        aria-label={isFavorite ? strings.search.removeFavorite : strings.search.addFavorite}
+                        data-tip={isFavorite ? strings.search.removeFavorite : strings.search.addFavorite}
                       >
                         <Heart
                           className={`h-4 w-4 ${isFavorite ? 'fill-current text-[color:var(--noir-accent)]' : ''}`}
@@ -922,8 +922,8 @@ function QueueTrackItem({
               type="button"
               onClick={onRemove}
               className="flex h-8 w-8 items-center justify-center rounded-full text-[color:var(--noir-text-tertiary)] hover:bg-white/[0.08] hover:text-white"
-              aria-label="Remove from queue"
-              data-tip="Remove"
+              aria-label={strings.player.removeFromQueue}
+              data-tip={strings.player.removeShort}
             >
               <X className="h-3.5 w-3.5" strokeWidth={2} />
             </button>

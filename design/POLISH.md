@@ -70,7 +70,7 @@ Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who
 
 **12 · Copy sweep** (S, Sonnet)
 - [x] ⚪ Settings in the sidebar never gets `aria-current="page"` (it only looks active).
-- [ ] ⚪ ~35 inline strings → `strings.ts` *(partly: sidebar, Cueing screen, search palette, bar aria-labels moved, ~20 strings; overlay "Back", Home start card and dead legacy string groups remain)* (`AppSidebar` headings/tips, palette labels/aria, `NoirPlaybackLoading`, overlay "Back", bar aria-labels, Home start card); delete dead legacy groups.
+- [x] ⚪ ~35 inline strings → `strings.ts` *Done: sidebar, Cueing screen, search palette, bar/row/lyrics aria-labels and tips, collection kinds, Discover fallbacks, tab bar; overlay "Back" and the Home start card were already in `strings.ts`. Unused groups `queue` and `profileHub` deleted. Verified: no `undefined` aria-labels on Home, no console errors.* (`AppSidebar` headings/tips, palette labels/aria, `NoirPlaybackLoading`, overlay "Back", bar aria-labels, Home start card); delete dead legacy groups.
 - [x] ⚪ `displayTitle()` strips " - 2011 - Remaster", "(Remastered)" etc. for display (mix pages, Replay).
 - [x] ⚪ Dead graphics: `NoirGraphicAccent` is imported in `NoirLibraryView` but never rendered; it is the only user of `assets/noir/brand-plate-wave.jpeg`, `empty-halftone-cloud.jpeg`, `brand-spray-asterisk.png`. Delete the component, the import and the three files. Same for `LegacySongRowOptions` in `SongRowOptions.tsx`: never rendered (the file re-exports `NoirSongMenu`). *Done: all four deleted after grep confirmed no other use; `SongRowOptions.tsx` is now only the re-export.*
 

@@ -18,7 +18,7 @@ export function NoirPlaybackLoading({ title, artist }: NoirPlaybackLoadingProps)
       className="noir-playback-loading"
       role="status"
       aria-live="polite"
-      aria-label={hasTrack ? `Cueing ${title}` : 'Cueing track'}
+      aria-label={hasTrack ? strings.playbackLoading.cueing(title ?? '') : strings.playbackLoading.cueingTrack}
       initial={reduced ? { opacity: 0 } : { opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={reduced ? { opacity: 0 } : { opacity: 0 }}

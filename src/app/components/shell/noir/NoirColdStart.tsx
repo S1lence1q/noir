@@ -290,7 +290,7 @@ export function NoirColdStart({ onSeeded, onBrowseDiscover }: NoirColdStartProps
             <button
               type="button"
               className="noir-cold-start-clear noir-focus-ring"
-              aria-label="Clear search"
+              aria-label={strings.player.clearSearch}
               onClick={() => {
                 setQuery('');
                 searchRef.current?.focus();

@@ -193,23 +193,23 @@ export function NoirLyricsColumn({
           className="noir-lyrics-timing"
           data-awake={timingAwake ? 'true' : undefined}
           role="group"
-          aria-label="Lyrics timing"
+          aria-label={strings.player.lyricsTiming}
           onFocus={wakeTiming}
         >
-          <button type="button" className="noir-focus-ring" onClick={() => onNudge?.(-0.5)} aria-label="Lyrics 0.5 seconds earlier">
+          <button type="button" className="noir-focus-ring" onClick={() => onNudge?.(-0.5)} aria-label={strings.player.lyricsEarlier}>
             −
           </button>
           <button
             type="button"
             className="noir-lyrics-timing-value noir-focus-ring"
             onClick={onResetOffset}
-            aria-label="Reset lyrics timing"
-            data-tip="Reset timing"
+            aria-label={strings.player.resetLyricsTiming}
+            data-tip={strings.player.resetTiming}
           >
             {offset > 0 ? '+' : ''}
             {offset.toFixed(1)}s
           </button>
-          <button type="button" className="noir-focus-ring" onClick={() => onNudge?.(0.5)} aria-label="Lyrics 0.5 seconds later">
+          <button type="button" className="noir-focus-ring" onClick={() => onNudge?.(0.5)} aria-label={strings.player.lyricsLater}>
             +
           </button>
         </div>
