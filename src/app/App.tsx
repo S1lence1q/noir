@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, type Dispatch, type SetStateAction } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo, type Dispatch, type SetStateAction } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 
 import { PlaybackEngine } from './components/PlaybackEngine';
@@ -1539,25 +1539,29 @@ export default function App() {
 
   const theme = ACCENT_THEMES[accentColor];
 
+  // Memoised: App re-renders on every playback tick, and every song row reads this context.
+  const nowPlaying = useMemo(
+    () => ({
+      activeSongKey: songData ? getPlaybackSongKey(songData) : null,
+      activeTrack: songData
+        ? {
+            id: songData.id || '',
+            title: songData.title,
+            artist: songData.artist,
+            thumbnail: songData.artworkUrl,
+            videoId: songData.videoId || '',
+            channelId: songData.channelId,
+            audioUrl: songData.audioUrl,
+          }
+        : null,
+      running: isMiniPlaying,
+      queueSource,
+    }),
+    [songData, isMiniPlaying, queueSource]
+  );
+
   return (
-    <NoirNowPlayingProvider
-      value={{
-        activeSongKey: songData ? getPlaybackSongKey(songData) : null,
-        activeTrack: songData
-          ? {
-              id: songData.id || '',
-              title: songData.title,
-              artist: songData.artist,
-              thumbnail: songData.artworkUrl,
-              videoId: songData.videoId || '',
-              channelId: songData.channelId,
-              audioUrl: songData.audioUrl,
-            }
-          : null,
-        running: isMiniPlaying,
-        queueSource,
-      }}
-    >
+    <NoirNowPlayingProvider value={nowPlaying}>
     <div
       ref={containerRef}
       data-accent={accentColor}

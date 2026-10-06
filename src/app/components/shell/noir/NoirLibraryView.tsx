@@ -237,13 +237,13 @@ export function NoirLibraryView({
                       {strings.library.favoritesDateAdded}
                     </span>
                   </div>
-                  {sortedFavorites.map((track) => (
+                  {sortedFavorites.map((track, index) => (
                     <NoirSongRow
                       key={track.id}
                       track={track}
                       isFavorite
                       favoritedAt={track.favoritedAt}
-                      onPlay={() => onSelectSong(track)}
+                      onPlay={() => onPlayPlaylist(sortedFavorites, strings.home.favorites, index)}
                       onAddToQueue={onAddToQueue}
                       onPlayNext={onPlayNext}
                       onToggleFavorite={onToggleFavorite}
