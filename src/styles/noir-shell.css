@@ -57,6 +57,8 @@
 
 .noir-compact-left {
   position: relative;
+  /* justify-self: start sizes it to its content; cap it at its column so long titles can't run under the transport. */
+  max-width: 100%;
   min-width: 0;
   min-height: 64px;
   justify-self: start;
@@ -68,6 +70,9 @@
 
 .noir-compact-now {
   display: flex;
+  /* Shrinkable: a very long title ends in an ellipsis before the radio/heart buttons instead of running under them. */
+  min-width: 0;
+  flex: 0 1 auto;
   max-width: 100%;
   align-items: center;
   gap: 12px;
@@ -138,7 +143,10 @@
 }
 
 .noir-compact-meta {
+  display: block;
   min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
 }
 
 .noir-compact-title {

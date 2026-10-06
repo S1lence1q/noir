@@ -758,7 +758,7 @@ export default function App() {
     }
     let neededResolve = !isLocal && !finalVideoId;
     const needsAudioSwap =
-      !isLocal && !!finalVideoId && isLikelyMusicVideoStream(result);
+      !isLocal && !!finalVideoId && !result.exact && isLikelyMusicVideoStream(result);
 
     // Crossfade path: metadata/colors only — playback stays on dual-engine crossfader
     if (isCrossfade && (startingAppState === 'ready' || startingAppState === 'landing')) {

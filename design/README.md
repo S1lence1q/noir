@@ -20,7 +20,7 @@
 | [`HANDOFF.md`](./HANDOFF.md) | **Rules** | Start-here for a new chat: taste, do/don't, how we work. |
 | [`05-visual-language.md`](./05-visual-language.md) | **Rules** | Locked visual direction: grain, dither, mark, surfaces. |
 | [`08-craft.md`](./08-craft.md) | **Rules** | The six states, copy, motion, micro-interactions, checklist. |
-| [`decisions/`](./decisions/) | **Rules** (history by nature) | One ADR per decision; each has its own Status line. Latest: [006](./decisions/006-theme-is-material.md) — the graphics theme changes the material, never the object. |
+| [`decisions/`](./decisions/) | **Rules** (history by nature) | One ADR per decision; each has its own Status line. Latest: [007](./decisions/007-links.md) — a pasted link plays what it points at; [006](./decisions/006-theme-is-material.md) — the graphics theme changes the material, never the object. |
 | [`01-principles.md`](./01-principles.md) | Reference | Creative north star, graphics hierarchy. |
 | [`06-product-vision.md`](./06-product-vision.md) | Reference | The engine/features vision (largely realized). |
 | [`LYRICS_ENHANCEMENT_PLAN.md`](./LYRICS_ENHANCEMENT_PLAN.md) | Reference | Read **§0 and §0b only**: lyrics sources, what was tried and ruled out, parked ideas. |

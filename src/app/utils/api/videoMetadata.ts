@@ -2,6 +2,7 @@ import { SearchResult } from '../../types';
 import { fetchFromFirstSuccessfulInstance, robustFetch } from './httpClient';
 import { INVIDIOUS_INSTANCES, PIPED_INSTANCES } from './pipedInstances';
 import { decodeHTMLEntities } from './textHelpers';
+import { displayArtistName, videoUploadTitle } from '../stringUtils';
 
 export const extractYouTubeVideoId = (url: string): string | null => {
   const match = url.match(
@@ -150,11 +151,13 @@ export const resolveUrlToSearchResult = async (url: string): Promise<SearchResul
     const details = await fetchVideoDetails(videoId);
     return {
       id: videoId,
-      title: details.title,
-      artist: details.artist,
+      // "(Official Music Video)" and friends are the upload's, not the song's.
+      title: videoUploadTitle(details.title),
+      artist: displayArtistName(details.artist) || details.artist,
       thumbnail: details.artworkUrl,
       videoId,
       channelId: details.channelId,
+      exact: true,
     };
   }
 

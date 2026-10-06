@@ -152,3 +152,15 @@ export function displayTitle(title: string): string {
     .replace(/\s*[(\[]\s*(?:\d{4}\s+)?remaster(?:ed)?(?:\s+(?:version|\d{4}))?\s*[)\]]/gi, '');
   return squash(t) || title;
 }
+
+/**
+ * Title of an uploaded video as a song title: drops "(Official Music Video)", "[Lyric Video]" and a
+ * trailing " - Official Video", keeps credits ("feat. X") and everything else.
+ */
+export function videoUploadTitle(title: string): string {
+  const t = stripGroups(title, (inner) => VIDEO_TAG.test(inner)).replace(
+    /\s+[-–—]\s+(?:official|lyric|audio|video|visuali[sz]er).*$/i,
+    ''
+  );
+  return squash(t) || title.trim();
+}

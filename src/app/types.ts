@@ -12,6 +12,8 @@ export interface SearchResult {
   duration?: number;
   /** Primary genre when the source knows it (Apple charts do). */
   genre?: string;
+  /** Came from a pasted link: play exactly this video, never swap it for an audio version. */
+  exact?: boolean;
   /** Epoch ms when the track was added to Favorites (Library / Spotify-style). */
   favoritedAt?: number;
   /** Epoch ms when the track was added to a user playlist (set from 2026-10-06; older entries have none). */
