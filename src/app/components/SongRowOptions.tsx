@@ -160,7 +160,7 @@ const LegacySongRowOptions: React.FC<SongRowOptionsProps> = ({
               visibility: menuPosition ? 'visible' : 'hidden',
               opacity: menuPosition ? 1 : 0,
             }}
-            className="rounded-2xl bg-[#0b0b0e]/95 border border-white/10 backdrop-blur-2xl shadow-[0_15px_30px_rgba(0,0,0,0.6)] p-1.5 flex flex-col gap-0.5 text-left transition-opacity duration-100 ease-out"
+            className="rounded-2xl bg-black/85 border border-white/[0.12] shadow-[0_15px_30px_rgba(0,0,0,0.6)] p-1.5 flex flex-col gap-0.5 text-left transition-opacity duration-100 ease-out"
             onClick={(e) => e.stopPropagation()}
           >
             {!showPlaylistsSub ? (
