@@ -31,6 +31,14 @@ function bezier([x1, y1, x2, y2]: number[]) {
 }
 const ease = bezier(EASE_PREMIUM as unknown as number[]);
 
+function clippingAncestor(el: HTMLElement): HTMLElement | null {
+  for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) {
+    const { overflow } = getComputedStyle(node);
+    if (overflow === 'hidden' || overflow === 'clip') return node;
+  }
+  return null;
+}
+
 /** Remember where a cover took off; the next slot with this key that mounts lands it. */
 export function startCoverFlight(key: string, from: Element | null | undefined, rect?: DOMRect) {
   if (!from || prefersReducedMotion()) return;
@@ -66,6 +74,9 @@ function land(key: string, el: HTMLElement) {
 
   // The target can still be settling (a page rising into place), so it is re-measured every
   // frame and the ghost lands where the cover actually is — no jump at the hand-off.
+  // A target cropped by its container (a hero that lets its art run off the edge) is cropped the
+  // same way by the end of the flight, so nothing is cut away at the hand-off.
+  const clipper = clippingAncestor(el);
   const a = from.rect;
   const t0 = performance.now();
   const step = (now: number) => {
@@ -76,7 +87,16 @@ function land(key: string, el: HTMLElement) {
     const top = a.top + (b.top - a.top) * k;
     const width = a.width + (b.width - a.width) * k;
     const height = a.height + (b.height - a.height) * k;
-    ghost.style.transform = `translate(${left - box.left}px, ${top - box.top}px) scale(${width / box.width}, ${height / box.height})`;
+    const sx = width / box.width;
+    const sy = height / box.height;
+    ghost.style.transform = `translate(${left - box.left}px, ${top - box.top}px) scale(${sx}, ${sy})`;
+    if (clipper) {
+      const c = clipper.getBoundingClientRect();
+      const inset = (edge: number) => Math.max(0, edge) * k;
+      ghost.style.clipPath = `inset(${inset(c.top - top) / sy}px ${inset(left + width - c.right) / sx}px ${
+        inset(top + height - c.bottom) / sy
+      }px ${inset(c.left - left) / sx}px)`;
+    }
     if (p < 1 && el.isConnected) requestAnimationFrame(step);
     else {
       el.style.visibility = '';

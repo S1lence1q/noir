@@ -6015,13 +6015,84 @@ button.noir-now-playing-source:hover {
 .noir-home-fan-face.noir-home-poster {
   width: 100%;
   height: 100%;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* The face lifts, the card (which takes the pointer) holds still: no hover flicker at the edge. */
-.noir-home-fan-card:hover .noir-home-fan-face,
-.noir-home-fan-card:focus-visible .noir-home-fan-face {
-  transform: translateY(-6px);
+/* .noir-home-poster lifts on hover elsewhere; the mix cards don't. */
+.noir-home-fan-face.noir-home-poster:hover {
+  transform: none;
+}
+
+/* The card holds still; its symbol answers the pointer with one gesture that fits what it is —
+   the bolt flickers, the heart beats, the flag catches wind. One beat per hover, never a loop. */
+.noir-home-fan-card .noir-mix-cover svg > g {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.noir-home-fan-card:hover .noir-mix-cover svg > g,
+.noir-home-fan-card:focus-visible .noir-mix-cover svg > g {
+  animation: noir-symbol-turn 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.noir-home-fan-card:hover .noir-mix-cover[data-symbol='bolt'] svg > g {
+  animation: noir-symbol-flicker 0.42s steps(1, end);
+}
+.noir-home-fan-card:hover .noir-mix-cover[data-symbol='heart'] svg > g {
+  animation: noir-symbol-beat 0.7s ease-out;
+}
+.noir-home-fan-card:hover .noir-mix-cover:is([data-symbol='sparkle'], [data-symbol='gem'], [data-symbol='crown']) svg > g {
+  animation: noir-symbol-twinkle 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.noir-home-fan-card:hover .noir-mix-cover[data-symbol^='cross'] svg > g {
+  transform-origin: 0% 50%;
+  animation: noir-symbol-flutter 0.9s ease-out;
+}
+.noir-home-fan-card:hover .noir-mix-cover:is([data-symbol='chain'], [data-symbol='moon'], [data-symbol='leaf']) svg > g {
+  animation: noir-symbol-tilt 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.noir-home-fan-card:hover .noir-mix-cover:is([data-symbol='cloud'], [data-symbol='wave']) svg > g {
+  animation: noir-symbol-drift 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.noir-home-fan-card:hover .noir-mix-cover:is([data-symbol='podium'], [data-symbol='thorns']) svg > g {
+  animation: noir-symbol-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes noir-symbol-turn {
+  35% { transform: rotate(22deg); }
+  70% { transform: rotate(-4deg); }
+}
+@keyframes noir-symbol-flicker {
+  0% { opacity: 1; }
+  12% { opacity: 0.15; }
+  24% { opacity: 1; }
+  40% { opacity: 0.35; }
+  55% { opacity: 1; }
+}
+@keyframes noir-symbol-beat {
+  18% { transform: scale(1.14); }
+  36% { transform: scale(0.98); }
+  54% { transform: scale(1.08); }
+  78% { transform: scale(1); }
+}
+@keyframes noir-symbol-twinkle {
+  40% { transform: scale(1.16) rotate(14deg); }
+  75% { transform: scale(0.98) rotate(-2deg); }
+}
+@keyframes noir-symbol-flutter {
+  25% { transform: skewY(3deg) scaleX(0.985); }
+  50% { transform: skewY(-2deg); }
+  75% { transform: skewY(1deg); }
+}
+@keyframes noir-symbol-tilt {
+  35% { transform: rotate(-14deg); }
+  70% { transform: rotate(4deg); }
+}
+@keyframes noir-symbol-drift {
+  40% { transform: translateX(6%); }
+  75% { transform: translateX(-2%); }
+}
+@keyframes noir-symbol-rise {
+  40% { transform: translateY(-7%) scale(1.04); }
+  75% { transform: translateY(1%); }
 }
 
 .noir-home-fan-card:hover .noir-home-poster-play,
@@ -6056,8 +6127,8 @@ button.noir-now-playing-source:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .noir-home-fan-face.noir-home-poster {
-    transition: none;
+  .noir-home-fan-card .noir-mix-cover svg > g {
+    animation: none !important;
   }
 }
 

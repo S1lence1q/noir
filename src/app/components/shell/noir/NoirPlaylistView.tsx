@@ -16,6 +16,7 @@ import { NoirMixCover, resolveMixCover } from './NoirMixCover';
 import { inkOn } from './NoirMixCover';
 import { COLOR_WORLDS } from '../../../utils/ditherCover';
 import { strings } from '../../../constants/strings';
+import { NoirCoverSlot } from './NoirCoverFlight';
 
 export type NoirPlaylistViewProps = {
   playlist: Playlist;
@@ -174,7 +175,9 @@ export function NoirPlaylistView({
         </div>
         {symbolKind ? (
           <span className="noir-collection-hero-art" aria-hidden>
-            <NoirMixCover tag={coverTag} world={symbolWorld} size={320} radius={0} />
+            <NoirCoverSlot flightKey={`collection:${playlist.id}`} className="block">
+              <NoirMixCover tag={coverTag} world={symbolWorld} size={320} radius={0} />
+            </NoirCoverSlot>
           </span>
         ) : (
           <span className="noir-collection-hero-cover" aria-hidden>

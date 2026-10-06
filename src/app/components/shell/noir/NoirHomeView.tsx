@@ -27,6 +27,7 @@ import { NoirArtwork } from './NoirArtwork';
 import { NoirPlayPauseIcon } from './NoirPlayPauseIcon';
 import { NoirFavoritesCover } from './NoirFavoritesCover';
 import { NoirHomeShelf } from './NoirHomeShelf';
+import { NoirCoverSlot, startCoverFlight } from './NoirCoverFlight';
 import { NoirColdStart } from './NoirColdStart';
 import type { Playlist } from '../../../types';
 import { getListeningEvents } from '../../../services/listening/eventsStore';
@@ -436,7 +437,11 @@ export function NoirHomeView({
               role="button"
               tabIndex={0}
               aria-label={mix.name}
-              onClick={() => openMix(mix, mixWorlds[i])}
+              onClick={(e) => {
+                // The symbol leaves its card and lands in the mix page's header.
+                startCoverFlight(`collection:${mix.id}`, e.currentTarget.querySelector('[data-cover-flight]'));
+                openMix(mix, mixWorlds[i]);
+              }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
@@ -451,7 +456,9 @@ export function NoirHomeView({
                 style={{ background: COLOR_WORLDS[mixWorlds[i]].field, color: inkOn(mixWorlds[i]) }}
               >
                 <span className="relative block">
-                  <NoirMixCover tag={mix.tag} world={mixWorlds[i]} size={168} radius={0} />
+                  <NoirCoverSlot flightKey={`collection:${mix.id}`} className="block">
+                    <NoirMixCover tag={mix.tag} world={mixWorlds[i]} size={168} radius={0} />
+                  </NoirCoverSlot>
                   {onPlayPlaylist && (
                     <button
                       type="button"

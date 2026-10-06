@@ -114,6 +114,7 @@ Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who
 ### Feel pass (2026-10-06, after the review)
 - [x] 🟡 Queue faded too hard and too early (row 4 already dim, row 9 at .56 on top of the bottom mask). *Now the next five rows are full strength, then they recede to .72 at most.*
 - [x] 🟡 Home mixes fan felt like too much: decision 008 — a row of cards in the shared shelf, same column rhythm as every other row.
+- [x] 🟡 The mix card's hover lift read as generic ("vibe coded"). *Now the card stays still and its symbol answers with one gesture of its own (measured: chain tilts −14° → +4° → 0 in 0.8 s); clicking flies the cover into the mix page's header — the playlist cover flight, now also card → mix page (measured: 168 → 320 px in ~450 ms, the hero's crop applied progressively so nothing is cut at hand-off).*
 
 ### Audit 2026-10-04 (live site walk-through)
 - [x] 🔴 CORS-proxy fallbacks (`allorigins`, `corsproxy.io`) removed from `robustFetch`: blocked/403, and they saw every search query. Direct fetch only. Five dead Piped/Invidious instances dropped. Checked: only `api.piped.private.coffee` answers with CORS headers, and one of its `/streams` calls returned 500.

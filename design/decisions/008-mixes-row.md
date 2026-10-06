@@ -10,7 +10,7 @@ The mixes on Home were a fanned hand of cards (chosen 2026-10-02): centred, tilt
 
 ## Decision
 
-The cards stay — coloured field, big symbol, name — because they are NOIR's own graphics. The fan goes. They are a row in the shared Home shelf: 168 × 224, the same width and gap as every other shelf, left-aligned, edge buttons, dealt in by the shelf's reveal. Hover lifts only the face, 6 px.
+The cards stay — coloured field, big symbol, name — because they are NOIR's own graphics. The fan goes. They are a row in the shared Home shelf: 168 × 224, the same width and gap as every other shelf, left-aligned, edge buttons, dealt in by the shelf's reveal. On hover the card doesn't lift (that read as generic); its symbol answers with one gesture that fits it. A click flies the cover into the mix page's header.
 
 ## Why
 
