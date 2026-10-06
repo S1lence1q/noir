@@ -399,16 +399,17 @@ export function NoirHomeView({
   const mixesBlock = (
     <>
     {mixesLoading && displayMixes.length === 0 && (
-      <section aria-hidden>
-        <div className="noir-skeleton mb-4 mt-[var(--noir-section-gap)] h-5 w-36 rounded px-1" />
-        <NoirHomeShelf>
+      // Same section, same heading, same height as the fan of mixes that replaces it: nothing below moves.
+      <section className="noir-home-fan-section" aria-hidden>
+        <SectionHead title={strings.home.yourMixes} />
+        <div className="noir-home-fan-skeleton">
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} className="noir-skeleton noir-home-poster" style={{ height: 224 }} />
           ))}
-        </NoirHomeShelf>
+        </div>
       </section>
     )}
-  
+
     {mixesFailed && displayMixes.length === 0 && (
       <section>
         <h2 className="noir-section-heading">{strings.home.yourMixes}</h2>

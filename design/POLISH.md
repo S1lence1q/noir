@@ -84,6 +84,8 @@ Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who
 
 - [x] ⚪ Artist page skeleton → page cross-fade measured (`artist-load`): skeleton 1 → 0 in ~0.25 s, shimmer travels steadily (`skeleton`). It jumped 36 px down when it lifted out (margin counted twice) → the margin now sits on a wrapper. Verified: no step at the reveal.
 
+- [x] ⚪ Late-arriving blocks moving the page ("mixes pop in"): measured with `timeline-*` / `shifts-*`. Home: the mixes skeleton was 47 px shorter than the fan it became → now the same section, heading and 272 px height. Discover: Genres and the shelves arrived one by one and pushed the ones already there, and a 200 px skeleton above the top row vanished → everything personal now waits for charts + feed (max 5 s) behind two shelf skeletons at the bottom, and the spotlight skeleton sits inside the top row. Verified: Home 0 shifts, Discover only a chart column that is missing when the chart fetch fails (0.003); Library and cold start 0. Not covered: artist page below the fold, search results, playlist pages.
+
 **13 · First-song safety** (S, Sonnet)
 - [x] ~~🟡 Cold start: first song sat paused~~ — user checked on noir.arkivet.xyz in a private Chrome window (2026-10-06): it starts by itself. It was the app pane's autoplay policy. Nothing to build.
 

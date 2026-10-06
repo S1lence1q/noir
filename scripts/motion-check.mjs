@@ -98,6 +98,22 @@ function connect(wsUrl) {
   return { ready, send, evaluate, on: (fn) => listeners.add(fn), off: (fn) => listeners.delete(fn), close: () => ws.close() };
 }
 
+/** Collects layout shifts from the very start of every load (Chrome's own layout-shift entries). */
+const SHIFT_OBSERVER = `
+window.__shifts = [];
+new PerformanceObserver((list) => {
+  for (const e of list.getEntries()) {
+    if (e.hadRecentInput) continue;
+    const label = (n) => n ? (n.tagName.toLowerCase() + (n.className && typeof n.className === 'string' ? '.' + n.className.trim().split(/\\s+/).slice(0, 2).join('.') : '')) : '?';
+    window.__shifts.push({
+      t: Math.round(e.startTime),
+      value: +e.value.toFixed(4),
+      nodes: e.sources.slice(0, 3).map((s) => ({ el: label(s.node), dy: Math.round(s.currentRect.y - s.previousRect.y), dh: Math.round(s.currentRect.height - s.previousRect.height), dx: Math.round(s.currentRect.x - s.previousRect.x) })),
+    });
+  }
+}).observe({ type: 'layout-shift', buffered: true });
+`;
+
 /** In-page helpers, installed once per load. */
 const HELPERS = `
 window.__w = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -132,6 +148,7 @@ async function main() {
   try {
     await cdp.send('Page.enable');
     await cdp.send('Runtime.enable');
+    await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: SHIFT_OBSERVER });
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
 
     const load = async () => {
@@ -244,7 +261,65 @@ async function main() {
       },
     };
 
-    for (const name of wanted.length ? wanted : Object.keys(scenarios)) {
+    // Ad hoc: NOIR_EVAL='js' NOIR_TAB=Discover node scripts/motion-check.mjs backup.json eval  → prints the result after 12 s.
+    if (wanted.includes('eval')) {
+      await cdp.send('Page.navigate', { url: APP });
+      await sleep(1500);
+      await cdp.evaluate(HELPERS);
+      if (process.env.NOIR_TAB) await cdp.evaluate(`__btn(${JSON.stringify(process.env.NOIR_TAB)})?.click()`);
+      await sleep(Number(process.env.NOIR_WAIT ?? 12000));
+      console.log(JSON.stringify(await cdp.evaluate(process.env.NOIR_EVAL ?? 'document.title'), null, 1));
+    }
+
+    /** Where every heading sits, every 100 ms: shows which block arrives late and what it pushes. */
+    const timelines = { 'timeline-discover': 'Discover', 'timeline-home': 'Home', 'timeline-library': 'Library' };
+    for (const name of wanted.filter((n) => n in timelines)) {
+      await cdp.send('Page.navigate', { url: APP });
+      await sleep(1500);
+      await cdp.evaluate(HELPERS);
+      const rows = await cdp.evaluate(`(async () => {
+        const tab = ${JSON.stringify(timelines[name])}; if (tab) __btn(tab)?.click();
+        const out = []; const t0 = performance.now(); let prev = '';
+        while (performance.now() - t0 < 14000) {
+          const hs = [...document.querySelectorAll('h1,h2,h3')].filter((e) => e.getBoundingClientRect().height > 0).map((e) => e.textContent.trim().slice(0, 28) + '@' + Math.round(e.getBoundingClientRect().y));
+          const sk = document.querySelectorAll('.noir-skeleton, .noir-skeleton-box, [aria-busy=true]').length;
+          const line = hs.join(' | ') + ' [sk ' + sk + ']';
+          if (line !== prev) out.push(Math.round(performance.now() - t0) + 'ms  ' + line);
+          prev = line; await __w(100);
+        }
+        return out; })()`);
+      mkdirSync(join(OUT, name), { recursive: true });
+      writeFileSync(join(OUT, name, 'metrics.json'), JSON.stringify(rows, null, 1));
+      console.log(`${name}:`);
+      for (const r of rows) console.log('  ' + r);
+    }
+
+    /** Layout-shift scenarios: load a place from cold and list everything that moved after first paint. */
+    const shiftScenarios = {
+      'shifts-cold': { fresh: true, tab: 'Home', wait: 9000 },
+      'shifts-home': { tab: 'Home', wait: 9000 },
+      'shifts-discover': { tab: 'Discover', wait: 14000 },
+      'shifts-library': { tab: 'Library', wait: 6000 },
+    };
+    for (const name of wanted.filter((n) => shiftScenarios[n])) {
+      const sc = shiftScenarios[name];
+      if (sc.fresh) {
+        await cdp.evaluate(`(async () => { localStorage.clear(); const dbs = await indexedDB.databases(); await Promise.all(dbs.map((d) => new Promise((r) => { const q = indexedDB.deleteDatabase(d.name); q.onsuccess = q.onerror = q.onblocked = () => r(); }))); })()`);
+      }
+      await cdp.send('Page.navigate', { url: APP });
+      await sleep(1800);
+      await cdp.evaluate(HELPERS);
+      if (sc.tab) await cdp.evaluate(`__btn(${JSON.stringify(sc.tab)})?.click()`);
+      await sleep(sc.wait);
+      const shifts = await cdp.evaluate('window.__shifts');
+      const total = shifts.reduce((a, b) => a + b.value, 0);
+      mkdirSync(join(OUT, name), { recursive: true });
+      writeFileSync(join(OUT, name, 'metrics.json'), JSON.stringify({ total: +total.toFixed(4), shifts }, null, 1));
+      console.log(`${name}: ${shifts.length} shifts, total ${total.toFixed(3)}`);
+      for (const sh of shifts.filter((x) => x.value >= 0.002)) console.log(`  t=${sh.t}ms value=${sh.value} ${sh.nodes.map((n) => `${n.el} dy=${n.dy} dh=${n.dh}`).join(' | ')}`);
+    }
+
+    for (const name of wanted.length ? wanted.filter((n) => !shiftScenarios[n] && !(n in timelines) && n !== 'eval') : Object.keys(scenarios)) {
       if (!scenarios[name]) throw new Error(`Unknown scenario ${name}`);
       await load();
       await setups[name]?.();

@@ -6057,6 +6057,22 @@ button.noir-now-playing-source:hover {
   container-type: inline-size;
 }
 
+/* Placeholder for the fan: the fan is 272 px tall with its cards 28 px down. */
+.noir-home-fan-skeleton {
+  display: flex;
+  gap: 14px;
+  height: 272px;
+  padding-top: 28px;
+  overflow: hidden;
+}
+
+@container (max-width: 700px) {
+  .noir-home-fan-skeleton {
+    height: auto;
+    padding: 14px 0 8px;
+  }
+}
+
 @container (max-width: 700px) {
   .noir-home-fan {
     display: flex;

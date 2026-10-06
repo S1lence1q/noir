@@ -125,6 +125,13 @@ export function NoirDiscoverView({
   }, [activeCountry, localHits.length, globalHits.length]);
 
   const [becauseRows, setBecauseRows] = useState<BecauseRow[]>([]);
+  const [becauseReady, setBecauseReady] = useState(false);
+  // …but never more than 5 s, so a slow chart can't hide them.
+  const [waited, setWaited] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setWaited(true), 5000);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const loadFeed = useCallback(async () => {
     try {
@@ -136,7 +143,8 @@ export function NoirDiscoverView({
           // Two at most: a third identical shelf made the page monotone (review 2026-10-06).
           setBecauseRows(rows.filter((_, i) => i !== homeIndex).slice(0, 2));
         })
-        .catch(() => undefined);
+        .catch(() => undefined)
+        .finally(() => setBecauseReady(true));
       if (topArtists(events, 30).length === 0) {
         setFeed({ newReleases: [], newFromSimilar: [], artistsLike: [], tags: [] });
         setFeedLoading(false);
@@ -147,6 +155,7 @@ export function NoirDiscoverView({
       setFeed(await loadDiscoverFeed(events));
     } catch {
       setFeed({ newReleases: [], newFromSimilar: [], artistsLike: [], tags: [] });
+      setBecauseReady(true);
     } finally {
       setFeedLoading(false);
       setFeedReady(true);
@@ -213,6 +222,8 @@ export function NoirDiscoverView({
     );
   }
 
+  // Personal shelves wait for charts and feed together.
+  const settled = waited ? feedReady && becauseReady : !chartsLoading && feedReady && becauseReady;
   const reduced = prefersReducedMotion();
   const chartSlots: Array<{ key: string; playlist: Playlist | null }> = [
     { key: 'local', playlist: localHits.length > 0 ? localPlaylist : null },
@@ -249,12 +260,11 @@ export function NoirDiscoverView({
         </p>
       )}
 
-      {feedLoading && !spotlightTrack && (
-        <div className="noir-skeleton mb-10 h-[200px] w-full rounded-[var(--noir-radius-lg)]" />
-      )}
-
       {/* Top: the spotlight, with the charts beside it (that space was empty). */}
       <div className="noir-discover-top">
+      {!spotlightTrack && (feedLoading || chartsLoading) && (
+        <div className="noir-skeleton h-[276px] w-full rounded-[28px]" aria-hidden />
+      )}
       {spotlightTrack && (
           <motion.section
             className="noir-discover-spotlight"
@@ -324,6 +334,26 @@ export function NoirDiscoverView({
         </section>
       </div>
 
+      {/* Everything personal arrives together, below what is already on screen: nothing above it ever moves.
+          Until then two shelf-shaped skeletons hold the place. */}
+      {!settled ? (
+        <div aria-hidden>
+          {[0, 1].map((n) => (
+            <section key={n}>
+              <div className="noir-skeleton mb-4 mt-[var(--noir-section-gap)] h-5 w-36 rounded px-1" />
+              <NoirHomeShelf>
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className="noir-home-shelf-card">
+                    <div className="noir-skeleton h-[168px] w-[168px] rounded-[var(--noir-radius-md)]" />
+                    <div className="noir-skeleton mt-3 h-3 w-24 rounded" />
+                  </div>
+                ))}
+              </NoirHomeShelf>
+            </section>
+          ))}
+        </div>
+      ) : (
+        <>
       {/* Climbing: songs that rose or entered since the last day's snapshot — real movement only. */}
       {climbing.length > 0 && (
         <div className="noir-discover-front">
@@ -454,6 +484,8 @@ export function NoirDiscoverView({
             ))}
           </NoirHomeShelf>
         </section>
+      )}
+        </>
       )}
 
     </div>
