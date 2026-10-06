@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { getPlaybackSongKey } from '../utils/playbackSongKey';
+import { hasRealArtwork } from '../utils/artwork';
 import {
   addListeningEvent,
   createListeningEvent,
@@ -25,7 +26,14 @@ type RecorderSong = {
   artist: string;
   audioUrl?: string;
   videoId?: string;
+  artworkUrl?: string;
 };
+
+/** The song's real cover and stream, if it has them yet (History shows them). */
+const mediaFor = (song: RecorderSong) => ({
+  ...(hasRealArtwork(song.artworkUrl) ? { thumbnail: song.artworkUrl } : {}),
+  ...(song.videoId ? { videoId: song.videoId } : {}),
+});
 
 type PlaybackSnapshot = {
   currentTime: number;
@@ -34,6 +42,8 @@ type PlaybackSnapshot = {
 };
 
 type ActiveListeningEvent = {
+  /** Latest cover / stream seen for this song while it played. */
+  media?: { thumbnail?: string; videoId?: string };
   event: ListeningEvent;
   listenedMs: number;
   lastPlayingAt: number | null;
@@ -136,6 +146,7 @@ export function useListeningRecorder(
       artist: songData.artist,
       source: sourceForSong(songData),
       sourceId: isLocalSong(songData) ? undefined : songData.id || current.songKey,
+      ...(isLocalSong(songData) ? {} : mediaFor(songData)),
     });
 
     activeRef.current = {
@@ -160,17 +171,23 @@ export function useListeningRecorder(
         : active.event.durationMs;
     const listenedMs = Math.round(active.listenedMs);
     const outcome = getOutcome(listenedMs, durationMs);
+    // The cover often arrives after the song starts; keep the last one seen while it played.
+    const media = active.media ?? {};
     enqueue(() =>
       updateListeningEvent(active.event.id, {
         durationMs,
         listenedMs,
         outcome,
+        ...media,
       })
     );
   };
 
   const currentSongKey = song ? listeningKeyForSong(song) : null;
   songRef.current = currentSongKey && song ? { song, songKey: currentSongKey } : null;
+  if (song && activeRef.current && currentSongKey === activeRef.current.event.songKey && !isLocalSong(song)) {
+    activeRef.current.media = mediaFor(song);
+  }
 
   useEffect(() => {
     void pruneListeningEvents().catch((error) => {

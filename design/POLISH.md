@@ -38,8 +38,8 @@ Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who
 - [ ] 🟡 Now Playing atmosphere: cap its lightness (≈ L 20 %, bottom 40 % black-led) — a white cover turns the canvas mid-grey today.
 
 **5 · Artwork** (M, Sonnet)
-- [ ] 🟡 Save `thumbnail` on every listen event; lazily backfill old events (Deezer search by artist + title, cached once per song).
-- [ ] 🟡 Song-row missing-art fallback = Ink field + small bone mark (one look); coloured fallbacks only for collections.
+- [x] 🟡 Save `thumbnail` on every listen event; lazily backfill old events (Deezer search by artist + title, cached once per song). *Done: listens store `thumbnail` + `videoId` (the last ones seen while the song played — the cover often arrives after the start); History uses known tracks → the listen's saved cover → a lookup via `getTrackImage` (4 at a time, graph-cached, Last.fm's "no image" star ignored). Rows waiting for a lookup hold a skeleton, never the fallback (D3). Measured on the user's profile: 22 of 62 rows had a cover before, 62 of 62 after ~1.5 s.*
+- [x] 🟡 Song-row missing-art fallback = Ink field + small bone mark (one look); coloured fallbacks only for collections. *Done in `NoirSongRow` and `NoirRankedSongRow` (`world="ink"`).*
 
 **6 · Discover front page** (M, Opus)
 - [ ] 🟡 Replace "Moving now" (chart ranks 2–7, duplicates the chart) with **Climbing**: daily snapshot of the baked charts in localStorage, the 6 biggest climbers / new entries across DK + Global with "▲ n" / "New"; hidden until a snapshot exists. Spotlight = biggest climber, fallback #1.

@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { SearchResult } from '../../../types';
 import { strings } from '../../../constants/strings';
 import { getListeningEvents, type ListeningEvent } from '../../../services/listening/eventsStore';
 import { normalizeName } from '../../../services/musicGraph/normalize';
 import { isTrackFavorite } from '../../../utils/favoriteUtils';
+import { hasRealArtwork } from '../../../utils/artwork';
+import { getTrackImage } from '../../../services/musicGraph';
 import { NoirSongRow } from './NoirSongRow';
 import { NoirHistoryHero } from './NoirHistoryHero';
 import { NoirHistoryEmpty } from './NoirHistoryEmpty';
@@ -24,6 +26,11 @@ const SKELETON_ROWS = 6;
 
 const trackKey = (title: string, artist: string) => `${normalizeName(artist)}::${normalizeName(title)}`;
 
+/** Covers looked up for listens saved without one: a few at a time, cached by the music graph. */
+const LOOKUP_CONCURRENCY = 4;
+/** Last.fm's "no image" star — not a cover. */
+const LASTFM_PLACEHOLDER = '2a96cbd8b46e442fc41c2b86b821562f';
+
 function dayLabel(ts: number, now = new Date()): string {
   const d = new Date(ts);
   const startOf = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
@@ -40,8 +47,8 @@ function dayLabel(ts: number, now = new Date()): string {
 
 /**
  * Library › History (D5): every listen, newest first, grouped by day. Rows play from that day
- * onward, like a playlist. Artwork comes from what the app already knows (recents, favorites);
- * anything else resolves when it plays.
+ * onward, like a playlist. Artwork: what the app already knows (recents, favorites), else the
+ * cover saved with the listen, else a lookup by artist + title (skeleton until it answers, D3).
  */
 export function NoirHistoryView({
   favorites,
@@ -53,6 +60,16 @@ export function NoirHistoryView({
 }: NoirHistoryViewProps) {
   const [events, setEvents] = useState<ListeningEvent[] | null>(null);
   const [limit, setLimit] = useState(PAGE);
+  /** Looked-up covers by track key; null = looked up, none found. */
+  const [lookedUp, setLookedUp] = useState<Record<string, string | null>>({});
+  const lookupStarted = useRef(new Set<string>());
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true; // StrictMode runs this twice
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -78,6 +95,39 @@ export function NoirHistoryView({
     return map;
   }, [favorites, recentTracks]);
 
+  // The newest cover / stream saved with any listen of each song.
+  const eventMedia = useMemo(() => {
+    const map = new Map<string, { thumbnail?: string; videoId?: string }>();
+    for (const e of events ?? []) {
+      const key = trackKey(e.title, e.artist);
+      const media = map.get(key) ?? {};
+      if (!media.thumbnail && hasRealArtwork(e.thumbnail)) media.thumbnail = e.thumbnail;
+      if (!media.videoId && e.videoId) media.videoId = e.videoId;
+      map.set(key, media);
+    }
+    return map;
+  }, [events]);
+
+  const trackForEvent = (event: ListeningEvent): SearchResult => {
+    const key = trackKey(event.title, event.artist);
+    const match = known.get(key);
+    if (match && hasRealArtwork(match.thumbnail)) return match;
+    const media = eventMedia.get(key);
+    const base: SearchResult = match ?? {
+      // Stable song id (stream lookups are keyed on it); the row key is the listen.
+      id: `history:${event.songKey}`,
+      title: event.title,
+      artist: event.artist,
+      thumbnail: '',
+      videoId: '',
+    };
+    return {
+      ...base,
+      thumbnail: media?.thumbnail || lookedUp[key] || base.thumbnail || '',
+      videoId: base.videoId || media?.videoId || '',
+    };
+  };
+
   const days = useMemo(() => {
     if (!events) return [];
     const out: { label: string; tracks: SearchResult[]; keys: string[] }[] = [];
@@ -89,15 +139,7 @@ export function NoirHistoryView({
       const listenKey = `${label}|${trackKey(event.title, event.artist)}`;
       if (listenKey === previousKey) continue;
       previousKey = listenKey;
-      const match = known.get(trackKey(event.title, event.artist));
-      // Stable song id (stream lookups are keyed on it); the row key is the listen.
-      const track: SearchResult = match ?? {
-            id: `history:${event.songKey}`,
-            title: event.title,
-            artist: event.artist,
-            thumbnail: '',
-            videoId: '',
-          };
+      const track = trackForEvent(event);
       const last = out[out.length - 1];
       if (last && last.label === label) {
         last.tracks.push(track);
@@ -105,7 +147,42 @@ export function NoirHistoryView({
       } else out.push({ label, tracks: [track], keys: [event.id] });
     }
     return out;
-  }, [events, limit, known]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [events, limit, known, eventMedia, lookedUp]);
+
+  /** Songs on screen with no cover and no stream thumbnail, not looked up yet. */
+  const needsLookup = (track: SearchResult) =>
+    !hasRealArtwork(track.thumbnail) && !track.videoId && lookedUp[trackKey(track.title, track.artist)] === undefined;
+
+  useEffect(() => {
+    const queue: SearchResult[] = [];
+    for (const day of days)
+      for (const track of day.tracks) {
+        const key = trackKey(track.title, track.artist);
+        if (needsLookup(track) && !lookupStarted.current.has(key)) {
+          lookupStarted.current.add(key);
+          queue.push(track);
+        }
+      }
+    if (queue.length === 0) return;
+    // Not cancelled when `days` changes (every answer changes it); only when the page goes away.
+    const worker = async () => {
+      for (let track = queue.shift(); track; track = queue.shift()) {
+        const key = trackKey(track.title, track.artist);
+        let url: string | null = null;
+        try {
+          const found = await getTrackImage(track.title, track.artist);
+          if (found && hasRealArtwork(found) && !found.includes(LASTFM_PLACEHOLDER)) url = found;
+        } catch {
+          /* none */
+        }
+        if (!mountedRef.current) return;
+        setLookedUp((prev) => ({ ...prev, [key]: url }));
+      }
+    };
+    for (let i = 0; i < LOOKUP_CONCURRENCY; i++) void worker();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [days]);
 
   // The week's most played song (ties go to the newest). Nothing this week: the last one played.
   const hero = useMemo(() => {
@@ -127,15 +204,9 @@ export function NoirHistoryView({
     let top: { event: ListeningEvent; plays: number } | null = null;
     for (const entry of counts.values()) if (!top || entry.plays > top.plays) top = entry;
     const event = top?.event ?? events[0];
-    const track: SearchResult = known.get(trackKey(event.title, event.artist)) ?? {
-      id: `history:${event.songKey}`,
-      title: event.title,
-      artist: event.artist,
-      thumbnail: '',
-      videoId: '',
-    };
-    return { track, plays: top?.plays ?? 0 };
-  }, [events, known]);
+    return { track: trackForEvent(event), plays: top?.plays ?? 0 };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [events, known, eventMedia, lookedUp]);
 
   // The day as a queue, each song once (a day can hold the same song twice; the queue can't).
   const playFromDay = (tracks: SearchResult[], index: number) => {
@@ -188,6 +259,7 @@ export function NoirHistoryView({
                 key={day.keys[i]}
                 track={track}
                 isFavorite={isTrackFavorite(favorites, track)}
+                artworkPending={needsLookup(track)}
                 onPlay={() => playFromDay(day.tracks, i)}
                 onAddToQueue={onAddToQueue}
                 onPlayNext={onPlayNext}

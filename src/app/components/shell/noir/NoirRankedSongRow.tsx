@@ -5,7 +5,6 @@ import { openSongMenu, SongRowOptions } from '../../SongRowOptions';
 import { prefersReducedMotion } from '../../../utils/motionPresets';
 import { encodePlaylistTrack, PLAYLIST_TRACK_DRAG_MIME } from '../../../utils/playlistStore';
 import { hasRealArtwork, youtubeThumb } from '../../../utils/artwork';
-import { worldForCollection } from '../../../utils/ditherCover';
 import { displayArtistName } from '../../../utils/stringUtils';
 import { NoirDitherCover } from './NoirDitherCover';
 import { useTrackMark } from './NoirNowPlayingContext';
@@ -133,7 +132,7 @@ export function NoirRankedSongRow({
             />
           ) : (
             <NoirDitherCover
-              world={worldForCollection(track.id)}
+              world="ink"
               seed={track.id}
               size={48}
               radius={0}

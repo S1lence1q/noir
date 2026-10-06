@@ -23,6 +23,9 @@ export type ListeningEvent = {
   outcome: ListeningOutcome;
   source: ListeningSource;
   sourceId?: string;
+  /** Cover and stream as played (added 2026-10-06; older events have neither). */
+  thumbnail?: string;
+  videoId?: string;
 };
 
 const DB_NAME = 'noir';
@@ -91,7 +94,7 @@ export async function addListeningEvent(event: ListeningEvent): Promise<void> {
 
 export async function updateListeningEvent(
   id: string,
-  patch: Partial<Pick<ListeningEvent, 'listenedMs' | 'durationMs' | 'outcome'>>
+  patch: Partial<Pick<ListeningEvent, 'listenedMs' | 'durationMs' | 'outcome' | 'thumbnail' | 'videoId'>>
 ): Promise<void> {
   if (!canUseIndexedDb()) return;
   const database = await openDatabase();

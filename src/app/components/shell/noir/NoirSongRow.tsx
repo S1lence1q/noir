@@ -6,7 +6,6 @@ import { strings } from '../../../constants/strings';
 import { openSongMenu, SongRowOptions } from '../../SongRowOptions';
 import { prefersReducedMotion } from '../../../utils/motionPresets';
 import { encodePlaylistTrack, PLAYLIST_TRACK_DRAG_MIME } from '../../../utils/playlistStore';
-import { worldForCollection } from '../../../utils/ditherCover';
 import { displayArtistName } from '../../../utils/stringUtils';
 import { hasRealArtwork, youtubeThumb } from '../../../utils/artwork';
 import { formatFavoritedAt } from '../../../utils/favoriteUtils';
@@ -29,6 +28,8 @@ type NoirSongRowProps = {
   showDuration?: boolean;
   /** Epoch ms — shows a Spotify-style “Date added” column when set. */
   favoritedAt?: number;
+  /** The cover is still being looked up: hold an exact-shape skeleton, never the fallback (D3). */
+  artworkPending?: boolean;
   /** Rendered in the hover action group, before add-to-queue. */
   extraAction?: ReactNode;
   /**
@@ -58,6 +59,7 @@ export function NoirSongRow({
   onRemoveFromPlaylist,
   showArtistColumn = true,
   showDuration = false,
+  artworkPending = false,
   favoritedAt,
   extraAction,
   allowExternalDrag = true,
@@ -129,9 +131,11 @@ export function NoirSongRow({
               }
             }}
           />
+        ) : artworkPending ? (
+          <span className="noir-skeleton block h-full w-full" aria-hidden />
         ) : (
           <NoirDitherCover
-            world={worldForCollection(track.id)}
+            world="ink"
             seed={track.id}
             size={48}
             radius={0}
