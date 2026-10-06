@@ -13,7 +13,12 @@ import { extractYouTubeVideoId, resolveUrlToSearchResult } from './videoMetadata
 export type LinkResolution =
   | { kind: 'track'; track: SearchResult }
   | { kind: 'search'; query: string }
-  | { kind: 'unsupported' };
+  | { kind: 'unsupported'; reason: UnsupportedReason };
+
+/** `album`: a collection or artist, not one song. `short-link`: a redirect a browser can't read. */
+export type UnsupportedReason = 'not-a-song' | 'album' | 'short-link';
+const unsupported = (reason: UnsupportedReason): LinkResolution => ({ kind: 'unsupported', reason });
+const isCollectionPath = (path: string) => /\/(album|playlist|artist|show|episode|podcast|station)\b/.test(path);
 
 const host = (url: URL, ...names: string[]) => names.some((n) => url.hostname === n || url.hostname.endsWith(`.${n}`));
 
@@ -61,23 +66,27 @@ export async function resolveLink(raw: string): Promise<LinkResolution> {
   try {
     url = new URL(raw.trim());
   } catch {
-    return { kind: 'unsupported' };
+    return unsupported('not-a-song');
   }
 
   if (extractYouTubeVideoId(url.href)) {
     return { kind: 'track', track: await resolveUrlToSearchResult(url.href) };
   }
+  if (host(url, 'link.deezer.com', 'deezer.page.link', 'spotify.link', 'spoti.fi')) return unsupported('short-link');
   if (host(url, 'music.apple.com')) {
     const track = await appleTrack(url);
-    return track ? { kind: 'track', track } : { kind: 'unsupported' };
+    if (track) return { kind: 'track', track };
+    return unsupported(isCollectionPath(url.pathname) ? 'album' : 'not-a-song');
   }
   if (host(url, 'deezer.com')) {
     const track = await deezerTrack(url);
-    return track ? { kind: 'track', track } : { kind: 'unsupported' };
+    if (track) return { kind: 'track', track };
+    return unsupported(isCollectionPath(url.pathname) ? 'album' : 'not-a-song');
   }
   if (host(url, 'spotify.com')) {
     const title = await spotifyTitle(url);
-    return title ? { kind: 'search', query: title } : { kind: 'unsupported' };
+    if (title) return { kind: 'search', query: title };
+    return unsupported(isCollectionPath(url.pathname) ? 'album' : 'not-a-song');
   }
-  return { kind: 'unsupported' };
+  return unsupported('not-a-song');
 }

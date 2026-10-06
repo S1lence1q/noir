@@ -94,6 +94,8 @@ Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who
 - [x] ⚪ Links, part 1 ([decision 007](./decisions/007-links.md)): a pasted YouTube link plays exactly that video (`exact`, no audio swap), with "(Official Music Video)" etc. dropped from the title. Very long titles in the bar end in an ellipsis before the radio/heart buttons (the left column was sized to its content and ran under the transport). *Verified in headless Chrome: with a 100-character title the left column ends at x 547, the transport starts at 584; the link playback itself could not be run there.*
 - [x] 🟡 Links, part 2 and 3: Apple Music and Deezer track links resolve to title + artist + cover and play through the normal lookup; Spotify links search for the track name (no artist available); anything else gives the toast "That link is not a song". Verified in the app's search palette with real links (Apple `?i=` id, Deezer track, Spotify track, example.com): results/toast as designed. Playback of the resolved tracks not run (headless cannot stream).
 
+- [x] ⚪ Links, messages: the palette explains an unusable link itself (not a song / album or playlist / share link) instead of a toast and "No results for “https://…”"; Spotify results get one note line. Placeholder unchanged by choice. Verified with four real links.
+
 **13 · First-song safety** (S, Sonnet)
 - [x] ~~🟡 Cold start: first song sat paused~~ — user checked on noir.arkivet.xyz in a private Chrome window (2026-10-06): it starts by itself. It was the app pane's autoplay policy. Nothing to build.
 

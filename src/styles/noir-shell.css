@@ -6159,3 +6159,10 @@ button.noir-now-playing-source:hover {
     animation: none;
   }
 }
+
+/* One quiet line above results that came from a link (Spotify names the song, not the artist). */
+.noir-search-palette-note {
+  padding: 2px 12px 8px;
+  font: var(--noir-type-meta);
+  color: var(--noir-text-tertiary);
+}

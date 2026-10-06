@@ -11,7 +11,7 @@ import {
 } from '../../../utils/apiUtils';
 import { isTrackFavorite } from '../../../utils/favoriteUtils';
 import { EASE_PREMIUM, MOTION, prefersReducedMotion } from '../../../utils/motionPresets';
-import { resolveLink } from '../../../utils/api/linkResolver';
+import { resolveLink, type UnsupportedReason } from '../../../utils/api/linkResolver';
 import { strings } from '../../../constants/strings';
 import { useOnline } from '../../../hooks/useOnline';
 import { noirToast } from './NoirToast';
@@ -179,6 +179,8 @@ export function NoirSearchPalette({
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [searchFailed, setSearchFailed] = useState(false);
+  // What a pasted link turned out to be: explained in the palette itself, where the person is looking.
+  const [linkNote, setLinkNote] = useState<UnsupportedReason | 'spotify' | null>(null);
   const online = useOnline();
   const [focusedIndex, setFocusedIndex] = useState(0);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -351,6 +353,7 @@ export function NoirSearchPalette({
     }
 
     let query = q;
+    setLinkNote(null);
     if (/^https?:\/\//i.test(q)) {
       setAlbums([]);
       setIsSearching(true);
@@ -365,12 +368,13 @@ export function NoirSearchPalette({
         }
         if (link.kind === 'unsupported') {
           setResults([]);
-          noirToast({ text: strings.toast.notASongLink });
+          setLinkNote(link.reason);
           setIsSearching(false);
           return;
         }
         // The link only names the song: carry on as a search for it.
         query = link.query;
+        setLinkNote('spotify');
       } catch {
         if (req !== requestIdRef.current) return;
         setResults([]);
@@ -404,6 +408,7 @@ export function NoirSearchPalette({
     if (!val.trim()) {
       setResults([]);
       setAlbums([]);
+      setLinkNote(null);
       setIsSearching(false);
       return;
     }
@@ -527,9 +532,21 @@ export function NoirSearchPalette({
                       {strings.discover.retry}
                     </button>
                   </div>
+                ) : linkNote && linkNote !== 'spotify' ? (
+                  <p className="noir-search-palette-empty">
+                    {linkNote === 'album'
+                      ? strings.search.link.album
+                      : linkNote === 'short-link'
+                        ? strings.search.link.shortLink
+                        : strings.search.link.notSong}
+                  </p>
                 ) : (
                   <p className="noir-search-palette-empty">{strings.search.noResults(query.trim())}</p>
                 )
+              )}
+
+              {linkNote === 'spotify' && rows.length > 0 && (
+                <p className="noir-search-palette-note">{strings.search.link.spotify}</p>
               )}
 
               {/* Rows that arrive with a new result set stagger in; rows that stay put don't move. */}

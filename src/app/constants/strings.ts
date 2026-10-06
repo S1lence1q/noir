@@ -74,6 +74,12 @@ export const strings = {
     albumKind: (kind: string, artist: string) => `${kind} · ${artist}`,
     artistKind: 'Artist you follow',
     noResults: (q: string) => `No results for “${q}”`,
+    link: {
+      notSong: "That link isn't a song. Paste a link from YouTube, Apple Music, Deezer or Spotify.",
+      album: "That's an album or playlist link. Open it and pick a song.",
+      shortLink: 'Open the link in your browser and paste the address instead.',
+      spotify: 'From a Spotify link. Pick the right artist.',
+    },
     addFavorite: 'Add to favorites',
     removeFavorite: 'Remove from favorites',
     addToQueue: 'Add to queue',
