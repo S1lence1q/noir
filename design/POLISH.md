@@ -86,6 +86,9 @@ Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who
 
 - [x] ⚪ Late-arriving blocks moving the page ("mixes pop in"): measured with `timeline-*` / `shifts-*`. Home: the mixes skeleton was 47 px shorter than the fan it became → now the same section, heading and 272 px height. Discover: Genres and the shelves arrived one by one and pushed the ones already there, and a 200 px skeleton above the top row vanished → everything personal now waits for charts + feed (max 5 s) behind two shelf skeletons at the bottom, and the spotlight skeleton sits inside the top row. Verified: Home 0 shifts, Discover only a chart column that is missing when the chart fetch fails (0.003); Library and cold start 0. Not covered: artist page below the fold, search results, playlist pages.
 
+- [x] ⚪ Artist page: Popular showed a one-track list for a moment (skeleton 360 px → 72 → 442 → 368 px, Discography jumping with it) and the skeleton lacked the "Show all" line (+32 px). Now the list appears once it is five rows (or everything there is), exiting rows no longer take space (`popLayout`), and the skeleton is exactly as tall as the final list. Measured: Discography stays at one y from skeleton to list. Search palette, mix page, Library and cold start: nothing moves after first paint.
+- [ ] ⚪ Found, not fixed: when the artist fetch fails (offline/slow), the warm cached discography + Latest release show first and then vanish (Discography y 879 → gone at ~3 s). Keep the stale data when the refetch fails. Also the cold-start screen is an empty black canvas for ~0.27 s before it appears, and its chart-artist skeleton is two rows, so a failed chart fetch pulls "Start listening" up by ~160 px.
+
 **13 · First-song safety** (S, Sonnet)
 - [x] ~~🟡 Cold start: first song sat paused~~ — user checked on noir.arkivet.xyz in a private Chrome window (2026-10-06): it starts by itself. It was the app pane's autoplay policy. Nothing to build.
 

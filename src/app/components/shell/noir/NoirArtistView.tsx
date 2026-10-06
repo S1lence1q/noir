@@ -111,6 +111,8 @@ function PopularSkeleton() {
           </span>
         </div>
       ))}
+      {/* The "Show all" link under the real list: most artists have more than five songs. */}
+      <span className="mt-[10px] block h-5" aria-hidden />
     </div>
   );
 }
@@ -492,13 +494,14 @@ export function NoirArtistView({
         >
         <section className="min-w-0 flex flex-col">
           <h2 className="noir-section-title mb-4">{strings.artist.popular}</h2>
-          {unique.length > 0 ? (
+          {/* The list shows once it is the size it will stay (five rows, or everything there is): a first track alone would collapse the skeleton and regrow. */}
+          {unique.length > 0 && (!isLoading || unique.length >= POPULAR_COUNT) ? (
             <>
               <div
                 className="noir-collection-list gap-0.5"
                 style={{ '--hero-field': palette.field } as CSSProperties}
               >
-                <AnimatePresence initial={false}>
+                <AnimatePresence initial={false} mode="popLayout">
                   {visible.map(({ track, index }, i) => (
                     <motion.div
                       key={track.id}

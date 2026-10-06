@@ -229,6 +229,8 @@ async function main() {
         await startPlaying();
         await openNowPlaying();
       },
+      'cold-start': () =>
+        cdp.evaluate(`(async () => { localStorage.clear(); const dbs = await indexedDB.databases(); await Promise.all(dbs.map((d) => new Promise((r) => { const q = indexedDB.deleteDatabase(d.name); q.onsuccess = q.onerror = q.onblocked = () => r(); }))); })()`),
       'artist-load': openDiscover,
       skeleton: openDiscover,
     };
@@ -245,6 +247,12 @@ async function main() {
       'np-to-artist': async () => {
         return cdp.evaluate(`(async () => { const s = __sample({ overlay: '.absolute.inset-0.z-40', np: '.noir-now-playing-title', hero: '.noir-artist-hero' }, 1400);
           document.querySelector('button.noir-now-playing-artist')?.click(); return s; })()`);
+      },
+      // First run on an empty profile: records the screen settling in (frames only, read them by eye).
+      'cold-start': async () => {
+        await cdp.send('Page.navigate', { url: APP });
+        await sleep(6000);
+        return 'frames only';
       },
       'artist-load': async () => {
         return cdp.evaluate(`(async () => {
@@ -271,19 +279,50 @@ async function main() {
       console.log(JSON.stringify(await cdp.evaluate(process.env.NOIR_EVAL ?? 'document.title'), null, 1));
     }
 
-    /** Where every heading sits, every 100 ms: shows which block arrives late and what it pushes. */
-    const timelines = { 'timeline-discover': 'Discover', 'timeline-home': 'Home', 'timeline-library': 'Library' };
+    /**
+     * Where every heading sits, every 100 ms: shows which block arrives late and what it pushes.
+     * `go` is the in-page script that gets to the place (it runs once, then sampling starts).
+     */
+    const HEADINGS = `[...document.querySelectorAll('h1,h2,h3,.noir-search-palette-label')].filter((e) => e.getBoundingClientRect().height > 0).map((e) => e.textContent.trim().slice(0, 24) + '@' + Math.round(e.getBoundingClientRect().y))`;
+    const timelines = {
+      'timeline-discover': { go: `__btn('Discover')?.click()` },
+      'timeline-home': { go: `__btn('Home')?.click()` },
+      'timeline-library': { go: `__btn('Library')?.click()` },
+      // A brand-new profile: the first-run screen and what it does as it settles.
+      'timeline-cold': { fresh: true, go: `__btn('Home')?.click()` },
+      'timeline-search': {
+        go: `(async () => { __btn('Search')?.click(); await __w(700);
+          const input = document.querySelector('.noir-search-palette input[type=text], input[placeholder^="Search"]');
+          const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+          set.call(input, 'kim larsen'); input.dispatchEvent(new Event('input', { bubbles: true })); })()`,
+        extra: `document.querySelectorAll('.noir-search-palette-row, [role=option]').length + ' rows'`,
+      },
+      'timeline-artist': {
+        go: `(async () => { __btn('Home')?.click(); await __w(2500);
+          const h = [...document.querySelectorAll('h2,h3')].find((e) => /Artists you play/.test(e.textContent));
+          h?.closest('section')?.querySelector('button,a')?.click(); })()`,
+        extra: `[...document.querySelectorAll('.noir-collection-list, .noir-artist-hero, .noir-artist-latest')].map((e) => e.className.split(' ')[0].replace('noir-','') + ':' + Math.round(e.getBoundingClientRect().height) + 'h/' + e.children.length).join(' ')`,
+      },
+      'timeline-mix': {
+        go: `(async () => { __btn('Home')?.click(); await __w(2500);
+          document.querySelector('.noir-home-fan-card')?.click(); })()`,
+        extra: `document.querySelectorAll('.noir-song-row').length + ' rows'`,
+      },
+    };
     for (const name of wanted.filter((n) => n in timelines)) {
+      if (timelines[name].fresh) {
+        await cdp.evaluate(`(async () => { localStorage.clear(); const dbs = await indexedDB.databases(); await Promise.all(dbs.map((d) => new Promise((r) => { const q = indexedDB.deleteDatabase(d.name); q.onsuccess = q.onerror = q.onblocked = () => r(); }))); })()`);
+      }
       await cdp.send('Page.navigate', { url: APP });
       await sleep(1500);
       await cdp.evaluate(HELPERS);
       const rows = await cdp.evaluate(`(async () => {
-        const tab = ${JSON.stringify(timelines[name])}; if (tab) __btn(tab)?.click();
+        ${timelines[name].go.trim().startsWith('(async') ? 'await ' : ''}${timelines[name].go};
         const out = []; const t0 = performance.now(); let prev = '';
         while (performance.now() - t0 < 14000) {
-          const hs = [...document.querySelectorAll('h1,h2,h3')].filter((e) => e.getBoundingClientRect().height > 0).map((e) => e.textContent.trim().slice(0, 28) + '@' + Math.round(e.getBoundingClientRect().y));
+          const hs = ${HEADINGS};
           const sk = document.querySelectorAll('.noir-skeleton, .noir-skeleton-box, [aria-busy=true]').length;
-          const line = hs.join(' | ') + ' [sk ' + sk + ']';
+          const line = hs.join(' | ') + ' [sk ' + sk + '] ' + (${timelines[name].extra ?? "''"});
           if (line !== prev) out.push(Math.round(performance.now() - t0) + 'ms  ' + line);
           prev = line; await __w(100);
         }
@@ -291,8 +330,10 @@ async function main() {
       mkdirSync(join(OUT, name), { recursive: true });
       writeFileSync(join(OUT, name, 'metrics.json'), JSON.stringify(rows, null, 1));
       console.log(`${name}:`);
-      for (const r of rows) console.log('  ' + r);
+      for (const r of rows.length > 24 ? [...rows.slice(0, 8), '  …', ...rows.slice(-10)] : rows) console.log('  ' + r);
     }
+
+    const timelinesGo = (name) => `(async () => { ${timelines[name].go.trim().startsWith('(async') ? 'await ' : ''}${timelines[name].go}; })()`;
 
     /** Layout-shift scenarios: load a place from cold and list everything that moved after first paint. */
     const shiftScenarios = {
@@ -300,6 +341,8 @@ async function main() {
       'shifts-home': { tab: 'Home', wait: 9000 },
       'shifts-discover': { tab: 'Discover', wait: 14000 },
       'shifts-library': { tab: 'Library', wait: 6000 },
+      'shifts-artist': { tab: 'Home', wait: 14000, go: timelinesGo('timeline-artist') },
+      'shifts-mix': { tab: 'Home', wait: 8000, go: timelinesGo('timeline-mix') },
     };
     for (const name of wanted.filter((n) => shiftScenarios[n])) {
       const sc = shiftScenarios[name];
@@ -310,6 +353,7 @@ async function main() {
       await sleep(1800);
       await cdp.evaluate(HELPERS);
       if (sc.tab) await cdp.evaluate(`__btn(${JSON.stringify(sc.tab)})?.click()`);
+      if (sc.go) await cdp.evaluate(sc.go);
       await sleep(sc.wait);
       const shifts = await cdp.evaluate('window.__shifts');
       const total = shifts.reduce((a, b) => a + b.value, 0);
