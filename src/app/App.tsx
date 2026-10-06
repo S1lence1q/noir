@@ -15,6 +15,7 @@ import { prefetchChartTracks } from './utils/chartPrefetch';
 import { parseLocalMetadata } from './utils/metadataParser';
 import { getPlaybackSongKey } from './utils/playbackSongKey';
 import { ensureFavoritedAt, isTrackFavorite } from './utils/favoriteUtils';
+import { FAVORITES_IMPORTED_EVENT } from './services/libraryBackup';
 import { favoriteBurst, flyToQueue } from './utils/actionMotion';
 import { restoreLocalTrack, saveLocalTrack } from './utils/localTrackStorage';
 import { strings } from './constants/strings';
@@ -168,6 +169,19 @@ export default function App() {
       return [];
     }
   });
+
+  useEffect(() => {
+    const reload = () => {
+      try {
+        const stored = localStorage.getItem('noir_favorites');
+        if (stored) setFavorites(ensureFavoritedAt(JSON.parse(stored)));
+      } catch {
+        // Keep what is on screen.
+      }
+    };
+    window.addEventListener(FAVORITES_IMPORTED_EVENT, reload);
+    return () => window.removeEventListener(FAVORITES_IMPORTED_EVENT, reload);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;

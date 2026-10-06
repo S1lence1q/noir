@@ -50,7 +50,7 @@ Not restated here (one place per kind of truth): taste and do/don't in `design/H
 | **Now Playing** (`NoirNowPlayingView`) | Cover flies from the bar (shared element). Lyrics stage mode (`L`), Next up as a right rail (`Q`), Soft Shuffle, Playing from…, Heat/Grain atmosphere. |
 | **Compact bar** (`CompactPlayerBar`) | Cover, title, artist link, transport, scrubber, lyrics/queue toggles, inline volume, pending-song state. |
 | **Search palette** (`NoirSearchPalette`) | ⌘K / `/`: groups In your library (instant, local: Favorites, playlists, saved albums, followed artists, your songs — `utils/librarySearch.ts`) · Artist (first when you typed its whole name) · Songs · Albums (Deezer, opens the album page). Empty: Recently played. File upload, error/offline states. |
-| **Settings** (`NoirSettingsView`) | Canvas page: Playback (crossfade, gapless, autoplay, lyrics timing), Graphics (Heat/Grain previews), Library (charts region, cache, clear history). |
+| **Settings** (`NoirSettingsView`) | Canvas page: Playback (crossfade, gapless, autoplay, lyrics timing), Graphics (Heat/Grain previews), Library (charts region, Export / Import library, cache, clear history). Export is one `noir-library-YYYY-MM-DD.json` (`services/libraryBackup.ts`); import only merges. |
 | **Shortcuts map** | Playback / Now Playing / Go to, on the search palette's surface. |
 
 ### Systems

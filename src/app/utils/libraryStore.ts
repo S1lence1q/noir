@@ -37,6 +37,17 @@ function write(key: string, value: unknown) {
   window.dispatchEvent(new CustomEvent(EVENT));
 }
 
+/** Import: adds artists / albums that are not saved yet (artists by name, albums by id). Returns the counts added. */
+export function mergeSavedLibrary(artists: SavedArtist[], albums: SavedAlbum[]): { artists: number; albums: number } {
+  const haveArtists = readSavedArtists();
+  const freshArtists = artists.filter((a) => !haveArtists.some((h) => sameName(h.name, a.name)));
+  const haveAlbums = readSavedAlbums();
+  const freshAlbums = albums.filter((a) => !haveAlbums.some((h) => h.id === a.id));
+  if (freshArtists.length > 0) write(ARTISTS_KEY, [...haveArtists, ...freshArtists]);
+  if (freshAlbums.length > 0) write(ALBUMS_KEY, [...haveAlbums, ...freshAlbums]);
+  return { artists: freshArtists.length, albums: freshAlbums.length };
+}
+
 export function isFollowing(name: string): boolean {
   return readSavedArtists().some((a) => sameName(a.name, name));
 }

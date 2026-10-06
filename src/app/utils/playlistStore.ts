@@ -48,6 +48,15 @@ function writePlaylists(next: UserPlaylist[]) {
   window.dispatchEvent(new CustomEvent(UPDATED_EVENT));
 }
 
+/** Adds playlists whose id is not here yet; existing ones are never touched. Returns how many were added. */
+export function mergePlaylists(incoming: UserPlaylist[]): number {
+  const existing = readPlaylists();
+  const have = new Set(existing.map((p) => p.id));
+  const fresh = incoming.filter((p) => !have.has(p.id));
+  if (fresh.length > 0) writePlaylists([...existing, ...fresh]);
+  return fresh.length;
+}
+
 function update(id: string, fn: (playlist: UserPlaylist) => UserPlaylist) {
   writePlaylists(readPlaylists().map((p) => (p.id === id ? fn(p) : p)));
 }

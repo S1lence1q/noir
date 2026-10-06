@@ -1,10 +1,16 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ChevronRight, Waves } from 'lucide-react';
 import { setGraphicsTheme, useGraphicsTheme, type GraphicsTheme } from '../../../utils/graphicsTheme';
 import { readLyricsTimingControls, setLyricsTimingControls } from '../../../utils/lyricsTiming';
 import * as Slider from '@radix-ui/react-slider';
 import { readProfileCountry, STOREFRONT_COUNTRIES } from '../../../utils/chartFeeds';
 import { showMiniHUD } from '../../../utils/hudUtils';
+import {
+  downloadLibraryBackup,
+  importLibraryBackup,
+  parseLibraryBackup,
+  type ImportCounts,
+} from '../../../services/libraryBackup';
 import { clearListeningEvents } from '../../../services/listening/eventsStore';
 import { strings } from '../../../constants/strings';
 import type { AutoplayPreference } from '../../../hooks/useQueueEndPrompt';
@@ -180,6 +186,18 @@ function GraphicsChoice({ value, track }: { value: GraphicsTheme; track: SearchR
   );
 }
 
+function importSummary(counts: ImportCounts): string {
+  const c = strings.settings.importCount;
+  const parts = [
+    counts.songs > 0 && c.songs(counts.songs),
+    counts.playlists > 0 && c.playlists(counts.playlists),
+    counts.albums > 0 && c.albums(counts.albums),
+    counts.artists > 0 && c.artists(counts.artists),
+    counts.events > 0 && c.plays(counts.events),
+  ].filter((part): part is string => !!part);
+  return parts.length > 0 ? strings.settings.imported(parts) : strings.settings.importNothing;
+}
+
 function clearCachedData() {
   const keysToRemove: string[] = [];
   for (let i = 0; i < localStorage.length; i++) {
@@ -257,6 +275,24 @@ export function NoirSettingsView() {
       console.warn('Failed to clear listening events:', error);
     });
     showMiniHUD(strings.settings.historyCleared);
+  };
+
+  const importInputRef = useRef<HTMLInputElement>(null);
+
+  const handleExport = () => {
+    downloadLibraryBackup()
+      .then(() => showMiniHUD(strings.settings.exported))
+      .catch(() => showMiniHUD(strings.settings.importFailed));
+  };
+
+  const handleImportFile = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const counts = await importLibraryBackup(parseLibraryBackup(await file.text()));
+      showMiniHUD(importSummary(counts));
+    } catch {
+      showMiniHUD(strings.settings.importFailed);
+    }
   };
 
   const handleClearCache = () => {
@@ -366,6 +402,24 @@ export function NoirSettingsView() {
             </div>
           </SettingsRow>
 
+          <div className="noir-settings-divider" />
+
+          <ActionLink label={t.exportLibrary} onClick={handleExport} />
+          <div className="noir-settings-divider" />
+          <ActionLink label={t.importLibrary} onClick={() => importInputRef.current?.click()} />
+          <input
+            ref={importInputRef}
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            aria-hidden
+            tabIndex={-1}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              void handleImportFile(file);
+            }}
+          />
           <div className="noir-settings-divider" />
 
           {confirmingClear ? (

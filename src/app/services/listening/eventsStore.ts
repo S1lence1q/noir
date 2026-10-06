@@ -137,6 +137,24 @@ export async function getListeningEvents(): Promise<ListeningEvent[]> {
   });
 }
 
+/** Import: stores events whose id is not in the database yet. Returns how many were added. */
+export async function mergeListeningEvents(events: ListeningEvent[]): Promise<number> {
+  if (!canUseIndexedDb() || events.length === 0) return 0;
+  const have = new Set((await getListeningEvents()).map((e) => e.id));
+  const fresh = events.filter((e) => !have.has(e.id));
+  if (fresh.length === 0) return 0;
+  const database = await openDatabase();
+
+  await new Promise<void>((resolve, reject) => {
+    const transaction = database.transaction(STORE_NAME, 'readwrite');
+    const store = transaction.objectStore(STORE_NAME);
+    for (const event of fresh) store.put(event);
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error ?? new Error('Could not import listening events'));
+  }).finally(() => database.close());
+  return fresh.length;
+}
+
 export async function clearListeningEvents(): Promise<void> {
   if (!canUseIndexedDb()) return;
   const database = await openDatabase();

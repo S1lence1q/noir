@@ -62,7 +62,7 @@ Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who
 - [x] ⚪ "Recent" → "Recently played".
 
 **10 · Export / Import** (M, Sonnet)
-- [ ] 🟡 Settings › Library: Export (one JSON: favorites, playlists, history, settings) and Import (merge, toast with count).
+- [x] 🟡 Settings › Library: Export (one JSON: favorites, playlists, history, settings) and Import (merge, toast with count). *Done: `services/libraryBackup.ts`. Export: favorites, playlists, saved albums, followed artists, listening events (IndexedDB) and 25 preference keys (allow-list; caches stay out), with `version` and `exportedAt`; songs stored only on this device (`local_`/blob) are left out. Import merges and never overwrites: favorites by id/videoId, playlists and albums by id, artists by name, events by id; preferences only fill keys that are unset. Toast "Imported 2 songs, 1 playlist, …"; bad file → "Could not read that file". Verified in the browser with a synthetic file: counts, live sidebar update, re-import = "Nothing new to import", invalid JSON and foreign JSON = error toast; test data removed.*
 
 **11 · Motion tokens, no blur** (M, Sonnet)
 - [x] ⚪ Tokens `MOTION.reveal` (0.32 s premium), `swap` (0.26 s), `pop` (spring 500/30), `tuck` (overlay close) + `stagger(i, 0.03, cap 0.24)`; CSS `--noir-dur-tap/hover`; replace the ~98 raw durations and 20 raw springs in `components/shell`. *Done: tokens + `stagger()` in `motionPresets.ts`, CSS vars in `noir-shell.css`; the reveal/swap/pop/tuck clusters and every CSS `transition` of 0.12/0.15 s now use them. One-off durations (Now Playing choreography, exits, loops) stay raw on purpose.*
