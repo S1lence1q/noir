@@ -1253,6 +1253,17 @@
   background: rgba(255, 255, 255, 0.07);
 }
 
+/* Library and album rows: a link to a page (cover, two lines, chevron). */
+.noir-search-palette-row--link {
+  width: 100%;
+  gap: 12px;
+  text-align: left;
+}
+
+.noir-search-palette-row--link > :first-child {
+  flex-shrink: 0;
+}
+
 .noir-search-artist-avatar {
   width: 48px;
   height: 48px;
@@ -1260,6 +1271,11 @@
   border-radius: 999px;
   object-fit: cover;
   background: rgba(255, 255, 255, 0.06);
+}
+
+.noir-search-artist-avatar.is-small {
+  width: 40px;
+  height: 40px;
 }
 
 .noir-search-artist-avatar--fallback {

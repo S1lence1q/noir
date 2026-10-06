@@ -8,6 +8,7 @@ import {
   getDeezerNewReleases,
   getDeezerRelatedArtists,
   getDeezerTrackImage,
+  searchDeezerAlbums,
   type GraphAlbum,
 } from './deezer';
 import {
@@ -244,6 +245,10 @@ export function getTagTopTracks(tag: string, limit = 20): Promise<GraphTrack[]> 
 
 export function getAlbumTracks(albumId: number): Promise<GraphTrack[]> {
   return requestCached(`album-tracks:${albumId}`, TTL.releases, () => getDeezerAlbumTracks(albumId), []);
+}
+
+export function searchAlbums(query: string, limit = 4): Promise<GraphAlbum[]> {
+  return requestCached(`album-search:${artistKey(query)}:${limit}`, TTL.releases, () => searchDeezerAlbums(query, limit), []);
 }
 
 export function getArtistAlbums(

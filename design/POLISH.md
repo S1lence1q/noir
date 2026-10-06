@@ -58,8 +58,8 @@ Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who
 - [x] ⚪ "Save as playlist" on mix, genre and chart pages (they change daily): copies today's tracks under the page's name, toast with Undo. Verified: Danish Mix → playlist with 25 songs, Undo removes it.
 
 **9 · Search scope** (M, Sonnet)
-- [ ] 🟡 Palette groups: In your library (local, instant: playlists, songs in favorites/playlists/history) · Artist · Songs · Albums.
-- [ ] ⚪ "Recent" → "Recently played".
+- [x] 🟡 Palette groups: In your library (local, instant: playlists, songs in favorites/playlists/history) · Artist · Songs · Albums. *Done: `utils/librarySearch.ts` matches as you type (every typed word starts a word, any order: "mas 7" → 7 DAGE OM UGEN); up to 3 collections (Favorites, playlists, saved albums, followed artists) + 3 songs; remote Songs skip what the library group shows. Albums from Deezer `/search/album` open the album page (`albumPage()` in `discoverFeed.ts`, now shared with the artist view). An artist whose whole name you typed goes first. Verified: kun / kundo / pla / kundo 24 / mas 7, Enter on Playlist #1, click on album 24.*
+- [x] ⚪ "Recent" → "Recently played".
 
 **10 · Export / Import** (M, Sonnet)
 - [ ] 🟡 Settings › Library: Export (one JSON: favorites, playlists, history, settings) and Import (merge, toast with count).

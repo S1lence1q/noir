@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronRight, Heart, Loader2, Plus, X } from 'lucide-react';
@@ -17,6 +17,12 @@ import { useOnline } from '../../../hooks/useOnline';
 import { noirToast } from './NoirToast';
 import { NoirMark } from './NoirMark';
 import { useTrackMark } from './NoirNowPlayingContext';
+import { NoirPlaylistCover } from './NoirPlaylistCover';
+import { NoirFavoritesCover } from './NoirFavoritesCover';
+import { searchAlbums, type GraphAlbum } from '../../../services/musicGraph';
+import { foldForSearch, searchLibrary, songKey } from '../../../utils/librarySearch';
+import { usePlaylists } from '../../../utils/playlistStore';
+import { useSavedAlbums, useSavedArtists, type SavedAlbum } from '../../../utils/libraryStore';
 
 /** The song part of a result row: marked (bars over the cover) when it is the loaded song. */
 function PaletteTrackButton({ track, onPlay }: { track: SearchResult; onPlay: () => void }) {
@@ -61,9 +67,54 @@ type NoirSearchPaletteProps = {
   onToggleFavorite?: (song: SearchResult) => void;
   onViewArtist?: (artist: VerifiedArtist) => void;
   onFileSelect?: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  /** Library rows: open what you already have. */
+  onOpenFavorites?: () => void;
+  onOpenPlaylist?: (id: string) => void;
+  onOpenSavedAlbum?: (album: SavedAlbum) => void;
+  onOpenFollowedArtist?: (name: string, image?: string) => void;
+  onOpenAlbum?: (album: GraphAlbum) => void;
   favorites?: SearchResult[];
   recentTracks?: SearchResult[];
 };
+
+type Group = 'recent' | 'library' | 'artist' | 'songs' | 'albums';
+
+/** One selectable line: a song (plays, with row actions) or a link (opens a page). */
+type Row =
+  | { group: Group; key: string; kind: 'track'; track: SearchResult }
+  | {
+      group: Group;
+      key: string;
+      kind: 'link';
+      title: string;
+      subtitle: string;
+      art: ReactNode;
+      large?: boolean;
+      open: () => void;
+    };
+
+const GROUP_LABEL: Record<Group, string> = {
+  recent: strings.search.recent,
+  library: strings.search.inLibrary,
+  artist: strings.search.artist,
+  songs: strings.search.songs,
+  albums: strings.search.albums,
+};
+
+function recordKind(type: GraphAlbum['recordType'] | undefined): string {
+  if (type === 'single') return strings.artist.single;
+  if (type === 'ep') return strings.artist.ep;
+  return strings.artist.album;
+}
+
+function RoundArt({ src, name, large }: { src?: string; name: string; large?: boolean }) {
+  const cls = `noir-search-artist-avatar${large ? '' : ' is-small'}`;
+  return src ? (
+    <img src={src} alt="" className={cls} />
+  ) : (
+    <span className={`${cls} noir-search-artist-avatar--fallback`}>{(name.trim().charAt(0) || '·').toUpperCase()}</span>
+  );
+}
 
 function artistFromQuery(query: string, results: SearchResult[]): VerifiedArtist | null {
   if (!shouldShowArtistCard(query) || results.length === 0) return null;
@@ -109,9 +160,18 @@ export function NoirSearchPalette({
   onToggleFavorite,
   onViewArtist,
   onFileSelect,
+  onOpenFavorites,
+  onOpenPlaylist,
+  onOpenSavedAlbum,
+  onOpenFollowedArtist,
+  onOpenAlbum,
   favorites = [],
   recentTracks = [],
 }: NoirSearchPaletteProps) {
+  const playlists = usePlaylists();
+  const savedAlbums = useSavedAlbums();
+  const savedArtists = useSavedArtists();
+  const [albums, setAlbums] = useState<GraphAlbum[]>([]);
   const reduced = prefersReducedMotion();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -129,17 +189,132 @@ export function NoirSearchPalette({
     () => (!showingSuggestions && !isSearching ? artistFromQuery(query, results) : null),
     [query, results, showingSuggestions, isSearching]
   );
-  const showArtistRow = !!(artistCard && onViewArtist);
-  const trackOffset = showArtistRow ? 1 : 0;
-  const trackRows = showingSuggestions ? suggestions : results;
-  const rowCount = trackRows.length + trackOffset;
-  const artistThumb = artistCard?.thumbnail || '';
-  const artistInitial = (artistCard?.name.trim().charAt(0) || '·').toUpperCase();
+
+  const openAndClose = (fn: () => void) => () => {
+    fn();
+    onClose();
+  };
+
+  const libraryHits = useMemo(
+    () =>
+      searchLibrary(query, {
+        favorites,
+        playlists,
+        albums: savedAlbums,
+        artists: savedArtists,
+        recent: recentTracks,
+      }),
+    [query, favorites, playlists, savedAlbums, savedArtists, recentTracks]
+  );
+
+  const rows = useMemo<Row[]>(() => {
+    if (showingSuggestions) {
+      return suggestions.map((track) => ({ group: 'recent', key: `recent:${track.id}`, kind: 'track', track }));
+    }
+    const out: Row[] = [];
+    const shownSongs = new Set<string>();
+    const shownArtists = new Set<string>();
+    const shownAlbums = new Set<string>();
+
+    for (const hit of libraryHits) {
+      if (hit.kind === 'song') {
+        shownSongs.add(songKey(hit.track));
+        if (hit.track.videoId) shownSongs.add(hit.track.videoId);
+        out.push({ group: 'library', key: hit.key, kind: 'track', track: hit.track });
+      } else if (hit.kind === 'favorites' && onOpenFavorites) {
+        out.push({
+          group: 'library',
+          key: hit.key,
+          kind: 'link',
+          title: strings.nav.favorites,
+          subtitle: strings.playlist.songCount(favorites.length),
+          art: <NoirFavoritesCover size={40} radius={6} />,
+          open: openAndClose(onOpenFavorites),
+        });
+      } else if (hit.kind === 'playlist' && onOpenPlaylist) {
+        const { playlist } = hit;
+        out.push({
+          group: 'library',
+          key: hit.key,
+          kind: 'link',
+          title: playlist.name,
+          subtitle: strings.search.playlistKind(strings.playlist.songCount(playlist.tracks.length)),
+          art: <NoirPlaylistCover playlistId={playlist.id} trackCount={playlist.tracks.length} size={40} radius={6} />,
+          open: openAndClose(() => onOpenPlaylist(playlist.id)),
+        });
+      } else if (hit.kind === 'album' && onOpenSavedAlbum) {
+        const { album } = hit;
+        shownAlbums.add(album.id);
+        out.push({
+          group: 'library',
+          key: hit.key,
+          kind: 'link',
+          title: album.title,
+          subtitle: strings.search.albumKind(recordKind(album.recordType), album.description.split(' · ')[0]),
+          art: <img src={album.image} alt="" className="noir-search-track-art" />,
+          open: openAndClose(() => onOpenSavedAlbum(album)),
+        });
+      } else if (hit.kind === 'artist' && onOpenFollowedArtist) {
+        const { artist } = hit;
+        shownArtists.add(foldForSearch(artist.name));
+        out.push({
+          group: 'library',
+          key: hit.key,
+          kind: 'link',
+          title: artist.name,
+          subtitle: strings.search.artistKind,
+          art: <RoundArt src={artist.image} name={artist.name} />,
+          open: openAndClose(() => onOpenFollowedArtist(artist.name, artist.image)),
+        });
+      }
+    }
+
+    if (artistCard && onViewArtist && !shownArtists.has(foldForSearch(artistCard.name))) {
+      const artistRow: Row = {
+        group: 'artist',
+        key: `artist:${artistCard.name}`,
+        kind: 'link',
+        title: artistCard.name,
+        subtitle: strings.artist.goToArtist,
+        art: <RoundArt src={artistCard.thumbnail} name={artistCard.name} large />,
+        large: true,
+        open: openAndClose(() => onViewArtist(artistCard)),
+      };
+      // Typing an artist's whole name means the artist: it goes first, above your own songs.
+      if (foldForSearch(artistCard.name) === foldForSearch(query)) out.unshift(artistRow);
+      else out.push(artistRow);
+    }
+
+    for (const track of results) {
+      if (shownSongs.has(songKey(track)) || (track.videoId && shownSongs.has(track.videoId))) continue;
+      out.push({ group: 'songs', key: `song:${track.id}`, kind: 'track', track });
+    }
+
+    if (!isSearching && onOpenAlbum) {
+      for (const album of albums) {
+        if (shownAlbums.has(`album:${album.id}`)) continue;
+        out.push({
+          group: 'albums',
+          key: `album:${album.id}`,
+          kind: 'link',
+          title: album.title,
+          subtitle: strings.search.albumKind(recordKind(album.recordType), album.artist),
+          art: <img src={album.image} alt="" className="noir-search-track-art" />,
+          open: openAndClose(() => onOpenAlbum(album)),
+        });
+      }
+    }
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showingSuggestions, suggestions.map((t) => t.id).join('|'), libraryHits, artistCard, results, albums, isSearching, query]);
+
+  const rowCount = rows.length;
 
   useLayoutEffect(() => {
     if (!open) return;
     setQuery('');
     setResults([]);
+    setAlbums([]);
     setIsSearching(false);
     setSearchFailed(false);
     setFocusedIndex(0);
@@ -170,11 +345,13 @@ export function NoirSearchPalette({
     const q = raw.trim();
     if (!q) {
       setResults([]);
+      setAlbums([]);
       setIsSearching(false);
       return;
     }
 
     if (/^https?:\/\//i.test(q)) {
+      setAlbums([]);
       setIsSearching(true);
       const req = ++requestIdRef.current;
       try {
@@ -194,10 +371,13 @@ export function NoirSearchPalette({
     setIsSearching(true);
     const req = ++requestIdRef.current;
     setSearchFailed(false);
+    // Albums come from the music graph; they never hold up the songs and fail quietly.
+    const albumsPromise = onOpenAlbum ? searchAlbums(q, 4).catch(() => [] as GraphAlbum[]) : Promise.resolve([]);
     try {
-      const next = await executeSearchAPI(q, 8, { throwOnFail: true });
+      const [next, nextAlbums] = await Promise.all([executeSearchAPI(q, 8, { throwOnFail: true }), albumsPromise]);
       if (req !== requestIdRef.current) return;
       setResults(next);
+      setAlbums(nextAlbums);
     } catch {
       if (req !== requestIdRef.current) return;
       setResults([]);
@@ -211,6 +391,7 @@ export function NoirSearchPalette({
     if (debounceRef.current) clearTimeout(debounceRef.current);
     if (!val.trim()) {
       setResults([]);
+      setAlbums([]);
       setIsSearching(false);
       return;
     }
@@ -222,11 +403,6 @@ export function NoirSearchPalette({
 
   const playRow = (track: SearchResult) => {
     onSelectSong(track);
-    onClose();
-  };
-
-  const openArtist = (artist: VerifiedArtist) => {
-    onViewArtist?.(artist);
     onClose();
   };
 
@@ -285,13 +461,10 @@ export function NoirSearchPalette({
                     setFocusedIndex((i) => Math.max(i - 1, 0));
                   } else if (e.key === 'Enter') {
                     e.preventDefault();
-                    if (trackOffset && focusedIndex === 0 && artistCard) {
-                      openArtist(artistCard);
-                    } else {
-                      const track = trackRows[focusedIndex - trackOffset];
-                      if (track) playRow(track);
-                      else if (query.trim()) void runSearch(query);
-                    }
+                    const row = rows[focusedIndex];
+                    if (row?.kind === 'link') row.open();
+                    else if (row) playRow(row.track);
+                    else if (query.trim()) void runSearch(query);
                   }
                 }}
                 placeholder={strings.search.placeholder}
@@ -330,126 +503,122 @@ export function NoirSearchPalette({
             </div>
 
             <div className="noir-search-palette-body">
-              {showingSuggestions && suggestions.length > 0 && (
-                <p className="noir-search-palette-label">{strings.search.recent}</p>
-              )}
-              {!showingSuggestions &&
-                !isSearching &&
-                results.length === 0 &&
-                !artistCard &&
-                query.trim() && (
-                  searchFailed ? (
-                    <div className="noir-search-palette-empty">
-                      <p>{online ? strings.searchFailed.title : strings.offline.title}</p>
-                      <button
-                        type="button"
-                        onClick={() => void runSearch(query)}
-                        className="noir-link mt-2 noir-focus-ring"
-                      >
-                        {strings.discover.retry}
-                      </button>
-                    </div>
-                  ) : (
-                    <p className="noir-search-palette-empty">No results for “{query.trim()}”</p>
-                  )
-                )}
-
-              {showArtistRow && artistCard && (
-                <>
-                  <p className="noir-search-palette-label">{strings.search.artist}</p>
-                  <button
-                    type="button"
-                    data-active={focusedIndex === 0 ? 'true' : 'false'}
-                    className="noir-search-palette-row noir-search-palette-row--artist noir-settle"
-                    onMouseEnter={() => setFocusedIndex(0)}
-                    onClick={() => openArtist(artistCard)}
-                  >
-                    {artistThumb ? (
-                      <img src={artistThumb} alt="" className="noir-search-artist-avatar" />
-                    ) : (
-                      <span className="noir-search-artist-avatar noir-search-artist-avatar--fallback">
-                        {artistInitial}
-                      </span>
-                    )}
-                    <span className="min-w-0 flex-1 text-left">
-                      <span className="block truncate text-[15px] font-semibold text-[color:var(--noir-text-primary)]">
-                        {artistCard.name}
-                      </span>
-                      <span className="block truncate text-[12px] text-[color:var(--noir-text-tertiary)]">
-                        {strings.artist.goToArtist}
-                      </span>
-                    </span>
-                    <ChevronRight
-                      className="h-4 w-4 shrink-0 text-[color:var(--noir-text-tertiary)]"
-                      strokeWidth={1.75}
-                      aria-hidden
-                    />
-                  </button>
-                </>
-              )}
-
-              {trackRows.length > 0 && !showingSuggestions && (
-                <p className="noir-search-palette-label">{strings.search.songs}</p>
+              {!showingSuggestions && !isSearching && rows.length === 0 && query.trim() && (
+                searchFailed ? (
+                  <div className="noir-search-palette-empty">
+                    <p>{online ? strings.searchFailed.title : strings.offline.title}</p>
+                    <button
+                      type="button"
+                      onClick={() => void runSearch(query)}
+                      className="noir-link mt-2 noir-focus-ring"
+                    >
+                      {strings.discover.retry}
+                    </button>
+                  </div>
+                ) : (
+                  <p className="noir-search-palette-empty">{strings.search.noResults(query.trim())}</p>
+                )
               )}
 
               {/* Rows that arrive with a new result set stagger in; rows that stay put don't move. */}
               <div className="noir-stagger-rows flex flex-col gap-0.5">
-                {trackRows.map((track, i) => {
-                  const rowIndex = i + trackOffset;
+                {rows.map((row, rowIndex) => {
                   const active = rowIndex === focusedIndex;
-                  const liked = isTrackFavorite(favorites, track);
-                  return (
-                    <div
-                      key={track.id}
-                      data-active={active ? 'true' : 'false'}
-                      data-fly-source
-                      className="noir-search-palette-row group"
-                      onMouseEnter={() => setFocusedIndex(rowIndex)}
-                    >
-                      <PaletteTrackButton track={track} onPlay={() => playRow(track)} />
-                      <div
-                        className={`flex shrink-0 items-center gap-0.5 transition-opacity ${
-                          liked
-                            ? 'opacity-100'
-                            : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [[data-active=true]_&]:opacity-100'
-                        }`}
-                      >
-                        {onToggleFavorite && (
-                          <button
-                            type="button"
-                            onClick={() => onToggleFavorite(track)}
-                            className="noir-search-row-action"
-                            aria-label={liked ? 'Remove from favorites' : 'Add to favorites'}
-                            data-tip={liked ? 'Remove from favorites' : 'Add to favorites'}
-                          >
-                            <Heart
-                              className={`h-3.5 w-3.5 ${liked ? 'fill-current text-[color:var(--noir-accent)]' : ''}`}
-                              strokeWidth={liked ? 0 : 1.75}
-                            />
-                          </button>
-                        )}
+                  const label =
+                    rowIndex === 0 || rows[rowIndex - 1].group !== row.group ? (
+                      <p className="noir-search-palette-label">{GROUP_LABEL[row.group]}</p>
+                    ) : null;
+
+                  if (row.kind === 'link') {
+                    return (
+                      <Fragment key={row.key}>
+                        {label}
                         <button
                           type="button"
-                          onClick={() => onAddToQueue(track)}
-                          className="noir-search-row-action"
-                          aria-label={strings.search.addToQueue}
-                          data-tip={strings.search.addToQueue}
+                          data-active={active ? 'true' : 'false'}
+                          className={`noir-search-palette-row ${row.large ? 'noir-search-palette-row--artist' : 'noir-search-palette-row--link'} noir-settle`}
+                          onMouseEnter={() => setFocusedIndex(rowIndex)}
+                          onClick={row.open}
                         >
-                          <Plus className="h-3.5 w-3.5" strokeWidth={2} />
+                          {row.art}
+                          <span className="min-w-0 flex-1 text-left">
+                            <span
+                              className={`block truncate font-medium text-[color:var(--noir-text-primary)] ${
+                                row.large ? 'text-[15px] font-semibold' : 'text-[14px]'
+                              }`}
+                            >
+                              {row.title}
+                            </span>
+                            <span className="block truncate text-[13px] text-[color:var(--noir-text-tertiary)]">
+                              {row.subtitle}
+                            </span>
+                          </span>
+                          <ChevronRight
+                            className="h-4 w-4 shrink-0 text-[color:var(--noir-text-tertiary)]"
+                            strokeWidth={1.75}
+                            aria-hidden
+                          />
                         </button>
-                        {onPlayNext && (
+                      </Fragment>
+                    );
+                  }
+
+                  const { track } = row;
+                  const liked = isTrackFavorite(favorites, track);
+                  return (
+                    <Fragment key={row.key}>
+                      {label}
+                      <div
+                        data-active={active ? 'true' : 'false'}
+                        data-fly-source
+                        className="noir-search-palette-row group"
+                        onMouseEnter={() => setFocusedIndex(rowIndex)}
+                      >
+                        <PaletteTrackButton track={track} onPlay={() => playRow(track)} />
+                        <div
+                          className={`flex shrink-0 items-center gap-0.5 transition-opacity ${
+                            liked
+                              ? 'opacity-100'
+                              : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [[data-active=true]_&]:opacity-100'
+                          }`}
+                        >
+                          {onToggleFavorite && (
+                            <button
+                              type="button"
+                              onClick={() => onToggleFavorite(track)}
+                              className="noir-search-row-action"
+                              aria-label={liked ? strings.search.removeFavorite : strings.search.addFavorite}
+                              data-tip={liked ? strings.search.removeFavorite : strings.search.addFavorite}
+                            >
+                              <Heart
+                                className={`h-3.5 w-3.5 ${liked ? 'fill-current text-[color:var(--noir-accent)]' : ''}`}
+                                strokeWidth={liked ? 0 : 1.75}
+                              />
+                            </button>
+                          )}
                           <button
                             type="button"
-                            onClick={() => onPlayNext(track)}
+                            onClick={() => onAddToQueue(track)}
                             className="noir-search-row-action"
-                            aria-label={strings.search.playNext}
-                            data-tip={strings.search.playNext}
+                            aria-label={strings.search.addToQueue}
+                            data-tip={strings.search.addToQueue}
                           >
-                            <QueueNextIcon />
+                            <Plus className="h-3.5 w-3.5" strokeWidth={2} />
                           </button>
-                        )}
+                          {onPlayNext && (
+                            <button
+                              type="button"
+                              onClick={() => onPlayNext(track)}
+                              className="noir-search-row-action"
+                              aria-label={strings.search.playNext}
+                              data-tip={strings.search.playNext}
+                            >
+                              <QueueNextIcon />
+                            </button>
+                          )}
+                        </div>
                       </div>
-                    </div>
+                    </Fragment>
                   );
                 })}
               </div>

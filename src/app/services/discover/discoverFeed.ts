@@ -1,4 +1,4 @@
-import type { SearchResult } from '../../types';
+import type { Playlist, SearchResult } from '../../types';
 import type { ListeningEvent } from '../listening/eventsStore';
 import { topArtists } from '../listening/tasteProfile';
 import {
@@ -11,6 +11,7 @@ import {
   getSimilarArtists,
   getTagTopTracks,
   getTrackImage,
+  type GraphAlbum,
   type GraphArtist,
   type GraphRelease,
   type GraphTrack,
@@ -58,6 +59,20 @@ export function graphTrackToSearchResult(track: GraphTrack, prefix: string): Sea
     thumbnail: track.image || '',
     videoId: '',
     duration: track.durationSec,
+  };
+}
+
+/** An album as the page the artist view, the palette and Library open. */
+export async function albumPage(album: GraphAlbum): Promise<Playlist> {
+  const tracks = await getAlbumTracks(album.id);
+  return {
+    id: `album:${album.id}`,
+    name: album.title,
+    description: `${album.artist}${album.year ? ` · ${album.year}` : ''}`,
+    tracks: tracks.map((t) => graphTrackToSearchResult({ ...t, image: t.image || album.image }, `album:${album.id}`)),
+    thumbnail: album.image || '',
+    accent: 'ember',
+    recordType: album.recordType,
   };
 }
 

@@ -12,7 +12,7 @@ import { NoirSettingsView } from './shell/noir/NoirSettingsView';
 import { strings } from '../constants/strings';
 import { savedAlbumAsPlaylist } from '../utils/libraryStore';
 import { getAlbumTracks } from '../services/musicGraph';
-import { graphTrackToSearchResult } from '../services/discover/discoverFeed';
+import { albumPage, graphTrackToSearchResult } from '../services/discover/discoverFeed';
 
 /** Tab page exit: 120 ms, or instant when an overlay covered the old page (custom = true). */
 const TAB_PAGE_VARIANTS = {
@@ -169,19 +169,7 @@ export function LandingPage({
                     handlePlayPlaylist(searchResults, album.title);
                   }
                 }}
-                onSelectAlbum={async (album) => {
-                  const tracks = await getAlbumTracks(album.id);
-                  const searchResults = tracks.map((t) => graphTrackToSearchResult(t, `album:${album.id}`));
-                  setSelectedPlaylist({
-                    id: `album:${album.id}`,
-                    name: album.title,
-                    description: `${album.artist}${album.year ? ` · ${album.year}` : ''}`,
-                    tracks: searchResults,
-                    thumbnail: album.image || '',
-                    accent: 'ember',
-                    recordType: album.recordType,
-                  });
-                }}
+                onSelectAlbum={async (album) => setSelectedPlaylist(await albumPage(album))}
               />
             </NoirDetailOverlay>
   );

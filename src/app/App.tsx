@@ -57,6 +57,8 @@ import { NoirQueueEndPrompt } from './components/shell/noir/NoirQueueEndPrompt';
 import { NoirToastHost, noirToast } from './components/shell/noir/NoirToast';
 import { NoirNowPlayingProvider } from './components/shell/noir/NoirNowPlayingContext';
 import { NoirSearchPalette } from './components/shell/noir/NoirSearchPalette';
+import { savedAlbumAsPlaylist } from './utils/libraryStore';
+import { albumPage } from './services/discover/discoverFeed';
 import { NoirSongMenuHost } from './components/SongRowOptions';
 import { setAutoplayAlways, useQueueEndPrompt } from './hooks/useQueueEndPrompt';
 import {
@@ -1994,6 +1996,23 @@ export default function App() {
         onToggleFavorite={handleToggleFavorite}
         onViewArtist={openArtistProfile}
         onFileSelect={handleFileSelect}
+        onOpenFavorites={() => {
+          setNowPlayingOpen(false);
+          openLibraryFavorites();
+        }}
+        onOpenPlaylist={(id) => {
+          setNowPlayingOpen(false);
+          openLibraryPlaylist(id);
+        }}
+        onOpenSavedAlbum={(album) => {
+          setNowPlayingOpen(false);
+          setSelectedPlaylist(savedAlbumAsPlaylist(album));
+        }}
+        onOpenFollowedArtist={(name, image) => openArtistByName(name, undefined, image)}
+        onOpenAlbum={(album) => {
+          setNowPlayingOpen(false);
+          void albumPage(album).then(setSelectedPlaylist);
+        }}
         favorites={favorites}
         recentTracks={recentlyPlayed}
       />

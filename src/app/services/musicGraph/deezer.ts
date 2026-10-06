@@ -333,6 +333,39 @@ export async function getDeezerArtistAlbums(
     .slice(0, Math.max(1, limit));
 }
 
+/** Albums matching a free-text query (search palette). Deezer's album search has no date. */
+export async function searchDeezerAlbums(query: string, limit = 4): Promise<GraphAlbum[]> {
+  const response = await deezerGet<{
+    data?: Array<{
+      id: number;
+      title?: string;
+      record_type?: string;
+      cover_xl?: string;
+      cover_big?: string;
+      cover_medium?: string;
+      artist?: { name?: string };
+    }>;
+  }>(`/search/album?q=${encodeURIComponent(query.trim())}&limit=${Math.max(limit * 2, 8)}`);
+  const seen = new Set<string>();
+  return (response?.data ?? [])
+    .filter((a): a is typeof a & { id: number; title: string } => !!a.id && !!a.title && !!a.artist?.name)
+    .map((a) => ({
+      id: a.id,
+      title: a.title,
+      artist: a.artist?.name || '',
+      recordType: ((a.record_type as GraphAlbum['recordType']) || 'album') as GraphAlbum['recordType'],
+      image: a.cover_xl || a.cover_big || a.cover_medium,
+    }))
+    .filter((a) => {
+      // Deezer lists the same record once per edition; one row is enough.
+      const key = `${normalizeName(a.artist)}::${normalizeName(a.title)}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, limit);
+}
+
 export async function getDeezerAlbumTracks(albumId: number): Promise<GraphTrack[]> {
   const album = await deezerGet<{
     title?: string;
