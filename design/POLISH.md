@@ -72,7 +72,7 @@ Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who
 - [x] ⚪ Settings in the sidebar never gets `aria-current="page"` (it only looks active).
 - [ ] ⚪ ~35 inline strings → `strings.ts` *(partly: sidebar, Cueing screen, search palette, bar aria-labels moved, ~20 strings; overlay "Back", Home start card and dead legacy string groups remain)* (`AppSidebar` headings/tips, palette labels/aria, `NoirPlaybackLoading`, overlay "Back", bar aria-labels, Home start card); delete dead legacy groups.
 - [x] ⚪ `displayTitle()` strips " - 2011 - Remaster", "(Remastered)" etc. for display (mix pages, Replay).
-- [ ] ⚪ Dead graphics: `NoirGraphicAccent` is imported in `NoirLibraryView` but never rendered; it is the only user of `assets/noir/brand-plate-wave.jpeg`, `empty-halftone-cloud.jpeg`, `brand-spray-asterisk.png`. Delete the component, the import and the three files. Same for `LegacySongRowOptions` in `SongRowOptions.tsx`: never rendered (the file re-exports `NoirSongMenu`).
+- [x] ⚪ Dead graphics: `NoirGraphicAccent` is imported in `NoirLibraryView` but never rendered; it is the only user of `assets/noir/brand-plate-wave.jpeg`, `empty-halftone-cloud.jpeg`, `brand-spray-asterisk.png`. Delete the component, the import and the three files. Same for `LegacySongRowOptions` in `SongRowOptions.tsx`: never rendered (the file re-exports `NoirSongMenu`). *Done: all four deleted after grep confirmed no other use; `SongRowOptions.tsx` is now only the re-export.*
 
 **13 · First-song safety** (S, Sonnet)
 - [x] ~~🟡 Cold start: first song sat paused~~ — user checked on noir.arkivet.xyz in a private Chrome window (2026-10-06): it starts by itself. It was the app pane's autoplay policy. Nothing to build.

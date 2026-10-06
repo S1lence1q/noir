@@ -6,7 +6,6 @@ import { strings } from '../../../constants/strings';
 import { NoirSongRow } from './NoirSongRow';
 import { NoirPlayPauseIcon } from './NoirPlayPauseIcon';
 import { useCollectionMark } from './NoirNowPlayingContext';
-import { NoirGraphicAccent } from './NoirGraphicAccent';
 import { NoirPlaylistCover } from './NoirPlaylistCover';
 import { NoirArtwork } from './NoirArtwork';
 import { worldForCollection } from '../../../utils/ditherCover';
