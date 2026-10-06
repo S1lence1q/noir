@@ -66,7 +66,7 @@ Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who
 
 **11 · Motion tokens, no blur** (M, Sonnet)
 - [ ] ⚪ Tokens `MOTION.reveal` (0.32 s premium), `swap` (0.26 s), `pop` (spring 500/30), `tuck` (overlay close) + `stagger(i, 0.03, cap 0.24)`; CSS `--noir-dur-tap/hover`; replace the ~98 raw durations and 20 raw springs in `components/shell`.
-- [ ] 🟡 Remove the six `backdrop-filter: blur` (`.noir-cold-start-bar`, sidebar + queue over Grain NP, `.noir-playback-loading-veil`, `.noir-stats-tile-rank`, `.noir-shortcuts-root`): floating = black + 12 % hairline, scrims solid black ≈ .85.
+- [ ] ⚪ Blur where nothing is behind it does nothing visible but costs GPU: `.noir-cold-start-bar`, `.noir-playback-loading-veil`, `.noir-stats-tile-rank`, `.noir-shortcuts-root`, the song-row menu (`SongRowOptions` `backdrop-blur-2xl`) → solid black ≈ .85 + 12 % hairline. **Keep** the sidebar + queue blur over Grain Now Playing: there it sits over real content and keeps text readable (the exception decision 001 allows). (Corrected 2026-10-06: the review counted six and missed the song menu.)
 
 **12 · Copy sweep** (S, Sonnet)
 - [ ] ⚪ Settings in the sidebar never gets `aria-current="page"` (it only looks active).
@@ -79,7 +79,7 @@ Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who
 
 **14 · Collection parity + cover flight** (M, Opus)
 - [ ] ⚪ Favorites and playlist pages share header and columns: no "PLAYLIST" eyebrow, Sort (Custom / Recently added / Title / Artist), Date added, duration.
-- [ ] ⚪ Library grid: New playlist last. Mixes without rank numbers. No row hairlines on chart/mix pages.
+- [ ] ⚪ Library grid: ~~New playlist last~~ (done in batch 8). Mixes without rank numbers. No row hairlines on chart/mix pages.
 - [ ] 🟡 Cover flight: grid card / sidebar thumb → collection page header (`layoutId`, `MOTION.scene`), reverse on Back.
 - [ ] ⚪ Empty playlist panel: a "Suggested" tab once the playlist has a song (radio from its tracks).
 
