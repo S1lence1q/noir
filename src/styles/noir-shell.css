@@ -1690,6 +1690,12 @@
   max-width: 100%;
   font: var(--noir-type-meta);
   color: var(--noir-text-tertiary);
+  transition: opacity 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.noir-now-playing-meta[data-hidden='true'] {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .noir-now-playing-source {

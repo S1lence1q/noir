@@ -74,6 +74,8 @@ Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who
 - [x] ⚪ `displayTitle()` strips " - 2011 - Remaster", "(Remastered)" etc. for display (mix pages, Replay).
 - [x] ⚪ Dead graphics: `NoirGraphicAccent` is imported in `NoirLibraryView` but never rendered; it is the only user of `assets/noir/brand-plate-wave.jpeg`, `empty-halftone-cloud.jpeg`, `brand-spray-asterisk.png`. Delete the component, the import and the three files. Same for `LegacySongRowOptions` in `SongRowOptions.tsx`: never rendered (the file re-exports `NoirSongMenu`). *Done: all four deleted after grep confirmed no other use; `SongRowOptions.tsx` is now only the re-export.*
 
+- [x] ⚪ Now Playing: "Playing from X" is hidden when X is the song's own title (singles, same-name albums); with the queue rail open the line fades out in its reserved slot instead of unmounting, so the title block no longer shifts. *Verified by measuring title/meta `top` with the rail open and closed: unchanged. Fade not seen — the pane was hidden.*
+
 **13 · First-song safety** (S, Sonnet)
 - [x] ~~🟡 Cold start: first song sat paused~~ — user checked on noir.arkivet.xyz in a private Chrome window (2026-10-06): it starts by itself. It was the app pane's autoplay policy. Nothing to build.
 

@@ -177,6 +177,8 @@ export function NoirNowPlayingView({
   sidePanelOpen = true,
 }: NoirNowPlayingViewProps) {
   const reduced = prefersReducedMotion();
+  // "Playing from Desperado" under the song Desperado says nothing: show a source only when it adds one.
+  const showSource = !!queueSource && queueSource.trim().toLowerCase() !== song.title.trim().toLowerCase();
   const stacked = useStackedLayout();
   // Graphics theme: grain = dither atmosphere, heat = the soft glow.
   const atmosphere = useGraphicsTheme() === 'grain' ? 'grain' : 'glow';
@@ -202,6 +204,9 @@ export function NoirNowPlayingView({
       ? queue.slice(currentIndex + 1)
       : queue.filter((item) => getPlaybackSongKey(item) !== currentKey)
   ).filter((item) => !seenIds.has(item.id) && !!seenIds.add(item.id));
+
+  // With the queue rail open the source moves there; the slot stays so the title block never shifts.
+  const sourceInRail = sidePanelOpen && upNext.length > 0;
   const [order, setOrder] = useState(() => upNext.map((track) => track.id));
   const orderRef = useRef(order);
   orderRef.current = order;
@@ -487,8 +492,13 @@ export function NoirNowPlayingView({
                     )}
                   </div>
                   {/* Source lives in the queue rail header when that's visible — never twice. */}
-                  {queueSource && !(sidePanelOpen && upNext.length > 0) && (
-                    <div className="noir-now-playing-meta">
+                  {showSource && (
+                    <div
+                      className="noir-now-playing-meta"
+                      data-hidden={sourceInRail ? 'true' : undefined}
+                      aria-hidden={sourceInRail || undefined}
+                      {...(sourceInRail ? { inert: '' } : {})}
+                    >
                       {onOpenQueueSource ? (
                         <button
                           type="button"
@@ -583,7 +593,7 @@ export function NoirNowPlayingView({
                     </motion.span>
                   )}
                 </p>
-                {queueSource && upNext.length > 0 && (
+                {showSource && upNext.length > 0 && (
                   <p className="noir-now-playing-side-source">{strings.nextUp.playingFrom(queueSource)}</p>
                 )}
               </div>
