@@ -860,13 +860,15 @@ function QueueTrackItem({
         opacity: [1, 0.5, 1],
         scale: [1, 0.99, 1],
         y: 0,
+        x: 0,
+        height: 'auto',
         filter: ['blur(0px)', 'blur(1.1px)', 'blur(0px)'],
       }
-    : { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' };
+    : { opacity: 1, x: 0, y: 0, height: 'auto', scale: 1, filter: 'blur(0px)' };
 
   const motionTransition = shuffling
     ? { duration: 0.48, ease: EASE_PREMIUM, times: [0, 0.4, 1] as number[], delay: stagger }
-    : MOTION.panel;
+    : MOTION.reveal;
 
   return (
     <Reorder.Item
@@ -881,7 +883,8 @@ function QueueTrackItem({
         }, 0);
       }}
       className="noir-playlist-item select-none"
-      initial={{ opacity: 0, y: -8 }}
+      // A song added while the panel is open: its height opens, the row fades in from the right.
+      initial={reduced ? { opacity: 0 } : { opacity: 0, x: 8, height: 0 }}
       animate={animate}
       variants={exitVariants}
       exit="exit"

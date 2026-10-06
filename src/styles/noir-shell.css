@@ -1833,6 +1833,8 @@ button.noir-now-playing-source:hover {
   font-variant-numeric: tabular-nums;
   color: var(--noir-text-tertiary);
   opacity: 0.7;
+  /* The accent moves to a song that lands at #1 in the same beat as its row opens. */
+  transition: color var(--noir-dur-tap) ease, opacity var(--noir-dur-tap) ease;
 }
 
 .noir-queue-index.is-next {
