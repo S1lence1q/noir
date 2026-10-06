@@ -3999,11 +3999,19 @@ button.noir-now-playing-source:hover {
 }
 
 .noir-artwork-img.is-fading-in {
-  animation: noir-dither-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: noir-art-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .noir-artwork-img.is-fading-in { animation: none; }
+}
+
+/* Covers settle in: a breath of opacity plus a 1.5 % ease from slightly larger. */
+@keyframes noir-art-in {
+  from {
+    opacity: 0;
+    transform: scale(1.015);
+  }
 }
 
 @keyframes noir-dither-in {
@@ -5032,11 +5040,11 @@ button.noir-now-playing-source:hover {
    staggered 40ms. `backwards` fill only, so nothing is held after the run and motion/react
    transforms on the same elements keep working. Late-mounting sections settle in the same way. */
 @keyframes noir-settle {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(10px); }
 }
 .noir-settle,
 .noir-settle-group > * {
-  animation: noir-settle 0.42s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation: noir-settle 0.56s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 .noir-settle-group > :nth-child(1) { animation-delay: 40ms; }
 .noir-settle-group > :nth-child(2) { animation-delay: 80ms; }
@@ -5053,7 +5061,7 @@ button.noir-now-playing-source:hover {
    visibility, not opacity: motion/react cards carry an inline opacity that would win. */
 .noir-home-shelf[data-reveal='pending'] > * { visibility: hidden; }
 .noir-home-shelf[data-reveal='in'] > * {
-  animation: noir-settle 0.42s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation: noir-settle 0.56s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 .noir-home-shelf[data-reveal='in'] > :nth-child(2) { animation-delay: 35ms; }
 .noir-home-shelf[data-reveal='in'] > :nth-child(3) { animation-delay: 70ms; }
@@ -6096,5 +6104,34 @@ button.noir-now-playing-source:hover {
   }
   .noir-home-fan-face.noir-home-poster {
     transition: none;
+  }
+}
+
+
+/* One skeleton look everywhere: a soft highlight drifting across, slow enough to feel alive, never busy. */
+.noir-skeleton,
+.noir-skeleton-box,
+.noir-lyrics-skeleton span,
+.noir-stats-skeleton {
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0.045) 30%, rgba(255, 255, 255, 0.09) 50%, rgba(255, 255, 255, 0.045) 70%);
+  background-size: 250% 100%;
+  animation: noir-shimmer 2.2s ease-in-out infinite;
+}
+
+.noir-stats-skeleton {
+  animation-duration: 2.2s;
+}
+
+@keyframes noir-shimmer {
+  from { background-position: 120% 0; }
+  to { background-position: -20% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .noir-skeleton,
+  .noir-skeleton-box,
+  .noir-lyrics-skeleton span,
+  .noir-stats-skeleton {
+    animation: none;
   }
 }

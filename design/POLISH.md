@@ -78,6 +78,8 @@ Batches in build order; each fits one chat. (S/M/L = effort · Opus/Sonnet = who
 
 - [x] ⚪ Artist profile opened from Now Playing flashed the page underneath (the overlay faded in from just below while Now Playing was already dissolving). Now the overlay arrives opaque and in place when it opens from Now Playing (`markDetailHandoff` in `NoirDetailOverlay`). *Verified in JS: overlay opacity 1, no transform at first frame. Not seen by eye — the pane was hidden; please look at it once.*
 
+- [x] ⚪ Softer arrivals: one shared skeleton shimmer (soft highlight drifting, 2.2 s) instead of three different pulses; covers settle in over 0.55 s with a 1.5 % ease; page/shelf settle 0.56 s; the artist page's skeleton and page now cross-fade (popLayout) instead of a blank gap. *Checked in JS (skeleton unmounts, no errors); the pane ran at ~1 fps, so the feel is not judged. NP cover flight deliberately untouched ("perfect" per HANDOFF).*
+
 **13 · First-song safety** (S, Sonnet)
 - [x] ~~🟡 Cold start: first song sat paused~~ — user checked on noir.arkivet.xyz in a private Chrome window (2026-10-06): it starts by itself. It was the app pane's autoplay policy. Nothing to build.
 
