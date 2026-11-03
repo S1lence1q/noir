@@ -8,6 +8,7 @@ const OUT_DIR = fileURLToPath(new URL('../public/charts/', import.meta.url));
 const APPLE_BASE = 'https://rss.marketingtools.apple.com';
 const DEPLOYED_BASE = 'https://noir.arkivet.xyz/charts/';
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const ATTEMPTS = 5;
 export const STOREFRONTS = ['dk', 'us', 'gb', 'se', 'no', 'de', 'fr', 'jp', 'ca', 'au'];
 
 export function validateChart(payload, code, now = Date.now()) {
@@ -36,7 +37,7 @@ export async function prefetchCharts({
   async function request(url, code) {
     const response = await fetchImpl(url, {
       headers: { Accept: 'application/json', 'User-Agent': 'NOIR-chart-prefetch/2.0' },
-      signal: AbortSignal.timeout(20000),
+      signal: AbortSignal.timeout(30000),
     });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return validateChart(await response.json(), code, now);
@@ -44,12 +45,12 @@ export async function prefetchCharts({
 
   async function loadStorefront(code) {
     const url = `${APPLE_BASE}/api/v2/${code}/music/most-played/20/songs.json`;
-    for (let attempt = 1; attempt <= 3; attempt++) {
+    for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
       try {
         return { code, payload: await request(url, code), source: 'Apple' };
       } catch (error) {
-        log.warn(`[charts] ${code}: Apple attempt ${attempt}/3 failed: ${error.message}`);
-        if (attempt < 3) await sleep(attempt * 1000);
+        log.warn(`[charts] ${code}: Apple attempt ${attempt}/${ATTEMPTS} failed: ${error.message}`);
+        if (attempt < ATTEMPTS) await sleep(attempt * 1000);
       }
     }
 

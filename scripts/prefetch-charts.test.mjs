@@ -49,6 +49,17 @@ test('retries a timeout and invalid JSON, then uses the successful Apple respons
   assert.equal(rows.find((row) => row.code === 'dk').source, 'Apple');
 });
 
+test('recovers when Apple only responds on the fifth attempt', async (t) => {
+  const opts = await sandbox(t);
+  let attempts = 0;
+  const rows = await prefetchCharts({ ...opts, fetchImpl: async (url) => {
+    if (country(url) === 'dk' && ++attempts < 5) throw new Error('timeout');
+    return response(feed(country(url)));
+  } });
+  assert.equal(attempts, 5);
+  assert.equal(rows.find((row) => row.code === 'dk').source, 'Apple');
+});
+
 test('a clean checkout can reuse a valid deployed chart after Apple fails', async (t) => {
   const opts = await sandbox(t);
   let dkAttempts = 0;
@@ -59,7 +70,7 @@ test('a clean checkout can reuse a valid deployed chart after Apple fails', asyn
     }
     return response(feed(country(url)));
   } });
-  assert.equal(dkAttempts, 3);
+  assert.equal(dkAttempts, 5);
   assert.equal(rows.find((row) => row.code === 'dk').source, 'deployed fallback');
   assert.deepEqual(JSON.parse(await readFile(path.join(opts.outDir, 'dk.json'), 'utf8')), feed('dk', DAY));
 });
