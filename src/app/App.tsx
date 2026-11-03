@@ -267,13 +267,6 @@ export default function App() {
     resetLyricsOffset,
   } = useLyrics(songData ?? EMPTY_LYRICS_SONG, shellPlayback.currentTime, shellPlayback.duration);
 
-  /**
-   * `showLyrics` is the listener's choice and survives song changes. Whether the lyrics stage is actually
-   * shown also depends on the song having any: a song without lyrics falls back to the normal cover layout
-   * (no empty "not found" stage) and the choice re-opens by itself on the next song that has them.
-   * useLyrics ends loading in the same render that has the lines, so "not loading and empty" is final —
-   * no settle delay, the cover starts back the moment the lookup says there is nothing.
-   */
   // Look the next song's lyrics up ahead of time: the answer is then known the moment the song changes.
   useEffect(() => {
     if (!songData) return;
@@ -283,14 +276,9 @@ export default function App() {
     if (next) prefetchLyrics(next.title, next.artist);
   }, [songData?.id, songData?.title, queue]);
 
-  // While a lookup runs the stage keeps whatever state it had (no open-then-close bounce on a run of
-  // songs without lyrics); it only changes when the answer is in.
-  const [lyricsStageOn, setLyricsStageOn] = useState(false);
-  useEffect(() => {
-    if (lyrics.length > 0) setLyricsStageOn(true);
-    else if (!isLoadingLyrics) setLyricsStageOn(false);
-  }, [lyrics.length, isLoadingLyrics]);
-  const lyricsActive = showLyrics && lyricsStageOn;
+  // The listener owns the stage, including while a new song loads or has no lyrics.
+  // Keep the column's quiet empty state visible instead of moving the cover on every missing result.
+  const lyricsActive = showLyrics;
 
   const [sidePanelOpen, setSidePanelOpen] = useState(() => {
     try {
