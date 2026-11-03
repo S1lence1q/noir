@@ -1,13 +1,22 @@
 # POLISH — the single punch list
 
-> **Type:** State + Rules · **Status:** Current (kept true on every fix) · **Reviewed:** 2026-10-06
+> **Type:** State + Rules · **Status:** Current (kept true on every fix) · **Reviewed:** restart plan 2026-11-03; earlier audits retain their original dates
 
-*Owner: Opus (creative direction). Last updated: 2026-10-06.*
+*Owner: Opus (creative direction). Last updated: 2026-11-03.*
 Single source of truth for "not done yet". Tickets are for features; this is for finish.
 Severity: 🔴 broken · 🟡 feels off · ⚪ finish. Check a box only when the surface meets the Definition of Done.
 
 ## Next up
-**Now: "Plan 2026-10-06" below — six points, in order, for Sonnet.**
+**Now: Chart fix verified locally; production rollout awaits the user’s instruction to push. Work on one step at a time; other UI polish stays parked.**
+
+### Restart plan 2026-11-03
+
+1. **Done — project folder renamed to `Noir`.** This session is running from the renamed folder; Git is intact. Noir is its own product; the old folder name is historical.
+2. **Implemented and verified locally — Discover charts; production rollout pending.** Root cause confirmed in [the production deploy on 2026-10-18](https://github.com/S1lence1q/noir/actions/runs/39133568762): five Apple requests timed out; only AU/GB/DE/JP/FR were included in the uploaded artifact. The script accepted 5/10 as success, leaving DK/US/CA/NO/SE missing. Fixed: bounded concurrency, three attempts per region, validated last-known-good fallback and a complete ten-region deployment gate. The workflow now includes daily refreshes, typecheck, chart tests and a region/date summary; see [CHARTS.md](./CHARTS.md) for operation and the GitHub 60-day inactivity limit. Verified 2026-11-03: seven failure/recovery tests pass; typecheck and production build pass (all ten feeds fresh from Apple, 20 entries each, despite four initial timeouts); all ten dist files validate. Browser on the production preview, new origin/cache, visible document: chart suggestions on cold start, DK + Global cards and both 20-song detail pages work; no chart warnings. Preview: `motion-out/charts/discover.jpg` (local, Git-ignored). Existing Vite large-chunk warning remains. **Not pushed or deployed; live still has the old missing files.** Verify the production workflow and live browser after an authorized push.
+3. **Parked until the chart rollout is accepted — verify the final 2026-10-06 changes in the browser.** Focus on lyrics transitions, artist portraits, search loading, song-change motion, Follow/Save and queue insertion. Fix reproducible issues and reconcile the older open items below with the current app.
+
+The six-point "Plan 2026-10-06" below records implemented work and verification gaps, rather than six untouched tasks. Mobile support and expanding lyrics coverage remain outside this restart plan.
+
 The **Review 2026-10-06** batches are all built (reasoning archived in `archive/REVIEW_2026-10-06.md`). Open: three small items under **Audit 2026-10-04** below (the fourth, the stream backend, is parked). Next big pass: start from `REVIEW_BRIEF.md`.
 Parked, not scheduled:
 - Pause the old song the moment a new one is tapped — measured 2026-10-05: old song plays ~1.5 s, ~1 s gap, then the new one. A pause would fight the keep-alive watchdog in `usePlaybackCore`; revisit only if stream resolution gets slow again.

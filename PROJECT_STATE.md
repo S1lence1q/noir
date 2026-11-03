@@ -28,8 +28,8 @@ Not restated here (one place per kind of truth): taste and do/don't in `design/H
 
 ## 3. Production & Build Health
 
-- **Build Pipeline:** `npm run build` (`prefetch:charts` + `vite build`) completes cleanly in ~1.5 seconds.
-- **Deployment:** Automated via `.github/workflows/deploy.yml` on push to `main` → https://noir.arkivet.xyz/.
+- **Build Pipeline:** `npm run build` (`prefetch:charts` + `vite build`); runtime depends on Apple requests/retries. Chart deployment requirements and verification: [`design/CHARTS.md`](./design/CHARTS.md).
+- **Deployment:** GitHub Pages via `.github/workflows/deploy.yml` → https://noir.arkivet.xyz/. Refresh operations: [`design/CHARTS.md`](./design/CHARTS.md).
 - **Zero Costs:** Static build on GitHub Pages, direct CORS/JSONP APIs, local IndexedDB caching.
 
 ---

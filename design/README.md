@@ -17,6 +17,7 @@
 |---|---|---|
 | [`../PROJECT_STATE.md`](../PROJECT_STATE.md) | **State** | What is built: screens, systems, key files, working rules. |
 | [`POLISH.md`](./POLISH.md) | **State + Rules** | The single punch list (open bugs/finish), the latest audit, and binding decisions **D1–D5**. |
+| [`CHARTS.md`](./CHARTS.md) | Reference | Chart snapshots, daily refreshes, deployment gate and recovery after a long project break. |
 | [`HANDOFF.md`](./HANDOFF.md) | **Rules** | Start-here for a new chat: taste, do/don't, how we work. |
 | [`05-visual-language.md`](./05-visual-language.md) | **Rules** | Locked visual direction: grain, dither, mark, surfaces. |
 | [`08-craft.md`](./08-craft.md) | **Rules** | The six states, copy, motion, micro-interactions, checklist. |

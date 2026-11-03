@@ -30,7 +30,7 @@ The app will be available at `http://localhost:5173`.
 
 ```bash
 npm run build
-npm run preview  # test the production build locally
+npx vite preview  # test the production build locally
 ```
 
 ---
@@ -96,4 +96,4 @@ Works on my machine 👍
 
 ## Project docs
 
-Design rules, current state and the open punch list live in [`design/`](./design/README.md) (start there; it says which documents are current). Rules for AI sessions are in [`CLAUDE.md`](./CLAUDE.md); the build state is in [`PROJECT_STATE.md`](./PROJECT_STATE.md).
+Design rules, current state and the open punch list live in [`design/`](./design/README.md) (start there; it says which documents are current). Rules for AI sessions are in [`CLAUDE.md`](./CLAUDE.md); the build state is in [`PROJECT_STATE.md`](./PROJECT_STATE.md). Chart refreshes and recovery after a project break: [`design/CHARTS.md`](./design/CHARTS.md).

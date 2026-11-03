@@ -10,7 +10,7 @@
 
 ## Product
 
-**NOIR** is the UI identity. The repo is still `Elva-redesign`; the playback stack is inherited from Elva. Do not put "Elva" in chrome.
+**NOIR** is its own music application, not an Elva redesign. The former `Elva-redesign` folder name is historical; any remaining Elva names in migration code or unused packaging are technical leftovers, not the product identity. Do not put "Elva" in chrome.
 
 **North star:** a precise music app wrapped around expressive visual worlds. Clean black UI; graphic objects made of grain, generated from the music itself. Aiming for Spotify-level Home/Discover (personal, alive), not just a player + a chart.
 
@@ -72,7 +72,7 @@
 
 ## Deploy
 
-**Deploy:** GitHub Pages via `.github/workflows/deploy.yml` on push to `main` → live at https://noir.arkivet.xyz/ (repo `S1lence1q/noir`). Needs repo secret `VITE_LASTFM_API_KEY` (optional `VITE_YOUTUBE_API_KEY`). **Elva** is frozen at `S1lence1q/elva` → https://elva.arkivet.xyz/ (pre-NOIR). Do not push NOIR work to `elva`. Charts on Pages: baked at build (`scripts/prefetch-charts.mjs` → `public/charts/`); Apple RSS has no browser CORS. Deezer on Pages: JSONP (Vite `/deezer` proxy is dev-only).
+**Deploy:** GitHub Pages via `.github/workflows/deploy.yml` → live at https://noir.arkivet.xyz/ (repo `S1lence1q/noir`). Needs repo secret `VITE_LASTFM_API_KEY` (optional `VITE_YOUTUBE_API_KEY`). **Elva** is frozen at `S1lence1q/elva` → https://elva.arkivet.xyz/ (pre-NOIR). Do not push NOIR work to `elva`. Charts on Pages: build-time snapshots; refresh schedule, deployment gate and long-break recovery in [CHARTS.md](./CHARTS.md). Deezer on Pages: JSONP (Vite `/deezer` proxy is dev-only).
 
 ## Standing user decisions
 
