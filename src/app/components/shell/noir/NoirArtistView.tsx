@@ -389,7 +389,7 @@ export function NoirArtistView({
             seed={`artist:${artist.name}`}
             size={320}
             radius={0}
-            pending={(isLoading || identityPending) && gaveUpFor !== artistKey}
+            pending={isLoading || identityPending}
           />
         </motion.div>
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { ColorWorld } from '../../../utils/ditherCover';
 import { NoirDitherCover } from './NoirDitherCover';
 
@@ -17,12 +17,12 @@ export type NoirArtworkProps = {
   pending?: boolean;
 };
 
-/** Decoded image URLs this session — these render instantly, without the fade. */
+/** Decoded image URLs this session — revisits skip the fade once their own image has decoded. */
 const decoded = new Set<string>();
 
 /**
  * Decode an image ahead of showing it (page reveal gates). Resolves either way; once it has
- * resolved, NoirArtwork renders that source instantly, without its own fade.
+ * resolved, NoirArtwork can skip that source's own fade.
  */
 export function preloadArtwork(source: string): Promise<void> {
   if (decoded.has(source)) return Promise.resolve();
@@ -42,7 +42,14 @@ export function preloadArtwork(source: string): Promise<void> {
  * Shows an exact-shape skeleton until the image has decoded, then fades in once (D3).
  * Falls back to the NOIR dither mark only when there is no image or it fails.
  */
-export function NoirArtwork({
+export function NoirArtwork(props: NoirArtworkProps) {
+  // Decode state belongs to one URL. A replacement must not borrow the previous image's
+  // ready/failed state for a frame before its effect runs (D3: no undecoded image or fallback flash).
+  const key = props.source ? `source:${props.source}` : props.pending ? 'pending' : 'missing';
+  return <DecodedArtwork key={key} {...props} />;
+}
+
+function DecodedArtwork({
   source,
   world,
   seed,
@@ -53,26 +60,17 @@ export function NoirArtwork({
   pending = false,
 }: NoirArtworkProps) {
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>(() =>
-    !source ? (pending ? 'loading' : 'failed') : decoded.has(source) ? 'ready' : 'loading'
+    !source ? (pending ? 'loading' : 'failed') : 'loading'
   );
-  const [instant, setInstant] = useState(() => !!source && decoded.has(source));
+  const [instant] = useState(() => !!source && decoded.has(source));
+  const imageRef = useRef<HTMLImageElement>(null);
 
-  useEffect(() => {
-    if (!source) {
-      setStatus(pending ? 'loading' : 'failed');
-      return;
-    }
-    if (decoded.has(source)) {
-      setStatus('ready');
-      setInstant(true);
-      return;
-    }
+  useLayoutEffect(() => {
+    const img = imageRef.current;
+    if (!source || !img) return;
     let cancelled = false;
-    setStatus('loading');
-    setInstant(false);
-    const img = new Image();
-    img.decoding = 'async';
-    img.src = source;
+    // Decode the actual displayed element. A URL decoded by a previous image is only a
+    // fade hint: it cannot guarantee this new element has finished loading/decoding.
     img
       .decode()
       .then(() => {
@@ -83,7 +81,7 @@ export function NoirArtwork({
     return () => {
       cancelled = true;
     };
-  }, [source, pending]);
+  }, [source]);
 
   const borderRadius = round ? '50%' : radius ?? (size >= 120 ? 'var(--noir-radius-md)' : 'var(--noir-radius-sm)');
 
@@ -93,12 +91,15 @@ export function NoirArtwork({
 
   return (
     <span className={`noir-artwork ${className}`} style={{ width: size, height: size, borderRadius }} aria-hidden>
-      {status === 'ready' && (
+      {source && (
         <img
+          ref={imageRef}
           src={source}
+          decoding="async"
           alt=""
           draggable={false}
-          className={`noir-artwork-img${instant ? '' : ' is-fading-in'}`}
+          style={{ visibility: status === 'ready' ? undefined : 'hidden' }}
+          className={`noir-artwork-img${status === 'ready' && !instant ? ' is-fading-in' : ''}`}
         />
       )}
     </span>
