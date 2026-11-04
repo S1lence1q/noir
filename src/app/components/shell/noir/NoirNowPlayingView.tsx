@@ -47,6 +47,7 @@ type NoirNowPlayingViewProps = {
   playback?: { currentTime: number; duration: number; isPlaying: boolean };
   queueSource?: string;
   showLyrics?: boolean;
+  lyricsMissingNotice?: boolean;
   onShowLyrics?: (show: boolean) => void;
   lyrics?: LyricLine[];
   isLoadingLyrics?: boolean;
@@ -168,6 +169,7 @@ export function NoirNowPlayingView({
   playback = { currentTime: 0, duration: 0, isPlaying: false },
   queueSource,
   showLyrics = false,
+  lyricsMissingNotice = false,
   onShowLyrics,
   lyrics = [],
   isLoadingLyrics = false,
@@ -373,9 +375,11 @@ export function NoirNowPlayingView({
       </motion.div>
 
       <div className="noir-now-playing-stage">
-        {/* Lyrics mode follows the toggle, not the data: a song change mid-lyrics shows the
-            skeleton / empty state in place instead of collapsing and re-opening the stage. */}
-        <div className={`noir-now-playing-stage-row${showLyrics ? ' has-lyrics' : ''}`}>
+        {/* Keep loading in place; a confirmed missing result gives one quiet notice before returning. */}
+        <div
+          className={`noir-now-playing-stage-row${showLyrics ? ' has-lyrics' : ''}${lyricsMissingNotice ? ' is-lyrics-returning' : ''}`}
+          style={{ '--np-return-duration': `${withReducedMotion(MOTION.lyricsReturn).duration}s` } as CSSProperties}
+        >
           <div className="noir-now-playing-identity">
             <motion.div
               layoutId={reduced ? undefined : 'np-cover'}
@@ -542,6 +546,8 @@ export function NoirNowPlayingView({
                 exit={
                   reduced
                     ? { opacity: 0 }
+                    : lyricsMissingNotice
+                    ? { opacity: 0, transition: withReducedMotion(MOTION.panel) }
                     : { opacity: 0, x: 12, transition: { duration: 0.24, ease: sheetEase } }
                 }
                 transition={{ duration: reduced ? 0.15 : 0.36, ease: sheetEase }}
@@ -551,6 +557,7 @@ export function NoirNowPlayingView({
                     lyrics={lyrics}
                     isLoading={isLoadingLyrics}
                     isSynced={isLyricsSynced}
+                    missingNotice={lyricsMissingNotice}
                     currentIndex={currentLyricIndex}
                     isPlaying={playback.isPlaying}
                     offset={lyricsOffset}

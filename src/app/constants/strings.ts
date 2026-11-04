@@ -354,6 +354,8 @@ export const strings = {
     show: 'Show lyrics',
     hide: 'Hide lyrics',
     unavailable: 'No lyrics for this song',
+    waiting: 'Lyrics will return when available',
+    turnOff: 'Turn off lyrics',
     instrumental: 'Instrumental',
   },
   error: {

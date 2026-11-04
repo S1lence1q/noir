@@ -41,6 +41,7 @@ type CompactPlayerBarProps = {
   /** Toggle up-next rail (opens NP if needed). */
   onToggleQueue?: () => void;
   lyricsOpen?: boolean;
+  lyricsPreferred?: boolean;
   lyricsAvailable?: boolean;
   onToggleLyrics?: () => void;
   onToggleFavorite?: () => void;
@@ -81,6 +82,7 @@ export function CompactPlayerBar({
   onExpand,
   onToggleQueue,
   lyricsOpen = false,
+  lyricsPreferred = false,
   lyricsAvailable = false,
   onToggleLyrics,
   onToggleFavorite,
@@ -509,12 +511,13 @@ export function CompactPlayerBar({
         <button
           type="button"
           onClick={() => onToggleLyrics?.()}
-          disabled={!lyricsAvailable && !lyricsOpen}
-          className={`noir-compact-queue${lyricsOpen ? ' noir-compact-queue--on' : ''}`}
-          aria-pressed={lyricsOpen}
-          aria-label={lyricsOpen ? strings.lyrics.hide : strings.lyrics.show}
+          disabled={!lyricsAvailable && !lyricsOpen && !lyricsPreferred}
+          className={`noir-compact-queue${lyricsOpen ? ' noir-compact-queue--on' : ''}${lyricsPreferred && !lyricsOpen && !lyricsAvailable ? ' noir-compact-lyrics--waiting' : ''}`}
+          data-fly-target="lyrics"
+          aria-pressed={lyricsPreferred || lyricsOpen}
+          aria-label={lyricsOpen ? strings.lyrics.hide : lyricsPreferred && !lyricsAvailable ? strings.lyrics.turnOff : strings.lyrics.show}
           data-tip={
-            lyricsOpen ? strings.lyrics.hide : lyricsAvailable ? strings.lyrics.show : strings.lyrics.unavailable
+            lyricsOpen ? strings.lyrics.hide : lyricsPreferred && !lyricsAvailable ? strings.lyrics.waiting : lyricsAvailable ? strings.lyrics.show : strings.lyrics.unavailable
           }
         >
           <Quote className="h-4 w-4 shrink-0" strokeWidth={1.75} />

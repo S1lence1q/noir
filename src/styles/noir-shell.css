@@ -355,6 +355,12 @@
   background: rgba(255, 255, 255, 0.11);
 }
 
+/* Lyrics remain chosen between available songs: a quiet outline, still interactive. */
+.noir-compact-lyrics--waiting {
+  color: rgba(255, 255, 255, 0.7);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
 .noir-compact-queue:disabled {
   opacity: 0.32;
   cursor: default;
@@ -1607,6 +1613,12 @@
 
 .noir-now-playing-stage-row.has-lyrics {
   gap: 56px;
+}
+
+.noir-now-playing-stage-row.is-lyrics-returning,
+.noir-now-playing-stage-row.is-lyrics-returning .noir-now-playing-identity,
+.noir-now-playing-stage-row.is-lyrics-returning .noir-now-playing-title {
+  transition-duration: var(--np-return-duration);
 }
 
 .noir-now-playing-stage-row.has-lyrics .noir-now-playing-identity {
@@ -6217,6 +6229,18 @@ button.noir-now-playing-source:hover {
   font-size: 14px;
   letter-spacing: -0.01em;
 }
+
+.noir-lyrics-handoff {
+  padding-top: calc(min(24vh, 220px) + 12px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 18px;
+  line-height: 26px;
+}
+
+.noir-lyrics-handoff svg { flex: none; }
 
 /* Palette: the old remote rows wait, dimmed, while a newer query runs; skeleton rows match the real ones. */
 .noir-search-palette-row[data-stale='true'],

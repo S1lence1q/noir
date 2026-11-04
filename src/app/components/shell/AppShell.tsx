@@ -22,6 +22,7 @@ type AppShellProps = {
   onExpandPlayer: () => void;
   onToggleQueue?: () => void;
   lyricsOpen?: boolean;
+  lyricsPreferred?: boolean;
   lyricsAvailable?: boolean;
   onToggleLyrics?: () => void;
   showCompactPlayer: boolean;
@@ -58,6 +59,7 @@ export function AppShell({
   onExpandPlayer,
   onToggleQueue,
   lyricsOpen = false,
+  lyricsPreferred = false,
   lyricsAvailable = false,
   onToggleLyrics,
   showCompactPlayer,
@@ -150,6 +152,7 @@ export function AppShell({
               onExpand={onExpandPlayer}
               onToggleQueue={onToggleQueue}
               lyricsOpen={lyricsOpen}
+              lyricsPreferred={lyricsPreferred}
               lyricsAvailable={lyricsAvailable}
               onToggleLyrics={onToggleLyrics}
               onToggleFavorite={onToggleFavorite}

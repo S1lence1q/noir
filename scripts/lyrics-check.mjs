@@ -20,20 +20,20 @@ view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1,
 view.setUint32(24, 8000, true); view.setUint32(28, 8000, true); view.setUint16(32, 1, true);
 view.setUint16(34, 8, true); str(36, 'data'); view.setUint32(40, size, true);
 const audio = new Blob([wave], { type: 'audio/wav' });
-const titles = ['Lyrics check synced', 'Lyrics check plain', 'Lyrics check none', 'Lyrics check synced again'];
+const titles = ['Lyrics check synced', 'Lyrics check plain', 'Lyrics check none', 'Lyrics check none again', 'Lyrics check synced again'];
 const tracks = [];
 for (let i = 0; i < titles.length; i++) {
   const id = `local_lyrics_check_${i}`;
   await saveLocalTrack(id, audio);
   const title = titles[i];
   const artist = 'Noir test';
-  const color = ['#1f3fbf', '#2f7a3e', '#e9b21c', '#e85002'][i];
+  const color = ['#1f3fbf', '#2f7a3e', '#e9b21c', '#e85002', '#e07a9a'][i];
   const thumbnail = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="300" height="300" fill="${color}"/><circle cx="150" cy="150" r="80" fill="none" stroke="white" stroke-width="14"/></svg>`)}`;
   tracks.push({ id, title, artist, thumbnail, videoId: '', audioUrl: URL.createObjectURL(audio), favoritedAt: Date.now() - i * 1000 });
-  const synced = i === 0 || i === 3;
-  const lyrics = Array.from({ length: i === 2 ? 0 : synced ? 60 : 8 }, (_, line) => ({
+  const synced = i === 0 || i === 4;
+  const lyrics = Array.from({ length: i === 2 || i === 3 ? 0 : synced ? 60 : 8 }, (_, line) => ({
     time: synced ? line * 5 : 0,
-    text: `${synced ? 'Timed' : 'Plain'} test line ${line + 1}${i === 3 ? ' again' : ''}`,
+    text: `${synced ? 'Timed' : 'Plain'} test line ${line + 1}${i === 4 ? ' again' : ''}`,
   }));
   const slug = `${title}_${artist}`.toLowerCase().replace(/[^a-z0-9]/g, '_');
   localStorage.setItem(`noir_custom_lyrics_${slug}`, JSON.stringify({ lyrics, isSynced: synced, rawText: '' }));
@@ -73,6 +73,9 @@ capture.onclick = () => {
       plain: scroller?.querySelectorAll('.noir-lyrics-plain').length ?? 0,
       none: !!scroller?.querySelector('.noir-lyrics-none'),
       loading: !!scroller?.querySelector('.noir-lyrics-skeleton'),
+      notice: !!scroller?.querySelector('.noir-lyrics-handoff'),
+      stageActive: !!document.querySelector('.noir-now-playing-stage-row.has-lyrics'),
+      waiting: !!document.querySelector('.noir-compact-lyrics--waiting'),
       art: art ? { x: art.x, y: art.y, width: art.width, height: art.height } : null,
       plainTop: plain && scroller ? plain.getBoundingClientRect().top - scroller.getBoundingClientRect().top : null,
     });
@@ -86,6 +89,9 @@ capture.onclick = () => {
       stageMissingFrames: frames.filter(f => !f.stage).length,
       coverRange: { x: range('x'), y: range('y'), width: range('width'), height: range('height') },
       states: [...new Set(frames.map(f => f.loading ? 'loading' : f.none ? 'none' : f.plain ? 'plain' : f.synced ? 'synced' : 'blank'))],
+      noticeFrom: frames.find(f => f.notice)?.t,
+      noticeUntil: frames.filter(f => f.notice).at(-1)?.t,
+      returnStartedAt: frames.find(f => !f.stageActive)?.t,
     }, null, 1);
     output.dataset.frames = JSON.stringify(frames);
     capture.disabled = false;

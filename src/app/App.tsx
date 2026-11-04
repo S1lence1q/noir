@@ -47,6 +47,7 @@ import { useSearchLogic } from './hooks/useSearchLogic';
 import { useNavigationHistory } from './hooks/useNavigationHistory';
 import { useListeningRecorder } from './hooks/useListeningRecorder';
 import { useLyrics, prefetchLyrics } from './hooks/useLyrics';
+import { useLyricsPresentation } from './hooks/useLyricsPresentation';
 import { LandingPage } from './components/LandingPage';
 import type { PlaybackSongData } from './types/playback';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -276,10 +277,6 @@ export default function App() {
     if (next) prefetchLyrics(next.title, next.artist);
   }, [songData?.id, songData?.title, queue]);
 
-  // The listener owns the stage, including while a new song loads or has no lyrics.
-  // Keep the column's quiet empty state visible instead of moving the cover on every missing result.
-  const lyricsActive = showLyrics;
-
   const [sidePanelOpen, setSidePanelOpen] = useState(() => {
     try {
       return localStorage.getItem('noir_np_side_panel') !== '0';
@@ -314,7 +311,12 @@ export default function App() {
 
   const toggleLyrics = () => {
     if (!songData) return;
-    const next = !lyricsActive;
+    if (showLyrics && !nowPlayingOpen && lyrics.length > 0) {
+      if (!canHoldLyricsAndQueue()) setSidePanelOpen(false);
+      setNowPlayingOpen(true);
+      return;
+    }
+    const next = !showLyrics;
     if (next && lyrics.length === 0) return;
     if (next) {
       if (!canHoldLyricsAndQueue()) setSidePanelOpen(false);
@@ -334,6 +336,13 @@ export default function App() {
   /** A tapped song whose stream is still resolving: the bar shows it at once (loading) instead of
    *  holding the previous song until the network answers. */
   const [pendingSong, setPendingSong] = useState<SearchResult | null>(null);
+  const { active: lyricsActive, missingNotice: lyricsMissingNotice } = useLyricsPresentation({
+    songKey: `${songData?.title ?? ''}::${songData?.artist ?? ''}::${songData?.videoId ?? ''}`,
+    preferred: showLyrics,
+    hasLyrics: lyrics.length > 0,
+    loading: isLoadingLyrics || !!pendingSong,
+    visible: nowPlayingOpen,
+  });
   useEffect(() => {
     setPendingSong(null);
   }, [songData?.id]);
@@ -1784,6 +1793,7 @@ export default function App() {
             }}
             onToggleQueue={toggleQueueRail}
             lyricsOpen={nowPlayingOpen && lyricsActive}
+            lyricsPreferred={showLyrics}
             lyricsAvailable={lyrics.length > 0}
             onToggleLyrics={toggleLyrics}
             showCompactPlayer
@@ -1873,6 +1883,7 @@ export default function App() {
                     isPlaying: isMiniPlaying,
                   }}
                   showLyrics={lyricsActive}
+                  lyricsMissingNotice={lyricsMissingNotice}
                   onShowLyrics={setShowLyrics}
                   // The new title shows while its stream is still being found; the lyrics held belong to the old song.
                   lyrics={pendingSong ? [] : lyrics}

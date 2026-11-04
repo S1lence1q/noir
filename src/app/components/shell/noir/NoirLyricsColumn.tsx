@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { LyricLine } from '../../../types';
-import { prefersReducedMotion } from '../../../utils/motionPresets';
+import { motion } from 'motion/react';
+import { Quote } from 'lucide-react';
+import { MOTION, prefersReducedMotion, withReducedMotion } from '../../../utils/motionPresets';
 import { strings } from '../../../constants/strings';
 import { useLyricsTimingControls } from '../../../utils/lyricsTiming';
 
@@ -8,6 +10,7 @@ export type NoirLyricsColumnProps = {
   lyrics: LyricLine[];
   isLoading: boolean;
   isSynced: boolean;
+  missingNotice?: boolean;
   currentIndex: number;
   /** Paused playback holds the breathing dots mid-breath. */
   isPlaying?: boolean;
@@ -31,6 +34,7 @@ export function NoirLyricsColumn({
   lyrics,
   isLoading,
   isSynced,
+  missingNotice = false,
   currentIndex,
   isPlaying = true,
   onSeek = seekViaShell,
@@ -125,7 +129,7 @@ export function NoirLyricsColumn({
       onPointerDown={showTiming ? wakeTiming : undefined}
     >
       <div ref={scrollRef} className="noir-lyrics-scroll relative min-h-0 flex-1 overflow-y-auto scrollbar-none px-2 pb-8">
-        {isLoading || showSkeleton ? (
+        {isLoading || (showSkeleton && !missingNotice) ? (
           showSkeleton ? (
             // Exact-shape skeleton: bars on the line rhythm, so lyrics land where the bars were.
             <div className="noir-lyrics-skeleton noir-lyrics-enter pt-[min(24vh,220px)]" role="status" aria-label={strings.lyrics.loading}>
@@ -134,6 +138,13 @@ export function NoirLyricsColumn({
               ))}
             </div>
           ) : null
+        ) : lyrics.length === 0 && missingNotice ? (
+          <div className="noir-lyrics-handoff" role="status">
+            <Quote data-lyrics-return-origin width={22} height={22} strokeWidth={1.75} aria-hidden />
+            <motion.span initial={reduced ? false : { opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} transition={withReducedMotion(MOTION.panel)}>
+              {strings.lyrics.unavailable}
+            </motion.span>
+          </div>
         ) : lyrics.length === 0 ? (
           // One quiet line instead of an empty column (an empty column reads as broken).
           <p
