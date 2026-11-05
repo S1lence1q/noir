@@ -1,4 +1,4 @@
-import { useRef, useCallback } from 'react';
+import { useRef, useCallback, useEffect } from 'react';
 
 interface FadeVolumeOptions {
   volumeRef: React.MutableRefObject<number>;
@@ -17,13 +17,38 @@ export function useFadeVolume({
   const faderAnimationRef = useRef<number | null>(null);
   const fadeResolveRef = useRef<(() => void) | null>(null);
   const isFadingOutRef = useRef(false);
+  const fadeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const tickRef = useRef<(() => void) | null>(null);
+
+  const cancelScheduledTick = useCallback(() => {
+    if (faderAnimationRef.current !== null) {
+      cancelAnimationFrame(faderAnimationRef.current);
+      faderAnimationRef.current = null;
+    }
+    if (fadeTimerRef.current !== null) {
+      clearTimeout(fadeTimerRef.current);
+      fadeTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    // RAF stops in hidden tabs. Switch clocks immediately, including mid-fade.
+    const onVisibility = () => tickRef.current?.();
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      cancelScheduledTick();
+      tickRef.current = null;
+      const resolve = fadeResolveRef.current;
+      fadeResolveRef.current = null;
+      resolve?.();
+    };
+  }, [cancelScheduledTick]);
 
   const fadeVolume = useCallback((target: number, duration: number): Promise<void> => {
     return new Promise((resolve) => {
-      if (faderAnimationRef.current) {
-        cancelAnimationFrame(faderAnimationRef.current);
-        faderAnimationRef.current = null;
-      }
+      cancelScheduledTick();
+      tickRef.current = null;
 
       if (fadeResolveRef.current) {
         fadeResolveRef.current();
@@ -33,9 +58,11 @@ export function useFadeVolume({
       const startValue = faderRef.current;
       const startTime = performance.now();
 
-      const run = (now: number) => {
-        const elapsed = now - startTime;
-        const progress = Math.min(elapsed / duration, 1);
+      const run = () => {
+        cancelScheduledTick();
+        const elapsed = performance.now() - startTime;
+        // Use elapsed time, so a throttled timer still reaches the final gain.
+        const progress = duration > 0 ? Math.min(elapsed / duration, 1) : 1;
         
         // Equal-Power Trigonometric Crossfade Curves (Constant perceived loudness)
         const isFadingIn = target > startValue;
@@ -61,18 +88,23 @@ export function useFadeVolume({
         }
 
         if (progress < 1) {
-          faderAnimationRef.current = requestAnimationFrame(run);
+          if (document.visibilityState === 'hidden') {
+            fadeTimerRef.current = setTimeout(run, 50);
+          } else {
+            faderAnimationRef.current = requestAnimationFrame(run);
+          }
         } else {
           faderRef.current = target;
-          faderAnimationRef.current = null;
+          tickRef.current = null;
           fadeResolveRef.current = null;
           resolve();
         }
       };
 
-      faderAnimationRef.current = requestAnimationFrame(run);
+      tickRef.current = run;
+      run();
     });
-  }, [volumeRef, ytPlayerRef, audioRef, isYouTubeRef]);
+  }, [volumeRef, ytPlayerRef, audioRef, isYouTubeRef, cancelScheduledTick]);
 
   return {
     fadeVolume,

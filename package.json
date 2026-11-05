@@ -9,6 +9,7 @@
   "scripts": {
     "prefetch:charts": "node scripts/prefetch-charts.mjs",
     "test:charts": "node --test scripts/prefetch-charts.test.mjs",
+    "test:playback": "node --test scripts/fade-volume.test.mjs",
     "build": "npm run prefetch:charts && vite build",
     "dev": "vite",
     "typecheck": "tsc --noEmit",

@@ -127,8 +127,8 @@ export function usePlaybackCore({
   }, []);
 
   /**
-   * Background tabs freeze JS (Arc) — timers + YT ENDED then flush together on focus and
-   * double-advance (skip). Also never re-read a frozen YT clock to decide whether to advance.
+   * Background callbacks can be delayed and flush together on focus. Claim advances
+   * once to avoid skips, and do not rely on a potentially stale YouTube clock.
    */
   const scheduleEndWatch = useCallback((current: number, dur: number) => {
     if (endWatchTimerRef.current != null) {
