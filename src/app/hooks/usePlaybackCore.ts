@@ -63,6 +63,7 @@ export function usePlaybackCore({
   const isTransitioningRef = useRef(false);
   const isCrossfadingRef = useRef(false);
   const crossfadeRunIdRef = useRef(0);
+  const backgroundHandoffRef = useRef<(() => boolean) | null>(null);
   /** Until a freshly picked song reports PLAYING, the engine's own PAUSED events (from loading) are not the user pausing. */
   const awaitingPlayUntilRef = useRef(0);
   const ytPlayResolveRef = useRef<(() => void) | null>(null);
@@ -141,7 +142,14 @@ export function usePlaybackCore({
 
     const saved = localStorage.getItem('noir_crossfade_duration');
     const crossfadeWindow = saved !== null ? parseFloat(saved) : 3.0;
-    const canCrossfade = crossfadeWindow > 0 && queueLengthRef.current >= 2;
+    const q = queueRef.current;
+    const key = getPlaybackSongKey(songDataRef.current);
+    const index = q.findIndex(item => getPlaybackSongKey(item) === key);
+    const nextSong = q[((index >= 0 ? index : activeQueueIndexRef.current) + 1) % q.length];
+    // A second YouTube iframe may defer its first playback while hidden. Keep
+    // using the audible engine and the normal ended/next path in that case.
+    const hiddenYouTube = document.visibilityState === 'hidden' && !!nextSong?.videoId;
+    const canCrossfade = crossfadeWindow > 0 && queueLengthRef.current >= 2 && !hiddenYouTube;
     const lead = canCrossfade ? crossfadeWindow : 0.25;
     const remainingSec = Math.max(0.05, dur - lead - current);
     const token = ++endWatchTokenRef.current;
@@ -236,6 +244,7 @@ export function usePlaybackCore({
     if (isCrossfadingRef.current) {
       isCrossfadingRef.current = false;
       crossfadeRunIdRef.current += 1; // invalidates the running crossfade
+      backgroundHandoffRef.current = null;
       
       const inactiveEngine = activeEngineRef.current === 'A' ? 'B' : 'A';
       const oldAudio = inactiveEngine === 'A' ? audioRefA.current : audioRefB.current;
@@ -452,7 +461,7 @@ export function usePlaybackCore({
     []
   );
 
-  const loadSongIntoEngine = useCallback(async (engineId: 'A' | 'B', song: PlaybackSongData, playImmediately: boolean) => {
+  const loadSongIntoEngine = useCallback(async (engineId: 'A' | 'B', song: PlaybackSongData, playImmediately: boolean, cancelled: () => boolean = () => false) => {
     const isYT = !!song.videoId;
     const isEngineA = engineId === 'A';
     
@@ -473,6 +482,7 @@ export function usePlaybackCore({
       }
       
       const ytPlayer = await getOrInitYTPlayer(engineId);
+      if (cancelled()) return;
       
       if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
         fader.current = 0;
@@ -510,6 +520,7 @@ export function usePlaybackCore({
         
         initAnalyzer(audioEl, sourceRef);
         await resumeGlobalAudioContext();
+        if (cancelled()) return;
         
         if (playImmediately) {
           try {
@@ -844,7 +855,6 @@ export function usePlaybackCore({
     const q = queueRef.current;
     const activeSong = songDataRef.current;
     const activeKey = getPlaybackSongKey(activeSong);
-    if (!claimAdvanceFrom(activeKey)) return;
 
     let currentIndex = activeKey
       ? q.findIndex((item) => getPlaybackSongKey(item) === activeKey)
@@ -854,6 +864,11 @@ export function usePlaybackCore({
     }
     const nextIndex = currentIndex >= q.length - 1 ? 0 : currentIndex + 1;
     const nextSong = q[nextIndex];
+
+    // Keep the original engine for background YouTube playback. Selecting early
+    // would change the title while a new iframe remains stuck at buffering/0:00.
+    if (document.visibilityState === 'hidden' && nextSong?.videoId) return;
+    if (!claimAdvanceFrom(activeKey)) return;
 
     if (!nextSong) {
       advanceInFlightRef.current = false;
@@ -879,6 +894,31 @@ export function usePlaybackCore({
     isCrossfadingRef.current = true;
     const runId = ++crossfadeRunIdRef.current;
     const cancelled = () => crossfadeRunIdRef.current !== runId;
+    // If the incoming video cannot start, keep the already-audible engine.
+    // This also handles hiding the tab while a foreground crossfade is loading.
+    const handoffToActiveEngine = () => {
+      if (cancelled() || !resolvedSong.videoId) return false;
+      const engine = activeEngineRef.current;
+      const incoming = engine === 'A' ? ytPlayerRefB.current : ytPlayerRefA.current;
+      if (incoming?.getPlayerState?.() === window.YT?.PlayerState?.PLAYING) return false;
+      const incomingFade = engine === 'A' ? fadeVolumeB : fadeVolumeA;
+      void incomingFade(0, 0);
+      abortActiveCrossfade();
+      clearEndWatch();
+      advanceInFlightRef.current = false;
+      isTransitioningRef.current = true;
+      awaitingPlayUntilRef.current = Date.now() + 8000;
+      setCurrentTime(0);
+      setDuration(0);
+      const superseded = () => !isPlayingRef.current || getPlaybackSongKey(songDataRef.current) !== nextSongKey;
+      const activeFade = engine === 'A' ? fadeVolumeA : fadeVolumeB;
+      void activeFade(0, 150).then(async () => {
+        if (superseded()) return;
+        await loadSongIntoEngine(engine, resolvedSong, true, superseded);
+      });
+      return true;
+    };
+    backgroundHandoffRef.current = resolvedSong.videoId ? handoffToActiveEngine : null;
     activeQueueIndexRef.current = nextIndex;
     setCurrentTime(0);
     setDuration(0);
@@ -894,8 +934,9 @@ export function usePlaybackCore({
       }
 
       // Cue on inactive engine at vol 0 — crossfade curves control both engines
-      await loadSongIntoEngine(nextEngine, resolvedSong, false);
+      await loadSongIntoEngine(nextEngine, resolvedSong, false, cancelled);
       if (cancelled()) return;
+      if (document.visibilityState === 'hidden' && handoffToActiveEngine()) return;
 
       // Set up a promise to wait until the next engine actually starts playing (to avoid silence during buffering)
       let playPromise = Promise.resolve();
@@ -941,6 +982,9 @@ export function usePlaybackCore({
       // Wait until the next engine starts making sound/playing before blending
       await playPromise;
       if (cancelled()) return;
+      // The safety timeout is not evidence of playback. Do not fade out the old
+      // player and commit a video that is still stuck at buffering/0:00.
+      if (handoffToActiveEngine()) return;
 
       const activeFadeOut = activeEngineRef.current === 'A' ? fadeVolumeA : fadeVolumeB;
       const inactiveFadeIn = activeEngineRef.current === 'A' ? fadeVolumeB : fadeVolumeA;
@@ -971,8 +1015,11 @@ export function usePlaybackCore({
     } catch (err) {
       console.error('Crossfade failed:', err);
     } finally {
-      if (!cancelled()) isCrossfadingRef.current = false;
-      advanceInFlightRef.current = false;
+      if (!cancelled()) {
+        isCrossfadingRef.current = false;
+        backgroundHandoffRef.current = null;
+        advanceInFlightRef.current = false;
+      }
     }
   }, [
     loadSongIntoEngine,
@@ -980,6 +1027,8 @@ export function usePlaybackCore({
     fadeVolumeA,
     fadeVolumeB,
     claimAdvanceFrom,
+    abortActiveCrossfade,
+    clearEndWatch,
   ]);
 
   useEffect(() => {
@@ -1229,8 +1278,8 @@ export function usePlaybackCore({
     };
   }, [isPlaying, checkCrossfade, clearEndWatch]);
 
-  // Arm a wall-clock advance when the tab hides (Arc freezes intervals). On show, collapse
-  // deferred ENDED + timer flush into a single claimAdvanceFrom.
+  // Arm a wall-clock advance while hidden. On show, collapse delayed ENDED and
+  // timer callbacks into a single claimAdvanceFrom.
   useEffect(() => {
     const YT_ENDED = 0;
     const YT_PAUSED = 2;
@@ -1334,7 +1383,11 @@ export function usePlaybackCore({
 
     const onVisibility = () => {
       if (document.visibilityState === 'hidden') {
-        if (!isPlayingRef.current || isCrossfadingRef.current) return;
+        if (!isPlayingRef.current) return;
+        if (isCrossfadingRef.current) {
+          backgroundHandoffRef.current?.();
+          return;
+        }
         // Prefer last known UI clock — YT getCurrentTime is often frozen/wrong while hiding.
         const current = currentTimeRef.current;
         const dur = durationRef.current;
@@ -1447,6 +1500,9 @@ export function usePlaybackCore({
   // Cleanup active animations on unmount
   useEffect(() => {
     return () => {
+      isPlayingRef.current = false;
+      crossfadeRunIdRef.current += 1;
+      backgroundHandoffRef.current = null;
       clearEndWatch();
       if (faderAnimationRefA.current) cancelAnimationFrame(faderAnimationRefA.current);
       if (faderAnimationRefB.current) cancelAnimationFrame(faderAnimationRefB.current);

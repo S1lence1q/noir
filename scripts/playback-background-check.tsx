@@ -1,11 +1,11 @@
-/** Real playback hook, actual audio/YouTube, actual tab visibility; no RAF/timer mocking. */
+/** Real playback hook + actual audio/YouTube. Explicit RAF simulation is optional. */
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { usePlaybackCore } from '../src/app/hooks/usePlaybackCore';
 import type { PlaybackSongData } from '../src/app/types/playback';
 
 localStorage.setItem('noir_player_volume','25');
-localStorage.setItem('noir_crossfade_duration','1.5');
+localStorage.setItem('noir_crossfade_duration',new URLSearchParams(location.search).has('hold-incoming')?'6':'1.5');
 function wave(frequency:number) {
   const rate=8000, length=rate*10;
   const bytes=new ArrayBuffer(44+length*2); const v=new DataView(bytes);
@@ -34,7 +34,7 @@ function Player({mode,run}:{mode:'local'|'youtube';run:string}) {
       const c=latest.current;
       const audio=(element:HTMLAudioElement|null)=>element?{time:element.currentTime,ended:element.ended,paused:element.paused,volume:element.volume}:null;
       const yt=(engine:string)=>{const player=window.YT?.get?.(`yt-player-container-${engine}`);return player?{state:player.getPlayerState(),time:player.getCurrentTime(),volume:player.getVolume(),muted:player.isMuted()}:null;};
-      const data={run,event,t:Date.now(),visibility:document.visibilityState,nativeVisibility:realVisibility.call(document),simulated,focused:document.hasFocus(),selected:selected.current,history:history.current.slice(),engine:c.activeEngine,crossfading:c.isCrossfadingRef.current,playing:c.isPlaying,time:c.currentTime,duration:c.duration,rafSinceLast:raf-lastRaf,YTA:yt('A'),YTB:yt('B'),A:audio(c.audioRefA.current),B:audio(c.audioRefB.current)};
+      const data={run,event,holdIncoming:new URLSearchParams(location.search).has('hold-incoming'),crossfadeSeconds:Number(localStorage.getItem('noir_crossfade_duration')),t:Date.now(),visibility:document.visibilityState,nativeVisibility:realVisibility.call(document),simulated,focused:document.hasFocus(),selected:selected.current,history:history.current.slice(),engine:c.activeEngine,crossfading:c.isCrossfadingRef.current,playing:c.isPlaying,time:c.currentTime,duration:c.duration,rafSinceLast:raf-lastRaf,YTA:yt('A'),YTB:yt('B'),A:audio(c.audioRefA.current),B:audio(c.audioRefB.current)};
       lastRaf=raf;
       document.getElementById('trace')!.textContent=JSON.stringify(data,null,2);
       void fetch('/__playback-check/log',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),keepalive:true});
@@ -43,11 +43,23 @@ function Player({mode,run}:{mode:'local'|'youtube';run:string}) {
     const timer=setInterval(()=>log('tick'),1000);log('start');
     return()=>{cancelAnimationFrame(frame);clearInterval(timer);document.removeEventListener('visibilitychange',visibility);};
   },[run]);
+  useEffect(()=>{
+    if(mode!=='youtube'||!new URLSearchParams(location.search).has('hold-incoming'))return;
+    const timer=setInterval(()=>{
+      const player=window.YT?.get?.('yt-player-container-B');
+      if(!player)return;
+      player.loadVideoById=()=>{};player.playVideo=()=>{};
+      clearInterval(timer);
+    },50);
+    return()=>clearInterval(timer);
+  },[mode]);
   const sought=useRef(new Set<string>());
   useEffect(()=>{
-    if(mode!=='youtube')return;
+    if(mode!=='youtube'||new URLSearchParams(location.search).has('hold-incoming'))return;
     const timer=setInterval(()=>{
-      const c=latest.current;const key=`${selected.current}:${c.activeEngine}`;
+      const c=latest.current;const key=`${history.current.length}:${selected.current}:${c.activeEngine}`;
+      const player=window.YT?.get?.(`yt-player-container-${c.activeEngine}`);
+      if(player?.getVideoData?.().video_id!==queue[selected.current].videoId || Math.abs(c.duration-(player?.getDuration?.() || 0))>0.1)return;
       if(c.isPlaying&&!c.isCrossfadingRef.current&&c.duration>12&&!sought.current.has(key)){
         sought.current.add(key);c.seekToAbsoluteTime(c.duration-8);
       }
@@ -58,6 +70,7 @@ function Player({mode,run}:{mode:'local'|'youtube';run:string}) {
     <h2>{queue[index].title}</h2><p>Run: {run}</p>
     <button onClick={()=>core.togglePlayPause()}>{core.isPlaying?'Pause':'Play'}</button>{' '}
     <button onClick={()=>core.handleNextSong()}>Next</button>{' '}
+    <button onClick={()=>core.seekToAbsoluteTime(Math.max(0,core.duration-3))}>Start transition now</button>{' '}
     <a href="/scripts/playback-background-other.html" target="_blank">Open another tab</a>
     <audio ref={core.audioRefA} onLoadedMetadata={e=>{if(core.activeEngine==='A')core.setDuration(e.currentTarget.duration);}}/>
     <audio ref={core.audioRefB} onLoadedMetadata={e=>{if(core.activeEngine==='B')core.setDuration(e.currentTarget.duration);}}/>
@@ -87,8 +100,9 @@ function Check(){
   const [hidden,setHidden]=useState(false);
   return <main style={{font:'16px system-ui',padding:32}}><h1>Background queue playback</h1>
     <button onClick={()=>setTest({mode:'local',run:`local-${Date.now()}`})}>Start local queue</button>{' '}
-    <button onClick={()=>setTest({mode:'youtube',run:`youtube-${Date.now()}`})}>Start YouTube queue</button>{' '}
+    <button autoFocus onClick={()=>setTest({mode:'youtube',run:`youtube-${Date.now()}`})}>Start YouTube queue</button>{' '}
     <button onClick={()=>{simulateBackground(!hidden);setHidden(!hidden);}}>{hidden?'Resume animation frames':'Simulate hidden tab (block RAF)'}</button>
+    {new URLSearchParams(location.search).has('hold-incoming')&&<p>TEST: incoming engine B is deliberately held before playback.</p>}
     <p>{hidden?'SIMULATION: visibility overridden; animation frames blocked.':'Real visibility and animation frames.'}</p>
     {test&&<Player key={test.run} {...test}/>}</main>;
 }
