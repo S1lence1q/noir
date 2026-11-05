@@ -1,19 +1,27 @@
 # POLISH — the single punch list
 
-> **Type:** State + Rules · **Status:** Current (kept true on every fix) · **Reviewed:** restart plan 2026-11-03; earlier audits retain their original dates
+> **Type:** State + Rules · **Status:** Current (kept true on every fix) · **Reviewed:** active priority 2026-11-05; earlier audits retain their original dates
 
-*Owner: Opus (creative direction). Last updated: 2026-11-03.*
+*Owner: Opus (creative direction). Last updated: 2026-11-05.*
 Single source of truth for "not done yet". Tickets are for features; this is for finish.
 Severity: 🔴 broken · 🟡 feels off · ⚪ finish. Check a box only when the surface meets the Definition of Done.
 
 ## Next up
-**Now: The revised lyrics return is implemented and verified locally ([009](./decisions/009-lyrics-return.md)), with a recorded preview. Lyrics/portrait/return changes are not pushed. Search verification is next.**
+**One active task: restore reliable background queue playback.** User report (2026-11-05): the next song does not start while another browser tab is focused; returning to Noir immediately resumes it.
+
+Work in small steps: reproduce the failure first, identify its cause, implement the smallest effective correction, then verify in a genuinely unfocused browser tab. Existing background watchdogs and animation-frame volume fades are investigation leads, not a confirmed diagnosis. Success: several queued songs advance automatically while the user stays in another tab, with no duplicate skips on return. Report any remaining limitation honestly. Do not begin another feature during this task.
+
+After each completed item, give the user one brief result and one proposed next step; let them choose when to continue. The user wants a manageable pace, not a large roadmap.
+
+**Ideas kept for later, not scheduled:** Spotify playlist/likes import; a better local music library with folder import/access and possible refresh. These are useful features, not Noir's entire identity. Background reliability comes first. Broader product direction remains a discussion; no new feature scope is approved here.
+
+The remaining search/motion/Follow/queue UI verification below is deferred. The lyrics/portrait/return changes are verified locally and not pushed.
 
 ### Restart plan 2026-11-03
 
 1. **Done — project folder renamed to `Noir`.** This session is running from the renamed folder; Git is intact. Noir is its own product; the old folder name is historical.
 2. **Done — Discover charts restored and verified on live (2026-11-03).** Root cause confirmed in [the production deploy on 2026-10-18](https://github.com/S1lence1q/noir/actions/runs/39133568762): five Apple requests timed out; only AU/GB/DE/JP/FR were uploaded, leaving DK/US/CA/NO/SE missing. The script accepted that incomplete build. Fixed: bounded concurrency, five attempts per region (30-second timeout), validated last-known-good fallback and a complete ten-region deployment gate. The first two rollout attempts were correctly blocked at 8/10 and 9/10, prompting the larger retry budget. [The successful production deploy](https://github.com/S1lence1q/noir/actions/runs/41621944336) runs commit `71f14628`; eight tests, typecheck and build passed, with fresh Apple feeds for all ten regions. Live check: all ten chart URLs return HTTP 200 and validate as 20 tracks; visible browser shows DK + Global cards and both 20-song detail pages, no chart warnings. Screenshot: `motion-out/charts/live-discover.jpg` (local, Git-ignored). The daily workflow is active; schedule, deployment gate and the 60-day GitHub inactivity limitation are documented in [CHARTS.md](./CHARTS.md). Existing Vite large-chunk warning remains.
-3. **In progress — verify the final 2026-10-06 changes in the browser.** Lyrics transitions and artist portraits are verified locally (follow-ups below, not deployed); search loading is next. Focus on lyrics transitions, artist portraits, search loading, song-change motion, Follow/Save and queue insertion. Fix reproducible issues and reconcile the older open items below with the current app.
+3. **Deferred behind background playback — verify the final 2026-10-06 changes in the browser.** Lyrics transitions and artist portraits are verified locally (follow-ups below, not deployed); search loading is the next item within this deferred pass. Focus on lyrics transitions, artist portraits, search loading, song-change motion, Follow/Save and queue insertion. Fix reproducible issues and reconcile the older open items below with the current app.
 
 The six-point "Plan 2026-10-06" below records implemented work and verification gaps, rather than six untouched tasks. Mobile support and expanding lyrics coverage remain outside this restart plan.
 
