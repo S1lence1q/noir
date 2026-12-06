@@ -26,7 +26,7 @@ Repeatable harness: `node scripts/playback-background-server.mjs` → `http://12
 
 After each completed item, give the user one brief result and one proposed next step; let them choose when to continue. The user wants a manageable pace, not a large roadmap.
 
-**Ideas kept for later, not scheduled:** Spotify playlist/likes import; a better local music library with folder import/access and possible refresh. These are useful features, not Noir's entire identity. Background reliability comes first. Broader product direction remains a discussion; no new feature scope is approved here.
+**Direction 2026-12-07 (user):** Noir is far from done; the goal is to see how good it can get. Named gaps, in proposed order: (1) search is weak and artist profiles resolve to the wrong artist: identity is guessed from name text (YouTube channel names → first exact Deezer name → MusicBrainz by name), so namesakes win; proposed fix is a real catalog (Deezer ids) as the backbone of search and profiles, with YouTube only supplying the audio; (2) Spotify playlist/likes import, mapped onto that catalog; (3) icons feel mid. Pace stays one step at a time. Still parked: a better local music library with folder import.
 
 The remaining search/motion/Follow/queue UI verification below is deferred. The lyrics/portrait/return changes are verified locally and not pushed.
 
