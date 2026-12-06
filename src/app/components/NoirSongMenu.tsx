@@ -19,7 +19,12 @@ export type SongMenuActions = {
   onAddToQueue?: (track: SearchResult) => void;
   onStartRadio?: (track: SearchResult) => void;
   onToggleFavorite?: (track: SearchResult) => void;
-  onGoToArtist?: (artist: string, channelId?: string) => void;
+  onGoToArtist?: (
+    artist: string,
+    channelId?: string,
+    thumbnail?: string,
+    songTitle?: string
+  ) => void;
   onRemoveFromQueue?: (track: SearchResult) => (() => void) | void;
   onRemoveFromPlaylist?: (track: SearchResult) => void;
   onWrongVersion?: (track: SearchResult) => void;
@@ -335,7 +340,7 @@ export function NoirSongMenuHost({
         label={strings.songMenu.goToArtist}
         disabled={!actions.onGoToArtist}
         onClick={() => {
-          actions.onGoToArtist?.(track.artist, track.channelId);
+          actions.onGoToArtist?.(track.artist, track.channelId, undefined, track.title);
           close();
         }}
       />

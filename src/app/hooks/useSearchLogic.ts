@@ -29,6 +29,15 @@ import {
 import { artistPortraitUrl, hasRealArtwork } from '../utils/artwork';
 import '../services/musicGraph';
 
+/** Titles in the results credited to this artist: they prove which namesake the card means. */
+function evidenceFromResults(name: string, results: SearchResult[]): string[] {
+  const wanted = displayArtistName(name).toLowerCase();
+  return results
+    .filter((result) => displayArtistName(result.artist).toLowerCase() === wanted)
+    .map((result) => result.title)
+    .slice(0, 3);
+}
+
 function artistCardFromQuery(query: string, results: SearchResult[]): VerifiedArtist | null {
   if (!shouldShowArtistCard(query)) return null;
   const candidate = getArtistName(query, results);
@@ -39,6 +48,7 @@ function artistCardFromQuery(query: string, results: SearchResult[]): VerifiedAr
       thumbnail: handPicked || candidate.thumbnail,
       channelId: candidate.channelId,
       isTopic: candidate.isTopic,
+      evidenceTitles: evidenceFromResults(candidate.name, results),
     };
   }
   // Name-like query with no strong channel match — still offer a profile entry
@@ -237,11 +247,13 @@ export function useSearchLogic({
       }
 
       const handPicked = getHandPickedImage(candidate.name);
+      const evidenceTitles = evidenceFromResults(candidate.name, searchResults);
       setVerifiedArtist({
         name: candidate.name,
         thumbnail: handPicked || candidate.thumbnail,
         channelId: candidate.channelId,
         isTopic: candidate.isTopic,
+        evidenceTitles,
       });
 
       // Prefetch identity + Popular while the card is visible
@@ -249,6 +261,7 @@ export function useSearchLogic({
         name: candidate.name,
         channelId: candidate.channelId,
         isTopic: candidate.isTopic,
+        evidenceTitles,
       });
 
       setIsVerifyingArtist(true);
@@ -264,6 +277,7 @@ export function useSearchLogic({
               channelId: candidate.channelId,
               thumbnail: candidate.thumbnail,
               isTopic: candidate.isTopic,
+              evidenceTitles,
               skipChannelResolve: true,
             });
 
@@ -634,6 +648,7 @@ export function useSearchLogic({
         disambiguation: artistClean.disambiguation,
         country: artistClean.country,
         tags: artistClean.tags,
+        evidenceTitles: artistClean.evidenceTitles,
         skipChannelResolve: true,
       });
 
@@ -689,7 +704,9 @@ export function useSearchLogic({
   const handleViewArtistByName = async (
     artistName: string,
     channelId?: string,
-    thumbnail?: string
+    thumbnail?: string,
+    /** A song by this artist (the row or player it was opened from) — proves who they are. */
+    songTitle?: string
   ) => {
     const nameTrimmed = displayArtistName(artistName);
     const wasTopic = /\btopic\b/i.test(artistName);
@@ -697,6 +714,21 @@ export function useSearchLogic({
       noirToast({ text: strings.toast.invalidArtist });
       return;
     }
+    const playingByThisArtist =
+      !!songData?.artist &&
+      displayArtistName(songData.artist).toLowerCase() === nameTrimmed.toLowerCase();
+    const evidenceTitles = [songTitle, playingByThisArtist ? songData?.title : undefined].filter(
+      (title): title is string => !!title?.trim()
+    );
+    const withEvidence = (artist: VerifiedArtist): VerifiedArtist =>
+      evidenceTitles.length
+        ? {
+            ...artist,
+            evidenceTitles: [...evidenceTitles, ...(artist.evidenceTitles ?? [])].filter(
+              (title, index, all) => all.indexOf(title) === index
+            ),
+          }
+        : artist;
 
     // Compact bar / NP artist link while already on that profile — no-op.
     if (
@@ -707,31 +739,32 @@ export function useSearchLogic({
     }
 
     if (verifiedArtist && verifiedArtist.name.toLowerCase() === nameTrimmed.toLowerCase()) {
-      handleViewArtistProfile({ ...verifiedArtist, isTopic: verifiedArtist.isTopic || wasTopic });
+      handleViewArtistProfile(
+        withEvidence({ ...verifiedArtist, isTopic: verifiedArtist.isTopic || wasTopic })
+      );
       return;
     }
     const foundInRecent = recentArtists.find((a) => a.name.toLowerCase() === nameTrimmed.toLowerCase());
     if (foundInRecent) {
-      handleViewArtistProfile({
-        ...foundInRecent,
-        isTopic: foundInRecent.isTopic || wasTopic,
-        channelId: channelId || foundInRecent.channelId,
-        ...(artistPortraitUrl(thumbnail) ? { thumbnail: artistPortraitUrl(thumbnail)! } : {}),
-      });
+      handleViewArtistProfile(
+        withEvidence({
+          ...foundInRecent,
+          isTopic: foundInRecent.isTopic || wasTopic,
+          channelId: channelId || foundInRecent.channelId,
+          ...(artistPortraitUrl(thumbnail) ? { thumbnail: artistPortraitUrl(thumbnail)! } : {}),
+        })
+      );
       return;
     }
 
     const handPicked = getHandPickedImage(nameTrimmed);
     // Never borrow the currently playing track's art for a different artist — that painted
     // Thor Farlov's cover onto Danjoo (etc.) when opening from Discover.
-    const playingIsThisArtist =
-      !!songData?.artist &&
-      displayArtistName(songData.artist).toLowerCase() === nameTrimmed.toLowerCase() &&
-      hasRealArtwork(songData.artworkUrl);
+    const playingIsThisArtist = playingByThisArtist && hasRealArtwork(songData?.artworkUrl);
     const knownThumb =
       handPicked ||
       artistPortraitUrl(thumbnail) ||
-      (playingIsThisArtist ? artistPortraitUrl(songData.artworkUrl) : '') ||
+      (playingIsThisArtist ? artistPortraitUrl(songData?.artworkUrl) : '') ||
       '';
 
     const tempArtist: VerifiedArtist = {
@@ -741,7 +774,7 @@ export function useSearchLogic({
       isTopic: wasTopic,
     };
 
-    handleViewArtistProfile(tempArtist);
+    handleViewArtistProfile(withEvidence(tempArtist));
   };
 
   const handleSearch = async (overrideQuery?: string) => {
@@ -768,6 +801,7 @@ export function useSearchLogic({
           name: card.name,
           channelId: card.channelId,
           isTopic: card.isTopic,
+          evidenceTitles: card.evidenceTitles,
         });
       } else {
         setVerifiedArtist(null);
@@ -807,6 +841,7 @@ export function useSearchLogic({
           name: card.name,
           channelId: card.channelId,
           isTopic: card.isTopic,
+          evidenceTitles: card.evidenceTitles,
         });
       }
       setSearchResults(results);

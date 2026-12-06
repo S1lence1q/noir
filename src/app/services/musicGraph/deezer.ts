@@ -138,6 +138,96 @@ export async function searchDeezerArtists(artist: string, limit = 5): Promise<De
   return rankDeezerArtists(artist, response?.data ?? []).slice(0, Math.max(1, limit));
 }
 
+/** Song title folded for comparison: no brackets, versions, features or "Artist - " prefix. */
+function normalizeSongTitle(title: string, artist?: string): string {
+  const value = title
+    .replace(/\s*[([{][^)\]}]*[)\]}]/g, ' ')
+    .replace(/\s+-\s+(?:\d{4}\s+)?(?:remaster(?:ed)?|live|radio edit|single version|edit|mono|stereo)\b.*$/i, '');
+  const folded = normalizeName(value);
+  const artistFolded = artist ? normalizeName(artist) : '';
+  if (artistFolded && folded.startsWith(`${artistFolded} `)) {
+    return folded.slice(artistFolded.length + 1).trim();
+  }
+  return folded;
+}
+
+function titlesMatch(a: string, b: string): boolean {
+  if (!a || !b) return false;
+  if (a === b) return true;
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+  return short.length >= 4 && (long.startsWith(`${short} `) || long.endsWith(` ${short}`));
+}
+
+export type DeezerProvenArtist = { id: number; name: string; viaTitle: string };
+
+type DeezerTrackDetail = DeezerTrack & { contributors?: { id?: number; name?: string }[] };
+
+const provenCache = new Map<string, DeezerProvenArtist | null>();
+
+/**
+ * The Deezer artist behind one concrete song (decision 010): search "artist title", keep tracks
+ * whose title matches, and take the artist id whose name matches — the main artist or a credited
+ * contributor (features). Name alone never decides; the song does.
+ */
+export async function findDeezerArtistBySong(
+  artist: string,
+  title: string
+): Promise<DeezerProvenArtist | null> {
+  const wanted = normalizeName(artist);
+  const wantedTitle = normalizeSongTitle(title, artist);
+  if (!wanted || !wantedTitle) return null;
+  const key = `${wanted}|${wantedTitle}`;
+  if (provenCache.has(key)) return provenCache.get(key) ?? null;
+
+  const response = await deezerGet<{ data?: DeezerTrack[] }>(
+    `/search?q=${encodeURIComponent(`${cleanName(artist)} ${wantedTitle}`)}&limit=15`
+  );
+  if (!response) return null; // network failure: don't cache, try again next time
+  const sameSong = (response.data ?? []).filter(
+    (track) => track.title && titlesMatch(normalizeSongTitle(track.title), wantedTitle)
+  );
+
+  let proven: DeezerProvenArtist | null = null;
+  const main = sameSong.find(
+    (track) => track.artist?.id != null && normalizeName(track.artist.name ?? '') === wanted
+  );
+  if (main?.artist?.id != null) {
+    proven = { id: main.artist.id, name: main.artist.name ?? artist, viaTitle: main.title ?? title };
+  } else {
+    // Featured artist: the credit lives in the track's contributors, not in search results.
+    for (const track of sameSong.slice(0, 3)) {
+      if (track.id == null) continue;
+      const detail = await deezerGet<DeezerTrackDetail>(`/track/${track.id}`);
+      const credit = detail?.contributors?.find(
+        (person) => person.id != null && normalizeName(person.name ?? '') === wanted
+      );
+      if (credit?.id != null) {
+        proven = { id: credit.id, name: credit.name ?? artist, viaTitle: track.title ?? title };
+        break;
+      }
+    }
+  }
+  provenCache.set(key, proven);
+  return proven;
+}
+
+/** First song (of a few) that proves an artist id. */
+export async function proveDeezerArtist(
+  artist: string,
+  titles: string[]
+): Promise<DeezerProvenArtist | null> {
+  const unique = titles
+    .map((title) => title?.trim())
+    .filter((title): title is string => !!title)
+    .filter((title, index, all) => all.indexOf(title) === index)
+    .slice(0, 3);
+  for (const title of unique) {
+    const proven = await findDeezerArtistBySong(artist, title);
+    if (proven) return proven;
+  }
+  return null;
+}
+
 async function findArtist(artist: string, deezerId?: number): Promise<DeezerArtist | null> {
   if (deezerId != null && Number.isFinite(deezerId)) {
     const byId = await deezerGet<DeezerArtist>(`/artist/${deezerId}`);

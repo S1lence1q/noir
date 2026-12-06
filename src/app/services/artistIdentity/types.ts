@@ -26,6 +26,8 @@ export type ResolveArtistInput = {
   disambiguation?: string;
   country?: string;
   tags?: string[];
+  /** Titles of songs known to be by this artist; one of them proves the Deezer id (decision 010). */
+  evidenceTitles?: string[];
   /** Skip Topic-channel resolve (faster; use when prefetching Popular only). */
   skipChannelResolve?: boolean;
 };

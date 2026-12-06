@@ -36,6 +36,8 @@ export interface VerifiedArtist {
   tags?: string[];
   isTopic?: boolean;
   listeners?: number;
+  /** Songs known to be by this artist (the one playing, a search hit); they prove the identity. */
+  evidenceTitles?: string[];
 }
 export interface LyricLine {
   time: number;

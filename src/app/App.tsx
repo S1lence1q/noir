@@ -1219,15 +1219,20 @@ export default function App() {
     setSearchPaletteOpen(false);
     void searchLogic.handleViewArtistProfile(artist);
   };
-  const openArtistByName = (name: string, channelId?: string, thumbnail?: string) => {
+  const openArtistByName = (
+    name: string,
+    channelId?: string,
+    thumbnail?: string,
+    songTitle?: string
+  ) => {
     if (nowPlayingOpen) startNowPlayingHandoff();
     setNowPlayingOpen(false);
     setSearchPaletteOpen(false);
-    void searchLogic.handleViewArtistByName(name, channelId, thumbnail);
+    void searchLogic.handleViewArtistByName(name, channelId, thumbnail, songTitle);
   };
   const openArtistFromPlayer = () => {
     if (!songData?.artist) return;
-    openArtistByName(songData.artist, songData.channelId);
+    openArtistByName(songData.artist, songData.channelId, undefined, songData.title);
   };
 
   // Track search interactions to trigger guide variations
@@ -1392,7 +1397,7 @@ export default function App() {
     }
 
     if (queueSource === strings.artist.popular && songData?.artist) {
-      openArtistByName(songData.artist, songData.channelId);
+      openArtistByName(songData.artist, songData.channelId, undefined, songData.title);
       return;
     }
 

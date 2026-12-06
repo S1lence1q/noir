@@ -1,5 +1,9 @@
 import { getArtistInfo, getArtistImage } from '../musicGraph';
-import { getDeezerArtistPortraitById, searchDeezerArtists } from '../musicGraph/deezer';
+import {
+  getDeezerArtistPortraitById,
+  proveDeezerArtist,
+  searchDeezerArtists,
+} from '../musicGraph/deezer';
 import { artistPortraitUrl } from '../../utils/artwork';
 import { resolveTopicChannelId } from '../../utils/api/channelApi';
 import { getCachedIdentity, setCachedIdentity } from './identityCache';
@@ -37,8 +41,8 @@ function candidateFromDeezer(
  * Resolve a stable artist identity (IDs + confidence) without blocking on full discography.
  * Topic channel resolve is optional and timed — Popular can load without it.
  */
-export async function resolveArtistIdentity(input: ResolveArtistInput): Promise<ArtistIdentity> {
-  const rawName = input.name.trim();
+export async function resolveArtistIdentity(rawInput: ResolveArtistInput): Promise<ArtistIdentity> {
+  const rawName = rawInput.name.trim();
   const name = rawName
     .replace(/\s*-\s*Topic\s*$/i, '')
     .replace(/\s*VEVO\s*$/i, '')
@@ -47,6 +51,13 @@ export async function resolveArtistIdentity(input: ResolveArtistInput): Promise<
   if (!name) {
     return { canonicalName: '', confidence: 'low' };
   }
+
+  // Decision 010: a song we know is by this artist proves the Deezer id. Evidence beats a stored
+  // id (recent artists, earlier guesses), so one wrong guess can't stick to a namesake.
+  const proven = rawInput.evidenceTitles?.length
+    ? await proveDeezerArtist(name, rawInput.evidenceTitles).catch(() => null)
+    : null;
+  const input: ResolveArtistInput = proven ? { ...rawInput, deezerId: proven.id } : rawInput;
 
   const isTopicChannel = !!(input.isTopic || /\btopic\b/i.test(rawName));
 
@@ -66,6 +77,9 @@ export async function resolveArtistIdentity(input: ResolveArtistInput): Promise<
   const cached = await getCachedIdentity(name);
   let skipCached = false;
   if (cached && (cached.image?.includes('bda3b1eafdfb279826a590c67a3a629c') || cached.confidence === 'low')) {
+    skipCached = true;
+  }
+  if (cached && input.deezerId != null && cached.deezerId !== input.deezerId) {
     skipCached = true;
   }
   if (cached && !skipCached && cached.confidence !== 'low' && !input.deezerId && !input.mbid) {
@@ -116,7 +130,11 @@ export async function resolveArtistIdentity(input: ResolveArtistInput): Promise<
   ]);
 
   const exactMatches = deezerMatches.filter((m) => m.exactName);
-  const exactDeezer = exactMatches[0] || null;
+  // A known id picks its own entry; never let a namesake's portrait or name stand in for it.
+  const exactDeezer =
+    input.deezerId != null
+      ? exactMatches.find((m) => m.id === input.deezerId) || null
+      : exactMatches[0] || null;
   const topDeezer = exactDeezer || deezerMatches[0] || null;
   const resolvedDeezerId = input.deezerId ?? exactDeezer?.id;
 
@@ -167,7 +185,9 @@ export async function resolveArtistIdentity(input: ResolveArtistInput): Promise<
   }
 
   let confidence: ArtistIdentity['confidence'] = 'low';
-  if (input.channelId || channel?.type === 'topic') {
+  if (proven) {
+    confidence = 'high';
+  } else if (input.channelId || channel?.type === 'topic') {
     confidence = exactDeezer || lastFmInfo?.mbid ? 'high' : 'medium';
   } else if (exactDeezer && lastFmInfo?.mbid) {
     confidence = 'high';
@@ -183,7 +203,7 @@ export async function resolveArtistIdentity(input: ResolveArtistInput): Promise<
   }
 
   const identity: ArtistIdentity = {
-    canonicalName: lastFmInfo?.name || exactDeezer?.name || name,
+    canonicalName: proven?.name || lastFmInfo?.name || exactDeezer?.name || name,
     mbid: input.mbid || lastFmInfo?.mbid,
     deezerId: resolvedDeezerId,
     channelId: input.channelId || channel?.channelId,
