@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { getAppleNamesakes } from '../../../services/musicGraph/apple';
 import { NoirStateNotice } from './NoirStateNotice';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, Play, Plus, Radio, Shuffle } from 'lucide-react';
@@ -57,6 +58,8 @@ export type NoirArtistViewProps = {
   /** When set, show pick-one UI instead of Popular. */
   candidates?: ArtistIdentity[] | null;
   onPickCandidate?: (candidate: ArtistIdentity) => void;
+  /** Opens the picker with Apple's namesakes (decision 011). */
+  onShowNamesakes?: () => void;
   onSelectArtist?: (artist: VerifiedArtist) => void;
   onPlayAlbum?: (album: GraphAlbum) => void;
   onSelectAlbum?: (album: GraphAlbum) => void;
@@ -137,6 +140,7 @@ export function NoirArtistView({
   onStartRadio,
   candidates = null,
   onPickCandidate,
+  onShowNamesakes,
   onSelectArtist,
   onPlayAlbum,
   onSelectAlbum,
@@ -166,6 +170,18 @@ export function NoirArtistView({
     yourPlays?.key === artistKey && yourPlays.value
       ? strings.artist.yourPlays(yourPlays.value.plays, sinceLabel(yourPlays.value.since))
       : '';
+  // Only offer "Not this artist?" when Apple really has more than one artist by this name.
+  const [namesakesFor, setNamesakesFor] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    void getAppleNamesakes(artist.name)
+      .then((found) => active && setNamesakesFor(found.length > 1 ? artistKey : null))
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [artistKey, artist.name]);
+  const hasNamesakes = namesakesFor === artistKey;
   const shownKeyRef = useRef<string | null>(null);
   const [revealedFor, setRevealedFor] = useState<string | null>(null);
   // D3 reveal gate: which artist the albums / portrait belong to, and whether we stopped waiting.
@@ -267,7 +283,7 @@ export function NoirArtistView({
         setSimilarArtists([]);
       });
 
-    getArtistAlbums(artist.name, artist.deezerId)
+    getArtistAlbums(artist.name, artist.deezerId, 50, artist.appleId)
       .then((res) => {
         if (!active) return;
         setAlbums(res);
@@ -293,7 +309,7 @@ export function NoirArtistView({
       active = false;
       window.clearTimeout(giveUp);
     };
-  }, [artist.name, artist.deezerId]);
+  }, [artist.name, artist.deezerId, artist.appleId]);
 
   // Portrait counts as ready once decoded, or confirmed missing after tracks resolved.
   useEffect(() => {
@@ -417,6 +433,14 @@ export function NoirArtistView({
                     {resolvedTags.length > 0 || artist.country ? ' · ' : ''}
                     {playsLine}
                   </span>
+                )}
+                {hasNamesakes && onShowNamesakes && (
+                  <>
+                    {resolvedTags.length > 0 || artist.country || playsLine ? ' · ' : ''}
+                    <button type="button" onClick={onShowNamesakes} className="noir-artist-hero-namesakes noir-focus-ring">
+                      {strings.artist.notThisArtist}
+                    </button>
+                  </>
                 )}
               </motion.span>
             )}

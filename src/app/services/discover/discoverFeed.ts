@@ -66,12 +66,13 @@ export function graphTrackToSearchResult(track: GraphTrack, prefix: string): Sea
 
 /** An album as the page the artist view, the palette and Library open. */
 export async function albumPage(album: GraphAlbum): Promise<Playlist> {
-  const tracks = await getAlbumTracks(album.id);
+  const tracks = await getAlbumTracks(album.id, album.source);
+  const albumKey = `${album.source === 'apple' ? 'apple:' : ''}${album.id}`;
   return {
-    id: `album:${album.id}`,
+    id: `album:${albumKey}`,
     name: album.title,
     description: `${album.artist}${album.year ? ` · ${album.year}` : ''}`,
-    tracks: tracks.map((t) => graphTrackToSearchResult({ ...t, image: t.image || album.image }, `album:${album.id}`)),
+    tracks: tracks.map((t) => graphTrackToSearchResult({ ...t, image: t.image || album.image }, `album:${albumKey}`)),
     thumbnail: album.image || '',
     accent: 'ember',
     recordType: album.recordType,

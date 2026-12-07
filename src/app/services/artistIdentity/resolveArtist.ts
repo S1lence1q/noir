@@ -1,6 +1,7 @@
 import { getArtistInfo, getArtistImage } from '../musicGraph';
 import {
   getDeezerArtistPortraitById,
+  getDeezerArtistTopTracks,
   proveDeezerArtist,
   searchDeezerArtists,
 } from '../musicGraph/deezer';
@@ -9,6 +10,8 @@ import { resolveTopicChannelId } from '../../utils/api/channelApi';
 import { getCachedIdentity, setCachedIdentity } from './identityCache';
 import { getHandPickedImage } from '../../utils/api/artistHelpers';
 import type { ArtistIdentity, ResolveArtistInput } from './types';
+import { appleArtistHasAnyOf, getAppleNamesakes, proveAppleArtist } from '../musicGraph/apple';
+import { getArtistPick, userTitlesForArtist } from './userEvidence';
 
 const CHANNEL_RESOLVE_MS = 2800;
 
@@ -39,9 +42,61 @@ function candidateFromDeezer(
 
 /**
  * Resolve a stable artist identity (IDs + confidence) without blocking on full discography.
- * Topic channel resolve is optional and timed — Popular can load without it.
+ * Evidence order (decisions 010/011): the song it was opened from → the user's "Not this artist?"
+ * pick → the user's own songs by that name → titles in the search results. The first song that
+ * proves an Apple id decides Popular and releases; the same titles prove the Deezer id.
  */
-export async function resolveArtistIdentity(rawInput: ResolveArtistInput): Promise<ArtistIdentity> {
+export async function resolveArtistIdentity(input: ResolveArtistInput): Promise<ArtistIdentity> {
+  const name = input.name.replace(/\s*-\s*Topic\s*$/i, '').trim();
+  const strong = (input.evidenceTitles ?? []).filter((t) => t?.trim());
+  const pick = strong.length === 0 && input.appleId == null ? getArtistPick(name) : null;
+  const own = strong.length === 0 && !pick ? await userTitlesForArtist(name).catch(() => []) : [];
+  const hints = input.hintTitles ?? [];
+  const titles = [...strong, ...own, ...hints].filter(
+    (title, index, all) => !!title?.trim() && all.indexOf(title) === index
+  );
+
+  const knownApple = input.appleId ?? pick?.appleId;
+  let fromHintsOnly = false;
+  const proveApple = async () => {
+    if (knownApple != null || !name) return null;
+    if (strong.length + own.length > 0) return proveAppleArtist(name, [...strong, ...own]);
+    // Search results are noisy ("Michael Williams" lists several people's songs): they may only
+    // pick an Apple artist when Apple has just one by that name. Otherwise Deezer decides and
+    // "Not this artist?" is the way out.
+    if (hints.length === 0) return null;
+    const namesakes = await getAppleNamesakes(name);
+    fromHintsOnly = true;
+    return namesakes.length === 1 ? proveAppleArtist(name, hints) : null;
+  };
+  const [appleProven, identity] = await Promise.all([
+    proveApple().catch(() => null),
+    resolveCore({
+      ...input,
+      deezerId: input.deezerId ?? pick?.deezerId,
+      evidenceTitles: titles,
+    }),
+  ]);
+  let appleId = knownApple ?? appleProven?.id;
+  // Weak proof (search results only) must agree with Deezer: Apple may hold only a namesake
+  // (it has a "Danjoo", just not the Danish one). No shared song → Deezer decides.
+  if (appleId != null && knownApple == null && fromHintsOnly && identity.deezerId != null) {
+    const deezerTitles = (await getDeezerArtistTopTracks(name, 50, identity.deezerId).catch(() => [])).map((t) => t.title);
+    const agrees = await appleArtistHasAnyOf(appleId, name, deezerTitles).catch(() => false);
+    if (!agrees) appleId = undefined;
+  }
+  if (appleId == null) return identity;
+  // Apple keeps namesakes apart, so a proven Apple id settles any Deezer ambiguity.
+  return {
+    ...identity,
+    appleId,
+    canonicalName: identity.canonicalName || appleProven?.name || name,
+    confidence: 'high',
+    candidates: undefined,
+  };
+}
+
+async function resolveCore(rawInput: ResolveArtistInput): Promise<ArtistIdentity> {
   const rawName = rawInput.name.trim();
   const name = rawName
     .replace(/\s*-\s*Topic\s*$/i, '')
@@ -237,6 +292,7 @@ export function identityToVerifiedArtist(
     channelId: identity.channelId,
     mbid: identity.mbid,
     deezerId: identity.deezerId,
+    appleId: identity.appleId,
     confidence: identity.confidence,
     disambiguation: identity.disambiguation,
     country: identity.country,

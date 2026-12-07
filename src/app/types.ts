@@ -40,6 +40,10 @@ export interface VerifiedArtist {
   listeners?: number;
   /** Songs known to be by this artist (the one playing, a search hit); they prove the identity. */
   evidenceTitles?: string[];
+  /** Weaker: titles credited to this name in search results. Used after the user's own songs. */
+  hintTitles?: string[];
+  /** Apple Music artist id, proven by a song or picked by the user (decision 011). */
+  appleId?: number;
 }
 export interface LyricLine {
   time: number;

@@ -27,7 +27,7 @@ export function NoirArtistDisambiguation({
       <div className="flex flex-col gap-1">
         {candidates.map((candidate) => (
           <button
-            key={`${candidate.deezerId ?? candidate.canonicalName}-${candidate.mbid ?? ''}`}
+            key={`${candidate.appleId ?? candidate.deezerId ?? candidate.canonicalName}-${candidate.mbid ?? ''}`}
             type="button"
             onClick={() => onPick(candidate)}
             className="noir-track-row flex w-full items-center gap-4 px-3 py-3 text-left noir-focus-ring"

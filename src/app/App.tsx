@@ -1940,6 +1940,7 @@ export default function App() {
               handleStartRadio={handleStartRadio}
               handleViewArtistProfile={openArtistProfile}
               handlePickArtistCandidate={searchLogic.handlePickArtistCandidate}
+              handleShowNamesakes={searchLogic.handleShowNamesakes}
               artistCandidates={searchLogic.artistCandidates}
               setArtistCandidates={searchLogic.setArtistCandidates}
               handleViewArtistByName={openArtistByName}

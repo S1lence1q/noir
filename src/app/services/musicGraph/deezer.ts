@@ -393,6 +393,8 @@ const DEEZER_GENRE_NAMES: Record<number, string> = {
 
 export type GraphAlbum = {
   id: number;
+  /** Which catalog the id belongs to; Deezer when absent (decision 011). */
+  source?: 'apple';
   title: string;
   artist: string;
   recordType: 'album' | 'single' | 'ep' | 'compile';

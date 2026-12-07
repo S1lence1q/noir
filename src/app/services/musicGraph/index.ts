@@ -22,6 +22,7 @@ import {
   getLastFmTagTopTracks,
   getLastFmTrackImage,
 } from './lastfm';
+import { getAppleAlbumTracks, getAppleArtistAlbums } from './apple';
 import { getWikipediaArtistSummary } from './wikipedia';
 import { normalizeName } from './normalize';
 
@@ -246,7 +247,10 @@ export function getTagTopTracks(tag: string, limit = 20): Promise<GraphTrack[]> 
   return requestCached(key, TTL.similar, () => getLastFmTagTopTracks(tag, limit), []);
 }
 
-export function getAlbumTracks(albumId: number): Promise<GraphTrack[]> {
+export function getAlbumTracks(albumId: number, source?: 'apple'): Promise<GraphTrack[]> {
+  if (source === 'apple') {
+    return requestCached(`apple-album-tracks:${albumId}`, TTL.releases, () => getAppleAlbumTracks(albumId), []);
+  }
   return requestCached(`album-tracks:${albumId}`, TTL.releases, () => getDeezerAlbumTracks(albumId), []);
 }
 
@@ -274,8 +278,13 @@ export function searchAlbums(query: string, limit = 4): Promise<GraphAlbum[]> {
 export function getArtistAlbums(
   artist: string,
   deezerId?: number,
-  limit = 50
+  limit = 50,
+  appleId?: number
 ): Promise<GraphAlbum[]> {
+  // Decision 011: an Apple id lists only that artist's own releases, never a merged namesake's.
+  if (appleId != null) {
+    return requestCached(`apple-artist-albums-v1:${appleId}:${limit}`, TTL.releases, () => getAppleArtistAlbums(appleId, limit), []);
+  }
   const idPart = deezerId ? `:id:${deezerId}` : '';
   const key = `artist-albums-v3:${artistKey(artist)}${idPart}:${limit}`;
   return requestCached(

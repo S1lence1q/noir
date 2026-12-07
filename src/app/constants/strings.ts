@@ -177,6 +177,7 @@ export const strings = {
     },
     whichArtist: 'Which artist?',
     whichArtistHint: 'A few artists share this name — pick the right one.',
+    notThisArtist: 'Not this artist?',
     openProfile: 'Artist',
     openProfileNamed: (name: string) => `Open ${name}`,
   },

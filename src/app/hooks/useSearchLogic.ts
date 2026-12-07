@@ -23,11 +23,13 @@ import {
   resolveArtistIdentity,
   identityToVerifiedArtist,
   setCachedIdentity,
+  setArtistPick,
   identityCacheKey,
   type ArtistIdentity,
 } from '../services/artistIdentity';
 import { artistPortraitUrl, hasRealArtwork } from '../utils/artwork';
 import '../services/musicGraph';
+import { getAppleNamesakes } from '../services/musicGraph/apple';
 
 /** Titles in the results credited to this artist: they prove which namesake the card means. */
 function evidenceFromResults(name: string, results: SearchResult[]): string[] {
@@ -48,7 +50,7 @@ function artistCardFromQuery(query: string, results: SearchResult[]): VerifiedAr
       thumbnail: handPicked || candidate.thumbnail,
       channelId: candidate.channelId,
       isTopic: candidate.isTopic,
-      evidenceTitles: evidenceFromResults(candidate.name, results),
+      hintTitles: evidenceFromResults(candidate.name, results),
     };
   }
   // Name-like query with no strong channel match — still offer a profile entry
@@ -247,13 +249,13 @@ export function useSearchLogic({
       }
 
       const handPicked = getHandPickedImage(candidate.name);
-      const evidenceTitles = evidenceFromResults(candidate.name, searchResults);
+      const hintTitles = evidenceFromResults(candidate.name, searchResults);
       setVerifiedArtist({
         name: candidate.name,
         thumbnail: handPicked || candidate.thumbnail,
         channelId: candidate.channelId,
         isTopic: candidate.isTopic,
-        evidenceTitles,
+        hintTitles,
       });
 
       // Prefetch identity + Popular while the card is visible
@@ -261,7 +263,7 @@ export function useSearchLogic({
         name: candidate.name,
         channelId: candidate.channelId,
         isTopic: candidate.isTopic,
-        evidenceTitles,
+        hintTitles,
       });
 
       setIsVerifyingArtist(true);
@@ -277,7 +279,7 @@ export function useSearchLogic({
               channelId: candidate.channelId,
               thumbnail: candidate.thumbnail,
               isTopic: candidate.isTopic,
-              evidenceTitles,
+              hintTitles,
               skipChannelResolve: true,
             });
 
@@ -289,6 +291,7 @@ export function useSearchLogic({
                 ? {
                     ...prev,
                     deezerId: identity.deezerId ?? prev.deezerId,
+                    appleId: identity.appleId ?? prev.appleId,
                     mbid: identity.mbid ?? prev.mbid,
                     confidence: identity.confidence,
                   }
@@ -424,7 +427,8 @@ export function useSearchLogic({
       const popularPromise = loadArtistPopularTracks(
         displayArtist.name,
         10,
-        identity.deezerId
+        identity.deezerId,
+        identity.appleId
       );
       const needsRefresh = !cached || cached.stale;
 
@@ -616,7 +620,11 @@ export function useSearchLogic({
     // Shell opens immediately — warm discography from cache by name so revisit isn't empty skeletons.
     // A known Deezer id reads only its own list; a bare name may hit a namesake's.
     const warm = peekCachedDiscographyEntry(
-      artistClean.deezerId != null ? `deezer:${artistClean.deezerId}` : cleanedName,
+      artistClean.appleId != null
+        ? `apple:${artistClean.appleId}`
+        : artistClean.deezerId != null
+          ? `deezer:${artistClean.deezerId}`
+          : cleanedName,
       {
         allowStale: true,
         artistName: cleanedName,
@@ -653,6 +661,8 @@ export function useSearchLogic({
         country: artistClean.country,
         tags: artistClean.tags,
         evidenceTitles: artistClean.evidenceTitles,
+        hintTitles: artistClean.hintTitles,
+        appleId: artistClean.appleId,
         skipChannelResolve: true,
       });
 
@@ -700,9 +710,31 @@ export function useSearchLogic({
     const generation = ++profileGenRef.current;
     setArtistLoadFailed(false);
     const picked: ArtistIdentity = { ...candidate, confidence: 'high', candidates: undefined };
-    void setCachedIdentity(picked);
+    if (candidate.appleId != null) {
+      // "Not this artist?": the pick sticks to the name until a song says otherwise (decision 011).
+      setArtistPick(candidate.canonicalName, { appleId: candidate.appleId, name: candidate.canonicalName });
+    } else {
+      void setCachedIdentity(picked);
+    }
     setArtistCandidates(null);
     await loadProfileForIdentity(picked, generation, identityToVerifiedArtist(picked));
+  };
+
+  /** "Not this artist?": Apple's namesakes with their best songs, shown in the existing picker. */
+  const handleShowNamesakes = async () => {
+    const current = selectedArtist;
+    if (!current) return;
+    const namesakes = await getAppleNamesakes(current.name).catch(() => []);
+    if (namesakes.length < 2 || selectedArtist?.name !== current.name) return;
+    setArtistCandidates(
+      namesakes.map((n) => ({
+        canonicalName: n.name,
+        appleId: n.id,
+        image: n.image,
+        disambiguation: [n.songs.join(' · '), n.genre].filter(Boolean).join(' — '),
+        confidence: 'medium' as const,
+      }))
+    );
   };
 
   const handleViewArtistByName = async (
@@ -805,7 +837,7 @@ export function useSearchLogic({
           name: card.name,
           channelId: card.channelId,
           isTopic: card.isTopic,
-          evidenceTitles: card.evidenceTitles,
+          hintTitles: card.hintTitles,
         });
       } else {
         setVerifiedArtist(null);
@@ -845,7 +877,7 @@ export function useSearchLogic({
           name: card.name,
           channelId: card.channelId,
           isTopic: card.isTopic,
-          evidenceTitles: card.evidenceTitles,
+          hintTitles: card.hintTitles,
         });
       }
       setSearchResults(results);
@@ -929,6 +961,7 @@ export function useSearchLogic({
     resolvedVideoIds,
     handleViewArtistProfile,
     handlePickArtistCandidate,
+    handleShowNamesakes,
     handleViewArtistByName,
     handleSearch,
     handleUrlSubmit,

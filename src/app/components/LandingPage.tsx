@@ -55,6 +55,7 @@ interface LandingPageProps {
   handleStartRadio?: (song: SearchResult) => void;
   handleViewArtistProfile: (artist: VerifiedArtist) => void;
   handlePickArtistCandidate?: (candidate: import('../services/artistIdentity').ArtistIdentity) => void;
+  handleShowNamesakes?: () => void;
   artistCandidates?: import('../services/artistIdentity').ArtistIdentity[] | null;
   setArtistCandidates?: (candidates: import('../services/artistIdentity').ArtistIdentity[] | null) => void;
   handleViewArtistByName: (name: string, channelId?: string, thumbnail?: string) => void;
@@ -97,6 +98,7 @@ export function LandingPage({
   handleStartRadio,
   handleViewArtistProfile,
   handlePickArtistCandidate,
+  handleShowNamesakes,
   artistCandidates = null,
   setArtistCandidates,
   handleViewArtistByName,
@@ -164,9 +166,10 @@ export function LandingPage({
                 onStartRadio={handleStartRadio}
                 candidates={artistCandidates}
                 onPickCandidate={handlePickArtistCandidate}
+                onShowNamesakes={handleShowNamesakes}
                 onSelectArtist={handleViewArtistProfile}
                 onPlayAlbum={async (album) => {
-                  const tracks = await getAlbumTracks(album.id);
+                  const tracks = await getAlbumTracks(album.id, album.source);
                   const searchResults = tracks.map((t) => graphTrackToSearchResult(t, `album:${album.id}`));
                   if (searchResults.length > 0) {
                     handlePlayPlaylist(searchResults, album.title);

@@ -20,6 +20,7 @@ import { useTrackMark } from './NoirNowPlayingContext';
 import { NoirPlaylistCover } from './NoirPlaylistCover';
 import { NoirFavoritesCover } from './NoirFavoritesCover';
 import { searchAlbums, type GraphAlbum } from '../../../services/musicGraph';
+import { normalizeName } from '../../../services/musicGraph/normalize';
 import { foldForSearch, searchLibrary, songKey } from '../../../utils/librarySearch';
 import { usePlaylists } from '../../../utils/playlistStore';
 import { useSavedAlbums, useSavedArtists, type SavedAlbum } from '../../../utils/libraryStore';
@@ -128,6 +129,11 @@ function artistFromQuery(query: string, results: SearchResult[]): VerifiedArtist
     thumbnail: handPicked || candidate.thumbnail,
     channelId: candidate.channelId,
     isTopic: candidate.isTopic,
+    // Titles credited to this name in the results: weak evidence for which namesake (decision 011).
+    hintTitles: results
+      .filter((r) => normalizeName(r.artist) === normalizeName(candidate.name))
+      .map((r) => r.title)
+      .slice(0, 3),
   };
 }
 

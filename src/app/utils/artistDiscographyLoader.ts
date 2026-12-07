@@ -11,6 +11,7 @@ import {
   type GraphTrack,
 } from '../services/musicGraph';
 import { getDeezerAlbumTracks, getDeezerArtistAlbums, getDeezerArtistTopTracks } from '../services/musicGraph/deezer';
+import { getAppleArtistSongs } from '../services/musicGraph/apple';
 import { graphTrackToSearchResult } from '../services/discover/discoverFeed';
 import { normalizeName } from '../services/musicGraph/normalize';
 import { displayArtistName } from './stringUtils';
@@ -87,7 +88,7 @@ export type LoadDiscographyOptions = {
   limit?: number;
   channelId?: string;
   channelType?: 'topic' | 'vevo' | 'official' | 'provided';
-  identity?: Pick<ArtistIdentity, 'mbid' | 'deezerId' | 'channelId' | 'canonicalName'>;
+  identity?: Pick<ArtistIdentity, 'appleId' | 'mbid' | 'deezerId' | 'channelId' | 'canonicalName'>;
   /** When true, return stale cache immediately without fetching (caller refreshes). */
   skipFetchIfFresh?: boolean;
 };
@@ -114,6 +115,18 @@ export const loadArtistDiscographyWithCache = async (
   });
   if (cached && !cached.stale && options.skipFetchIfFresh !== false) {
     return cached.tracks;
+  }
+
+  // An Apple id keeps namesakes apart even where Deezer merges them (decision 011).
+  const appleId = options.identity?.appleId;
+  if (appleId != null) {
+    const graph = await getAppleArtistSongs(appleId, displayArtistName(artistName), Math.min(limit, 100));
+    const tracks = graph.map((track) => graphTrackToSearchResult(track, `apple:${appleId}`));
+    if (tracks.length > 0) {
+      setDiscographyCache(identityKey, tracks, options.identity?.channelId || '', 'provided', artistName);
+      return tracks;
+    }
+    return cached?.tracks || [];
   }
 
   // With a proven Deezer id the whole list comes from that exact artist (decision 010, step 4).
@@ -170,9 +183,17 @@ async function loadDeezerIdPopular(name: string, limit: number, deezerId: number
 export async function loadArtistPopularTracks(
   artistName: string,
   limit = 10,
-  deezerId?: number
+  deezerId?: number,
+  appleId?: number
 ): Promise<SearchResult[]> {
   const lookupName = displayArtistName(artistName);
+  if (appleId != null) {
+    // Decision 011: Apple's song order for that exact artist; covers come with it.
+    const songs = await getAppleArtistSongs(appleId, lookupName, limit).catch(() => []);
+    if (songs.length > 0) {
+      return songs.map((track) => graphTrackToSearchResult(track, `popular:apple:${appleId}`));
+    }
+  }
   // Last.fm answers by name, so namesakes get merged ("MAS" the Danish rapper vs an ambient act).
   // With a resolved Deezer id, Popular comes from that exact artist; Last.fm is the fallback.
   const byId = deezerId != null ? await loadDeezerIdPopular(lookupName, limit, deezerId) : [];
@@ -232,6 +253,7 @@ export async function prefetchArtistProfile(input: {
   mbid?: string;
   deezerId?: number;
   evidenceTitles?: string[];
+  hintTitles?: string[];
 }): Promise<void> {
   const key = input.name.trim().toLowerCase();
   if (!key || prefetchInFlight.has(key)) return;
@@ -244,9 +266,10 @@ export async function prefetchArtistProfile(input: {
       mbid: input.mbid,
       deezerId: input.deezerId,
       evidenceTitles: input.evidenceTitles,
+      hintTitles: input.hintTitles,
     });
     await Promise.all([
-      loadArtistPopularTracks(identity.canonicalName || input.name, 10, identity.deezerId),
+      loadArtistPopularTracks(identity.canonicalName || input.name, 10, identity.deezerId, identity.appleId),
       loadArtistDiscographyWithCache(identity.canonicalName || input.name, {
         limit: 40,
         channelId: identity.channelId || input.channelId,

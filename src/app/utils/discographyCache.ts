@@ -60,7 +60,7 @@ export const getDiscographyCache = (
   const allowStale = options?.allowStale ?? false;
   // An id key (deezer:/mbid:/channel:) is proof of who the artist is: never fall back to a list
   // cached under the same name, which may belong to a namesake (decision 010).
-  const isIdKey = /^(deezer|mbid|channel):/.test(identityOrName.trim());
+  const isIdKey = /^(apple|deezer|mbid|channel):/.test(identityOrName.trim());
   const keys = (
     isIdKey
       ? [storageKey(identityOrName)]

@@ -3645,6 +3645,20 @@ button.noir-now-playing-source:hover {
   white-space: nowrap;
 }
 
+/* "Not this artist?" sits in the meta line as plain text: same ink, underline only on hover. */
+.noir-artist-hero-namesakes {
+  font: inherit;
+  color: inherit;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 160ms ease;
+}
+.noir-artist-hero-namesakes:hover {
+  text-decoration-color: currentColor;
+}
+
 .noir-artist-hero-meta-skeleton {
   display: inline-block;
   width: 140px;
