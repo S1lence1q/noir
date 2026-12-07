@@ -59,6 +59,9 @@ function readCacheSync(country: string): SearchResult[] {
 }
 
 
+/** Distinct artists in the last 30 days before Discover turns personal. */
+const MIN_TASTE_ARTISTS = 2;
+
 export function NoirDiscoverView({
   onSelectSong,
   onPlayPlaylist,
@@ -142,6 +145,16 @@ export function NoirDiscoverView({
   const loadFeed = useCallback(async () => {
     try {
       const events = await getListeningEvents();
+      // One play of one artist is not a taste: until the last 30 days hold two artists (cold-start
+      // picks count), Discover stays the world's page (charts, chart artists), like Spotify's.
+      if (topArtists(events, 30).filter((a) => a.score > 0).length < MIN_TASTE_ARTISTS) {
+        setBecauseRows([]);
+        setBecauseReady(true);
+        setFeed({ newReleases: [], newFromSimilar: [], artistsLike: [], tags: [] });
+        setFeedLoading(false);
+        setFeedReady(true);
+        return;
+      }
       void loadBecauseRows(events)
         .then((rows) => {
           // Home already shows today's pick; Discover has the rest.

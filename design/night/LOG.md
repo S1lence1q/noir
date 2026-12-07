@@ -190,3 +190,10 @@ Hele gennemgangen står i `design/audit/AUDIT_2026-12-08.md` (på engelsk, med h
 **Hvad var galt (stod i POLISH):** uden net kunne kunstnersiden først vise de gemte udgivelser og så fjerne dem efter et par sekunder, fordi en ny hentning (når kunstneren blev genkendt helt) kom tom tilbage og overskrev dem.
 **Hvad jeg lavede:** en tom eller fejlet genhentning for *samme* kunstner beholder det, der står. Kun når du åbner en ny kunstner, ryddes siden.
 **Tjekket:** åbn Mas → genindlæs → slå Deezer fra → åbn igen: Discography og Latest release bliver stående. Ærligt: præcis den rækkefølge, der gav fejlen, kunne jeg ikke fremkalde herfra (den stod også i testen før rettelsen), så rettelsen er lavet ud fra koden.
+
+## 13. Discover lader sig ikke kapre af én afspilning
+
+**Hvem gør det bedst:** Spotify. Med næsten ingen historik er "Browse" verdens side; den bliver personlig gradvist.
+**Hvad NOIR manglede (stod i POLISH):** én enkelt afspilning gjorde hele Discover til den kunstners side (forslag, genrer, "Because you play").
+**Hvad jeg lavede:** Discover bliver først personlig, når du har lyttet til mindst 2 forskellige kunstnere de sidste 30 dage (kunstnere valgt ved første start tæller med). Indtil da: hitlister og kunstnere fra hitlisterne.
+**Tjekket:** i browseren: én afspilning af Drake → "Artists on the charts" (før: Drakes nabokunstnere). Med et rigtigt bibliotek: uændret ("Because you play Mas", "Because you play Josef", "Artists you might like").
