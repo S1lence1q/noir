@@ -10,7 +10,7 @@
     "prefetch:charts": "node scripts/prefetch-charts.mjs",
     "test:charts": "node --test scripts/prefetch-charts.test.mjs",
     "test:playback": "node --test scripts/fade-volume.test.mjs",
-    "test:search": "node --test scripts/search-match.test.mjs scripts/artist-clean.test.mjs scripts/artist-timeline.test.mjs",
+    "test:search": "node --test scripts/search-match.test.mjs scripts/artist-clean.test.mjs scripts/artist-timeline.test.mjs scripts/year-days.test.mjs",
     "test:import": "node --test scripts/spotify-import.test.mjs",
     "build": "npm run prefetch:charts && vite build",
     "dev": "vite",

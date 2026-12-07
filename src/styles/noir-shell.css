@@ -4993,6 +4993,53 @@ button.noir-now-playing-source:hover {
   color: var(--noir-text-secondary);
 }
 
+/* Your year: a halftone calendar, month names above, the hovered day named below. */
+.noir-year-summary {
+  margin: -6px 0 18px;
+  font-size: 14px;
+  color: var(--noir-text-secondary);
+}
+
+.noir-year {
+  position: relative;
+  padding-top: 20px;
+}
+
+.noir-year-months {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 16px;
+}
+
+.noir-year-months span {
+  position: absolute;
+  top: 0;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--noir-text-tertiary);
+}
+
+.noir-year-canvas {
+  display: block;
+  width: 100%;
+  cursor: crosshair;
+  opacity: 0;
+  transition: opacity 0.6s var(--noir-ease-out, ease-out);
+}
+
+.noir-year-canvas[data-ready] {
+  opacity: 1;
+}
+
+.noir-year-detail {
+  min-height: 20px;
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--noir-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
 .noir-replay {
   position: fixed;
   inset: 0;

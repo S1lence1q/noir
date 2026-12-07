@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { yearDayDate, yearDays } from '../../../services/listening/yearDays';
+import { NoirYearHeat } from './NoirYearHeat';
 import { displayTitle } from '../../../utils/stringUtils';
 
 import { AnimatePresence, motion } from 'motion/react';
@@ -95,6 +97,10 @@ function monthDayMinutes(events: ReadonlyArray<ListeningEvent>, year: number, mo
   );
 }
 
+function dayLabel(d: Date): string {
+  return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
 export function NoirStatsView({ favorites = [], recentTracks = [] }: NoirStatsViewProps) {
   const [events, setEvents] = useState<ListeningEvent[] | null>(null);
   const [artistImages, setArtistImages] = useState<Record<string, string>>({});
@@ -189,6 +195,9 @@ export function NoirStatsView({ favorites = [], recentTracks = [] }: NoirStatsVi
       cancelled = true;
     };
   }, [summary, pool]);
+
+  const year = useMemo(() => (events ? yearDays(events) : null), [events]);
+  const [yearHover, setYearHover] = useState<number | null>(null);
 
   const openReplay = () => {
     if (!summary?.replay || !events) return;
@@ -418,6 +427,25 @@ export function NoirStatsView({ favorites = [], recentTracks = [] }: NoirStatsVi
             )}
           </div>
         </section>
+
+        {year && (
+          <section className="noir-stats-block">
+            <h2 className="noir-stats-section-title">{strings.stats.yourYear}</h2>
+            <p className="noir-year-summary">{strings.stats.yearSummary(year.activeDays, year.longestRun)}</p>
+            <NoirYearHeat year={year} onHover={setYearHover} className="noir-year" />
+            <p className="noir-year-detail" aria-live="polite">
+              {yearHover !== null
+                ? strings.stats.yearDay(
+                    dayLabel(yearDayDate(year, yearHover)),
+                    (year.days[yearHover] ?? 0) >= 1 ? formatListened((year.days[yearHover] ?? 0) * 60_000) : null
+                  )
+                : strings.stats.yearBiggest(
+                    dayLabel(yearDayDate(year, year.peakIndex)),
+                    formatListened((year.days[year.peakIndex] ?? 0) * 60_000)
+                  )}
+            </p>
+          </section>
+        )}
         </motion.div>
       </div>
 

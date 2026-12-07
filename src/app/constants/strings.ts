@@ -509,6 +509,11 @@ export const strings = {
     openWorld: 'Open',
   },
   stats: {
+    yourYear: 'Your year',
+    yearSummary: (days: number, run: number) =>
+      `${days} ${days === 1 ? 'day' : 'days'} with music · longest run ${run} ${run === 1 ? 'day' : 'days'}`,
+    yearBiggest: (date: string, listened: string) => `Biggest day: ${date} · ${listened}`,
+    yearDay: (date: string, listened: string | null) => `${date} · ${listened ?? 'no music'}`,
     tab: 'Your sound',
     thisWeek: 'This week',
     thisMonth: 'Last 30 days',

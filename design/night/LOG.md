@@ -153,3 +153,15 @@ Hele gennemgangen står i `design/audit/AUDIT_2026-12-08.md` (på engelsk, med h
 **Hvad jeg lavede:** det du vælger fra en søgning (kunstner, sang, album) huskes og står øverst under **Recent searches**, nyeste først, op til 5. Krydset (vises når musen er over) fjerner en. "Recently played" står stadig under, uden dubletter.
 
 **Tjekket:** i browseren: søg "kundo" → åbn, søg "gilli lighter" → spil, åbn søgningen igen → begge står der; kryds fjerner Lighter.
+
+## 9. "Your year" i Your sound
+
+**Hvem gør det bedst:** Spotify Wrapped (en gang om året) og GitHubs bidrags-kalender (hver dag som en firkant). Ingen musikapp viser din lytning dag for dag hele året, når som helst.
+**Hvad NOIR manglede:** Your sound så kun en uge og en måned tilbage. Med Spotify-importen kan du nu have flere års historik.
+
+**Hvad jeg lavede:**
+- Ny sektion nederst i Library → Your sound: **Your year**. Hvert døgn det seneste år er én prik i en kalender (uger på tværs, ugedage ned). Prikkens størrelse er hvor meget du lyttede den dag, så travle perioder ligner tættere tryk. Din største dag er orange, dage uden musik er bittesmå prikker, så pauserne (fx en sommerferie) kan ses.
+- Over: "242 days with music · longest run 26 days". Under: din største dag, og når musen er over en prik, den dag ("Thu 27 Aug · 15 min"). Linjen har fast højde, så intet hopper.
+- Vises først når du har musik på mindst 7 dage.
+
+**Tjekket:** 3 automatiske tests (uger starter mandag, skips tæller ikke, største dag). I browseren med et falsk år (sommerferie i juli, en stor dag): billede set, hover viser den rigtige dag. Rettede en fejl hvor første måned (Dec) manglede over kalenderen.
