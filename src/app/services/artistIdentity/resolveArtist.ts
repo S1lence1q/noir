@@ -57,6 +57,30 @@ export async function resolveArtistIdentity(input: ResolveArtistInput): Promise<
   );
 
   const knownApple = input.appleId ?? pick?.appleId;
+  // Typing a bare name that several artists share (Trim, Fed, Mas): search results lean on the
+  // stream source's region (US Trim). Apple's Danish catalog ranks the local one first, and its own
+  // songs then prove the Deezer id too, so card, Popular and releases all mean the same artist.
+  const storefront =
+    input.byNameSearch && knownApple == null && strong.length + own.length === 0 && name
+      ? await getAppleNamesakes(name)
+          .then((namesakes) => (namesakes.length > 1 ? namesakes[0] : null))
+          .catch(() => null)
+      : null;
+  if (storefront) {
+    const identity = await resolveCore({
+      ...input,
+      deezerId: input.deezerId ?? pick?.deezerId,
+      evidenceTitles: storefront.songs,
+    });
+    return {
+      ...identity,
+      appleId: storefront.id,
+      canonicalName: identity.canonicalName || storefront.name,
+      image: identity.image || storefront.image,
+      confidence: 'medium',
+      candidates: undefined,
+    };
+  }
   let fromHintsOnly = false;
   const proveApple = async () => {
     if (knownApple != null || !name) return null;

@@ -21,6 +21,7 @@ import { NoirPlaylistCover } from './NoirPlaylistCover';
 import { NoirFavoritesCover } from './NoirFavoritesCover';
 import { searchAlbums, type GraphAlbum } from '../../../services/musicGraph';
 import { normalizeName } from '../../../services/musicGraph/normalize';
+import { getAppleNamesakes } from '../../../services/musicGraph/apple';
 import { foldForSearch, searchLibrary, songKey } from '../../../utils/librarySearch';
 import { usePlaylists } from '../../../utils/playlistStore';
 import { useSavedAlbums, useSavedArtists, type SavedAlbum } from '../../../utils/libraryStore';
@@ -134,6 +135,7 @@ function artistFromQuery(query: string, results: SearchResult[]): VerifiedArtist
       .filter((r) => normalizeName(r.artist) === normalizeName(candidate.name))
       .map((r) => r.title)
       .slice(0, 3),
+    byNameSearch: normalizeName(candidate.name) === normalizeName(query),
   };
 }
 
@@ -197,10 +199,36 @@ export function NoirSearchPalette({
   const requestIdRef = useRef(0);
   const suggestions = recentTracks.slice(0, 3);
   const showingSuggestions = !query.trim() && !isSearching;
-  const artistCard = useMemo(
+  const baseArtistCard = useMemo(
     () => (!showingSuggestions ? artistFromQuery(resultsQuery, results) : null),
     [resultsQuery, results, showingSuggestions]
   );
+  // A bare name several artists share: the results may show a namesake (US Trim), so the card shows
+  // the artist Apple's Danish catalog ranks first, the one the profile opens (resolveArtistIdentity).
+  const [storefrontPick, setStorefrontPick] = useState<{ name: string; image?: string } | null>(null);
+  useEffect(() => {
+    const name = baseArtistCard?.byNameSearch ? baseArtistCard.name : null;
+    if (!name) return;
+    let live = true;
+    void getAppleNamesakes(name)
+      .then((namesakes) => {
+        if (!live || namesakes.length < 2) return;
+        setStorefrontPick({ name, image: namesakes[0].image });
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [baseArtistCard?.name, baseArtistCard?.byNameSearch]);
+  const artistCard = useMemo(() => {
+    if (!baseArtistCard || storefrontPick?.name !== baseArtistCard.name) return baseArtistCard;
+    // Only the picture changes: opening still resolves through byNameSearch, where the person's
+    // own songs by this name outrank Apple's order.
+    return {
+      ...baseArtistCard,
+      thumbnail: getHandPickedImage(baseArtistCard.name) || storefrontPick.image || baseArtistCard.thumbnail,
+    };
+  }, [baseArtistCard, storefrontPick]);
   // Nothing remote for this query yet: the places where Artist / Songs will land hold exact-shape skeletons.
   const showSkeleton = !showingSuggestions && isSearching && results.length === 0 && !!query.trim();
   const skeletonArtist = showSkeleton && shouldShowArtistCard(query);

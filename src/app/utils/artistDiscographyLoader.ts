@@ -254,6 +254,7 @@ export async function prefetchArtistProfile(input: {
   deezerId?: number;
   evidenceTitles?: string[];
   hintTitles?: string[];
+  byNameSearch?: boolean;
 }): Promise<void> {
   const key = input.name.trim().toLowerCase();
   if (!key || prefetchInFlight.has(key)) return;
@@ -267,6 +268,7 @@ export async function prefetchArtistProfile(input: {
       deezerId: input.deezerId,
       evidenceTitles: input.evidenceTitles,
       hintTitles: input.hintTitles,
+      byNameSearch: input.byNameSearch,
     });
     await Promise.all([
       loadArtistPopularTracks(identity.canonicalName || input.name, 10, identity.deezerId, identity.appleId),

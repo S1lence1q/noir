@@ -40,6 +40,11 @@ function evidenceFromResults(name: string, results: SearchResult[]): string[] {
     .slice(0, 3);
 }
 
+/** The query is just this artist's name (not "trim coconut water"). */
+function isBareName(name: string, query: string): boolean {
+  return displayArtistName(name).trim().toLowerCase() === query.trim().toLowerCase();
+}
+
 function artistCardFromQuery(query: string, results: SearchResult[]): VerifiedArtist | null {
   if (!shouldShowArtistCard(query)) return null;
   const candidate = getArtistName(query, results);
@@ -51,6 +56,7 @@ function artistCardFromQuery(query: string, results: SearchResult[]): VerifiedAr
       channelId: candidate.channelId,
       isTopic: candidate.isTopic,
       hintTitles: evidenceFromResults(candidate.name, results),
+      byNameSearch: isBareName(candidate.name, query),
     };
   }
   // Name-like query with no strong channel match — still offer a profile entry
@@ -250,12 +256,14 @@ export function useSearchLogic({
 
       const handPicked = getHandPickedImage(candidate.name);
       const hintTitles = evidenceFromResults(candidate.name, searchResults);
+      const byNameSearch = isBareName(candidate.name, lastSearchedQuery);
       setVerifiedArtist({
         name: candidate.name,
         thumbnail: handPicked || candidate.thumbnail,
         channelId: candidate.channelId,
         isTopic: candidate.isTopic,
         hintTitles,
+        byNameSearch,
       });
 
       // Prefetch identity + Popular while the card is visible
@@ -264,6 +272,7 @@ export function useSearchLogic({
         channelId: candidate.channelId,
         isTopic: candidate.isTopic,
         hintTitles,
+        byNameSearch,
       });
 
       setIsVerifyingArtist(true);
@@ -280,6 +289,7 @@ export function useSearchLogic({
               thumbnail: candidate.thumbnail,
               isTopic: candidate.isTopic,
               hintTitles,
+              byNameSearch,
               skipChannelResolve: true,
             });
 
@@ -662,6 +672,7 @@ export function useSearchLogic({
         tags: artistClean.tags,
         evidenceTitles: artistClean.evidenceTitles,
         hintTitles: artistClean.hintTitles,
+        byNameSearch: artistClean.byNameSearch,
         appleId: artistClean.appleId,
         skipChannelResolve: true,
       });
@@ -848,6 +859,7 @@ export function useSearchLogic({
           channelId: card.channelId,
           isTopic: card.isTopic,
           hintTitles: card.hintTitles,
+          byNameSearch: card.byNameSearch,
         });
       } else {
         setVerifiedArtist(null);
@@ -888,6 +900,7 @@ export function useSearchLogic({
           channelId: card.channelId,
           isTopic: card.isTopic,
           hintTitles: card.hintTitles,
+          byNameSearch: card.byNameSearch,
         });
       }
       setSearchResults(results);

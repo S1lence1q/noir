@@ -33,6 +33,8 @@ export type ResolveArtistInput = {
   /** Weaker evidence (search-result titles): tried after the user's own songs and pick. */
   hintTitles?: string[];
   appleId?: number;
+  /** The card came from typing this artist's bare name: Apple's Danish catalog picks among namesakes. */
+  byNameSearch?: boolean;
   /** Skip Topic-channel resolve (faster; use when prefetching Popular only). */
   skipChannelResolve?: boolean;
 };

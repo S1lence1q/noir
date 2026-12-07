@@ -44,6 +44,8 @@ export interface VerifiedArtist {
   hintTitles?: string[];
   /** Apple Music artist id, proven by a song or picked by the user (decision 011). */
   appleId?: number;
+  /** Opened from typing the artist's bare name in search (see ResolveArtistInput). */
+  byNameSearch?: boolean;
 }
 export interface LyricLine {
   time: number;
