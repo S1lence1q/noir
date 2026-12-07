@@ -12,6 +12,7 @@ import { NoirSettingsView } from './shell/noir/NoirSettingsView';
 import { strings } from '../constants/strings';
 import { savedAlbumAsPlaylist } from '../utils/libraryStore';
 import { getAlbumTracks } from '../services/musicGraph';
+import { normalizeName } from '../services/musicGraph/normalize';
 import { albumPage, graphTrackToSearchResult } from '../services/discover/discoverFeed';
 
 /** Tab page exit: 120 ms, or instant when an overlay covered the old page (custom = true). */
@@ -198,6 +199,19 @@ export function LandingPage({
                 activeSongKey={activeSongKey}
                 activeTrack={activeTrack}
                 isPlaying={isPlaying}
+                onSelectArtist={(artist) => {
+                  // Came from this artist's page: going "to" them is going back.
+                  if (selectedArtist && normalizeName(selectedArtist.name) === normalizeName(artist.name)) {
+                    setSelectedPlaylist(null);
+                    setTopOverlay('artist');
+                  } else handleViewArtistProfile(artist);
+                }}
+                onSelectAlbum={async (album) => setSelectedPlaylist(await albumPage(album))}
+                onPlayAlbum={async (album) => {
+                  const tracks = await getAlbumTracks(album.id, album.source);
+                  const rows = tracks.map((t) => graphTrackToSearchResult(t, `album:${album.id}`));
+                  if (rows.length > 0) handlePlayPlaylist(rows, album.title);
+                }}
               />
             </NoirDetailOverlay>
   );

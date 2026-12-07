@@ -23,6 +23,7 @@ export async function openRelease(release: DiscoverReleaseCard, onSelectPlaylist
     tracks,
     thumbnail: release.image ?? '',
     accent: 'navy',
+    ...(release.deezerId ? { album: { id: release.deezerId } } : {}),
   });
 }
 

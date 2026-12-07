@@ -1,0 +1,20 @@
+// Album opened from search: artist link, More by → another album, play from the shelf.
+import { openWorld } from './world-app.mjs';
+const { page, browser, shot } = await openWorld({ library: true, outDir: process.env.SHOTS || '/tmp' });
+await page.keyboard.press('/');
+await page.keyboard.type('mas lp');
+await page.waitForTimeout(1800);
+await shot('palette');
+await page.locator('[role=dialog], body').getByText('Mas LP', { exact: true }).first().click();
+await page.waitForTimeout(2500);
+await shot('album-from-search');
+await page.getByText('More by Mas').scrollIntoViewIfNeeded();
+await page.getByText('Bare Vent', { exact: true }).first().click();
+await page.waitForTimeout(2000);
+console.log('title now:', await page.locator('h1').first().textContent());
+await shot('more-by-opened');
+await page.locator('.noir-collection-hero-artist').click();
+await page.waitForTimeout(2500);
+console.log('after artist click h1:', await page.locator('h1').allTextContents());
+await shot('artist-from-album');
+await browser.close();

@@ -1,5 +1,7 @@
 import { getGraphCache, setGraphCache } from './cache';
+import type { GraphAlbumInfo } from './deezer';
 import {
+  getDeezerAlbumInfo,
   getDeezerAlbumTracks,
   getDeezerArtistAlbums,
   getDeezerArtistImage,
@@ -22,7 +24,7 @@ import {
   getLastFmTagTopTracks,
   getLastFmTrackImage,
 } from './lastfm';
-import { getAppleAlbumTracks, getAppleArtistAlbums } from './apple';
+import { getAppleAlbumInfo, getAppleAlbumTracks, getAppleArtistAlbums } from './apple';
 import { getWikipediaArtistSummary } from './wikipedia';
 import { normalizeName } from './normalize';
 
@@ -58,6 +60,7 @@ export type GraphRelease = {
 };
 
 export type { GraphAlbum };
+export type { GraphAlbumInfo } from './deezer';
 
 export type ArtistBio = {
   text: string;
@@ -263,6 +266,14 @@ export function getAlbumTracks(albumId: number, source?: 'apple'): Promise<Graph
  * the name is no artist there (Last.fm "similar artists" include albums and songs). Cached like the
  * rest of the graph; a miss is kept only briefly, since a failed request looks the same.
  */
+/** Album artist (with the catalog's id), release date and label, for the album page. */
+export function getAlbumInfo(albumId: number, source?: 'apple'): Promise<GraphAlbumInfo | undefined> {
+  if (source === 'apple') {
+    return requestCached(`apple-album-info:${albumId}`, TTL.releases, () => getAppleAlbumInfo(albumId), undefined);
+  }
+  return requestCached(`album-info:${albumId}`, TTL.releases, () => getDeezerAlbumInfo(albumId), undefined);
+}
+
 export function getCanonicalArtist(name: string): Promise<{ name: string; image?: string } | undefined> {
   return requestCached(
     `canonical-artist:${artistKey(name)}`,

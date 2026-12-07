@@ -8,6 +8,7 @@ Skrevet til dig om morgenen. Kort og uden teknik. Alt ligger på grenen `night/2
 2. **Søg med stavefejl eller uden æ/ø/å**: "hvil i bass" og "noah carter brune ojne" finder det rigtige.
 3. **Åbn Mas eller en anden lille dansk kunstner**: ny række "Worked with" nederst, og ingen gættede lande/tags i toppen.
 4. **Settings → Import from Spotify**: hent din data hos Spotify (Konto → Privatliv → "Download your data"), og giv NOIR zip-filen. Dine likede sange, playlister, fulgte kunstnere og lyttehistorik kommer med.
+5. **Åbn et album** (fx fra søgning): nu med samlet spilletid, tid pr. sang, dato og label nederst, og "More by …".
 
 ## Droppet
 
@@ -114,3 +115,18 @@ Hele gennemgangen står i `design/audit/AUDIT_2026-12-08.md` (på engelsk, med h
 
 **Tjekket:** 4 automatiske tests (bl.a. en rigtig zip-fil). I browseren på en tom "ny computer": zip valgt i Settings → "Imported 6 songs, 1 playlist, 2 artists, 240 plays", Home får "Continue" og "Jump back in", Favorites får covers, Your sound viser ugen, og en importeret sang spiller.
 **Ikke tjekket:** en ægte Spotify-zip (jeg har bygget en efter Spotifys kendte format). Gemte album kommer ikke med endnu (Spotify giver kun navnet).
+
+## 6. Albumsider
+
+**Hvem gør det bedst:** Apple Music. Albummet slutter med dato og pladeselskab, og under det "More by" kunstneren. Spotify gør det samme.
+**Hvad NOIR manglede:** albumsiden stoppede ved sidste sang. Ingen spilletid, kun årstal, og åbnede du albummet fra søgning, kunne du ikke komme videre til kunstneren.
+
+**Hvad jeg lavede:**
+- Toppen siger nu "3 songs, 9 min", og hver sang viser sin længde.
+- Kunstnernavnet i toppen kan trykkes og åbner kunstneren (bevist af albummets egne sange, ikke navnet). Kom du fra kunstnersiden, går den bare tilbage.
+- Stille linje nederst: fuld udgivelsesdato og pladeselskab (℗).
+- Ny række **More by …** med kunstnerens andre udgivelser. Tryk åbner, play-knappen spiller.
+- Det koster ingen ekstra kald: oplysningerne kommer fra samme svar som sanglisten.
+
+**Tjekket:** i browseren med falske data: album fra kunstnerside og fra søgning, "More by" → andet album → kunstnernavn → kunstnersiden åbner rigtigt.
+**Ikke tjekket:** rigtige Deezer/Apple-svar (label kommer fra Deezer, ophavsretslinjen fra Apple).

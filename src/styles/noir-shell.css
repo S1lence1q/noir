@@ -2719,6 +2719,28 @@ button.noir-now-playing-source:hover {
   opacity: 0.7;
 }
 
+.noir-collection-hero-artist {
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--noir-dur-hover) ease;
+}
+
+.noir-collection-hero-artist:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Album footer: release date and label, quiet, like the end of a sleeve. */
+.noir-album-credits {
+  margin-top: 20px;
+  padding: 0 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--noir-text-tertiary);
+}
+
 .noir-collection-hero-play {
   display: inline-flex;
   align-items: center;

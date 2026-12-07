@@ -1,6 +1,6 @@
 import { normalizeName } from './normalize';
 import type { GraphTrack } from './index';
-import type { GraphAlbum } from './deezer';
+import type { GraphAlbum, GraphAlbumInfo } from './deezer';
 
 /**
  * Apple's public catalog (iTunes Search/Lookup: free, no key, CORS open). Decision 011: Apple keeps
@@ -37,6 +37,7 @@ type AppleCollectionRow = {
   releaseDate?: string;
   trackCount?: number;
   primaryGenreName?: string;
+  copyright?: string;
 };
 type AppleRow = AppleArtistRow | AppleTrackRow | AppleCollectionRow;
 
@@ -282,6 +283,19 @@ export async function getAppleArtistAlbums(appleId: number, limit = 50): Promise
 }
 
 /** An Apple album's songs in disc/track order. */
+/** Same lookup as getAppleAlbumTracks (memoised by URL): one request answers both. */
+export async function getAppleAlbumInfo(collectionId: number): Promise<GraphAlbumInfo | undefined> {
+  const rows = await appleGet('lookup', { id: String(collectionId), entity: 'song', limit: '200' });
+  const album = (rows ?? []).find((row): row is AppleCollectionRow => row.wrapperType === 'collection');
+  if (!album) return undefined;
+  return {
+    artist: album.artistName,
+    appleArtistId: album.artistId,
+    releaseDate: album.releaseDate?.slice(0, 10),
+    label: album.copyright?.trim() || undefined,
+  };
+}
+
 export async function getAppleAlbumTracks(collectionId: number): Promise<GraphTrack[]> {
   const rows = await appleGet('lookup', { id: String(collectionId), entity: 'song', limit: '200' });
   const albumArtist = (rows ?? []).find((row): row is AppleCollectionRow => row.wrapperType === 'collection')?.artistName;

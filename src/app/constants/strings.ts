@@ -387,6 +387,8 @@ export const strings = {
     back: 'Library',
     newPlaylist: 'New playlist',
     songCount: (n: number) => (n === 1 ? '1 song' : `${n} songs`),
+    runtime: (min: number) => (min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${min % 60} min`),
+    moreBy: (artist: string) => `More by ${artist}`,
     play: 'Play',
     pause: 'Pause',
     playAll: 'Play all',

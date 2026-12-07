@@ -78,6 +78,7 @@ export async function albumPage(album: GraphAlbum): Promise<Playlist> {
     thumbnail: album.image || '',
     accent: 'ember',
     recordType: album.recordType,
+    album: { id: album.id, ...(album.source ? { source: album.source } : {}) },
   };
 }
 

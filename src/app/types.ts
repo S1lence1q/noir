@@ -63,4 +63,6 @@ export interface Playlist {
   coverWorld?: ColorWorld;
   /** Albums / releases: what kind of release this is, for the page kicker. */
   recordType?: 'album' | 'single' | 'ep' | 'compile';
+  /** Albums: the catalog id, so the page can show who made it, when, and more by them. */
+  album?: { id: number; source?: 'apple' };
 }

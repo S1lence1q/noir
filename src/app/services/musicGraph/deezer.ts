@@ -597,6 +597,32 @@ export async function searchDeezerAlbums(query: string, limit = 4): Promise<Grap
     .slice(0, limit);
 }
 
+/** Who made an album and when: the album's own record, so the artist id is proven by it (decision 010). */
+export type GraphAlbumInfo = {
+  artist: string;
+  deezerArtistId?: number;
+  appleArtistId?: number;
+  releaseDate?: string;
+  /** Label (Deezer) or the copyright line (Apple). */
+  label?: string;
+};
+
+export async function getDeezerAlbumInfo(albumId: number): Promise<GraphAlbumInfo | undefined> {
+  // Same path as getDeezerAlbumTracks: the shared Deezer GET answers both with one request.
+  const album = await deezerGet<{
+    artist?: { id?: number; name?: string };
+    release_date?: string;
+    label?: string;
+  }>(`/album/${albumId}`);
+  if (!album?.artist?.name) return undefined;
+  return {
+    artist: album.artist.name,
+    deezerArtistId: album.artist.id,
+    releaseDate: album.release_date,
+    label: album.label?.trim() || undefined,
+  };
+}
+
 export async function getDeezerAlbumTracks(albumId: number): Promise<GraphTrack[]> {
   const album = await deezerGet<{
     title?: string;
