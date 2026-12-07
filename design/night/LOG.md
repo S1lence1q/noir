@@ -184,3 +184,9 @@ Hele gennemgangen står i `design/audit/AUDIT_2026-12-08.md` (på engelsk, med h
 
 **Hvad jeg lavede:** et 5. sæt i den eksisterende ikon-skifter (klik på NOIR-logoet i dev): **Halftone**. Home er et hus, Discover en gnist og Library album-rygge på en hylde, alle tegnet af prikker, NOIRs eget materiale. Gnistens arme bliver mindre udad som et rastertryk. Det nuværende sæt er stadig standard; intet er erstattet.
 **Tjekket:** tegnet i 18 og 72 px ved siden af en "Home"-tekst; første forsøg var for let ved 18 px, så prikkerne blev større, og ryggene står nu på samme bundlinje.
+
+## 12. Kunstnerside uden net: udgivelser forsvinder ikke
+
+**Hvad var galt (stod i POLISH):** uden net kunne kunstnersiden først vise de gemte udgivelser og så fjerne dem efter et par sekunder, fordi en ny hentning (når kunstneren blev genkendt helt) kom tom tilbage og overskrev dem.
+**Hvad jeg lavede:** en tom eller fejlet genhentning for *samme* kunstner beholder det, der står. Kun når du åbner en ny kunstner, ryddes siden.
+**Tjekket:** åbn Mas → genindlæs → slå Deezer fra → åbn igen: Discography og Latest release bliver stående. Ærligt: præcis den rækkefølge, der gav fejlen, kunne jeg ikke fremkalde herfra (den stod også i testen før rettelsen), så rettelsen er lavet ud fra koden.

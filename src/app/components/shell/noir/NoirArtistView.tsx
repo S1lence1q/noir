@@ -364,22 +364,24 @@ export function NoirArtistView({
         const filtered = results.filter(
           (r) => r.name.trim().toLowerCase() !== normalizedArtistName
         );
-        setSimilarArtists(filtered);
+        // A refetch for the same artist (an id arrived) that comes back empty is almost always a
+        // failed request (offline): keep what is on screen instead of pulling it away.
+        setSimilarArtists((prev) => (!isNewArtist && filtered.length === 0 ? prev : filtered));
       })
       .catch(() => {
         if (!active) return;
-        setSimilarArtists([]);
+        if (isNewArtist) setSimilarArtists([]);
       });
 
     getArtistAlbums(artist.name, artist.deezerId, 50, artist.appleId)
       .then((res) => {
         if (!active) return;
-        setAlbums(res);
+        setAlbums((prev) => (!isNewArtist && res.length === 0 ? prev : res));
         setAlbumsFor(key);
       })
       .catch(() => {
         if (!active) return;
-        setAlbums([]);
+        if (isNewArtist) setAlbums([]);
         setAlbumsFor(key);
       });
 
