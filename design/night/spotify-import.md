@@ -17,7 +17,7 @@ How (`services/spotifyImport.ts`): the zip is read in the browser (central direc
 
 Not imported: saved albums (Spotify lists only names; NOIR's saved albums need the track list, which would mean one lookup per album by name: left for later), podcasts.
 
-Known edge: a song you played both on Spotify and in NOIR counts as two songs in Top tracks (different keys). Merge by title + artist in `tasteProfile.topTracks` if it shows up.
+A song you played both on Spotify and in NOIR is one song in Top tracks: `tasteProfile.topTracks` files `spotify:` plays under the playable key with the same title + artist.
 
 ## Not built: live Spotify connection (Web API)
 

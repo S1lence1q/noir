@@ -104,10 +104,19 @@ export function topArtists(events: ReadonlyArray<ListeningEvent>, days?: number)
 export function topTracks(events: ReadonlyArray<ListeningEvent>, days?: number): TasteTrack[] {
   return cached(trackCache, events, daysKey(days), () => {
     const tracks = new Map<string, TasteTrack>();
+    const recent = recentEvents(events, days);
+    // Plays imported from Spotify carry `spotify:` keys; the same song played here has its stream
+    // id. Count them as one song, under the key that can play.
+    const nameKey = (e: ListeningEvent) => `${e.artist.trim().toLocaleLowerCase()}::${e.title.trim().toLocaleLowerCase()}`;
+    const playable = new Map<string, string>();
+    for (const event of recent) {
+      if (!event.songKey.startsWith('spotify:') && !playable.has(nameKey(event))) playable.set(nameKey(event), event.songKey);
+    }
 
-    for (const event of recentEvents(events, days)) {
-      const current = tracks.get(event.songKey) ?? {
-        songKey: event.songKey,
+    for (const event of recent) {
+      const key = event.songKey.startsWith('spotify:') ? (playable.get(nameKey(event)) ?? event.songKey) : event.songKey;
+      const current = tracks.get(key) ?? {
+        songKey: key,
         title: event.title,
         artist: event.artist,
         score: 0,
@@ -115,7 +124,7 @@ export function topTracks(events: ReadonlyArray<ListeningEvent>, days?: number):
       };
       current.score += weight(event);
       current.plays += 1;
-      tracks.set(event.songKey, current);
+      tracks.set(key, current);
     }
 
     return [...tracks.values()].sort((a, b) => b.score - a.score || b.plays - a.plays);

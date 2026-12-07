@@ -116,6 +116,8 @@ Hele gennemgangen står i `design/audit/AUDIT_2026-12-08.md` (på engelsk, med h
 **Tjekket:** 4 automatiske tests (bl.a. en rigtig zip-fil). I browseren på en tom "ny computer": zip valgt i Settings → "Imported 6 songs, 1 playlist, 2 artists, 240 plays", Home får "Continue" og "Jump back in", Favorites får covers, Your sound viser ugen, og en importeret sang spiller.
 **Ikke tjekket:** en ægte Spotify-zip (jeg har bygget en efter Spotifys kendte format). Gemte album kommer ikke med endnu (Spotify giver kun navnet).
 
+*Rettet bagefter:* en sang du har hørt både på Spotify og i NOIR talte som to sange i Top tracks. Nu er det én sang (test tilføjet).
+
 ## 6. Albumsider
 
 **Hvem gør det bedst:** Apple Music. Albummet slutter med dato og pladeselskab, og under det "More by" kunstneren. Spotify gør det samme.
