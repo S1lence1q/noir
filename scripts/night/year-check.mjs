@@ -21,7 +21,7 @@ await page.getByRole('button', { name: 'Library' }).first().click();
 await page.waitForTimeout(600);
 await page.getByText('Your sound').first().click();
 await page.waitForTimeout(2000);
-const sec = page.getByText('Your year');
+const sec = page.getByRole('heading', { name: 'Your year' });
 await sec.scrollIntoViewIfNeeded();
 await page.mouse.wheel(0, 300);
 await page.waitForTimeout(800);
@@ -31,4 +31,14 @@ await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.5);
 await page.waitForTimeout(300);
 console.log('hover line:', await page.locator('.noir-year-detail').textContent());
 await shot('your-year-hover');
+if (process.env.REPLAY) {
+  const cta = page.locator('.noir-stats-replay-cta');
+  await cta.scrollIntoViewIfNeeded();
+  console.log('replay cta:', (await cta.textContent()).replace(/\s+/g, ' '));
+  await page.getByRole('button', { name: 'Open Replay' }).click();
+  await page.waitForTimeout(1200);
+  await shot('replay-year-intro');
+  for (let k = 0; k < 4; k++) { await page.getByRole('button', { name: 'Next', exact: true }).click(); await page.waitForTimeout(700); console.log('card:', (await page.locator('.noir-replay').textContent()).replace(/\s+/g, ' ').slice(0, 140)); }
+  await shot('replay-year-close');
+}
 await browser.close();

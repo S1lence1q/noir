@@ -112,6 +112,89 @@ function buildMonthStats(
   };
 }
 
+/**
+ * NOIR Replay for a whole year, Wrapped season: in December the year so far, in January the year
+ * that just ended. Null outside those months or when the year is too thin to say anything (the
+ * monthly Replay shows instead). `month` is -1 so callers can tell it from a month.
+ */
+export function buildYearReplayCards(
+  events: ReadonlyArray<ListeningEvent>,
+  now = new Date()
+): { month: MonthStats; cards: ReplayCard[] } | null {
+  const m = now.getMonth();
+  if (m !== 11 && m !== 0) return null;
+  const year = m === 11 ? now.getFullYear() : now.getFullYear() - 1;
+  const start = new Date(year, 0, 1).getTime();
+  const end = new Date(year + 1, 0, 1).getTime();
+  const yearEvents = events.filter((e) => e.startedAt >= start && e.startedAt < end && e.source !== 'seed');
+  const played = yearEvents.filter((e) => e.outcome !== 'skipped');
+  if (played.length < 30) return null;
+  const artists = topArtists(played);
+  const tracks = topTracks(played);
+  const days = new Set(played.map((e) => new Date(e.startedAt).toDateString())).size;
+  const stats: MonthStats = {
+    year,
+    month: -1,
+    label: String(year),
+    listenedMs: totalListenedMs(yearEvents),
+    playCount: yearEvents.length,
+    topArtist: artists[0] ?? null,
+    topTrack: tracks[0] ?? null,
+    clock: buildListeningClock(yearEvents),
+    streak: streakDays(played),
+  };
+  const seedBase = `replay-year-${year}`;
+  const cards: ReplayCard[] = [
+    {
+      id: `${seedBase}-intro`,
+      kind: 'intro',
+      eyebrow: 'NOIR Replay',
+      headline: stats.label,
+      body: `You listened for ${formatListened(stats.listenedMs)} across ${stats.playCount} plays.`,
+      seed: `${seedBase}-intro`,
+    },
+  ];
+  if (stats.topArtist) {
+    cards.push({
+      id: `${seedBase}-artist`,
+      kind: 'artist',
+      eyebrow: `Your #1 artist of ${year}`,
+      headline: stats.topArtist.artist,
+      body: `${stats.topArtist.plays} plays this year.`,
+      seed: `${seedBase}-artist`,
+    });
+  }
+  if (stats.topTrack) {
+    cards.push({
+      id: `${seedBase}-track`,
+      kind: 'track',
+      eyebrow: `Your #1 track of ${year}`,
+      headline: stats.topTrack.title,
+      body: `${stats.topTrack.artist} · ${stats.topTrack.plays} plays.`,
+      seed: `${seedBase}-track`,
+    });
+  }
+  if (stats.clock.peakCount > 0) {
+    cards.push({
+      id: `${seedBase}-clock`,
+      kind: 'clock',
+      eyebrow: 'Listening clock',
+      headline: formatHourLabel(stats.clock.peakHour),
+      body: 'Your busiest hour this year.',
+      seed: `${seedBase}-clock`,
+    });
+  }
+  cards.push({
+    id: `${seedBase}-close`,
+    kind: 'close',
+    eyebrow: 'NOIR Replay',
+    headline: `${days} ${days === 1 ? 'day' : 'days'} with music`,
+    body: `See you in ${year + 1}.`,
+    seed: `${seedBase}-close`,
+  });
+  return { month: stats, cards: cards.slice(0, 5) };
+}
+
 /** Five story cards for last calendar month (NOIR Replay). */
 export function buildMonthlyReplayCards(
   events: ReadonlyArray<ListeningEvent>,

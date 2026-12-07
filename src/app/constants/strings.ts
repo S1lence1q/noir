@@ -531,6 +531,7 @@ export const strings = {
     emptyBody: 'Play a few songs — minutes, rankings, and Replay show up here.',
     replayEyebrow: 'NOIR Replay',
     replayHint: 'Last month in five cards.',
+    replayYearHint: 'Your year in five cards.',
     openReplay: 'Open Replay',
     closeReplay: 'Close Replay',
     replayPrev: 'Back',

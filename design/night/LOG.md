@@ -197,3 +197,12 @@ Hele gennemgangen står i `design/audit/AUDIT_2026-12-08.md` (på engelsk, med h
 **Hvad NOIR manglede (stod i POLISH):** én enkelt afspilning gjorde hele Discover til den kunstners side (forslag, genrer, "Because you play").
 **Hvad jeg lavede:** Discover bliver først personlig, når du har lyttet til mindst 2 forskellige kunstnere de sidste 30 dage (kunstnere valgt ved første start tæller med). Indtil da: hitlister og kunstnere fra hitlisterne.
 **Tjekket:** i browseren: én afspilning af Drake → "Artists on the charts" (før: Drakes nabokunstnere). Med et rigtigt bibliotek: uændret ("Because you play Mas", "Because you play Josef", "Artists you might like").
+
+## 14. NOIR Replay for hele året (Wrapped-sæson)
+
+**Hvem gør det bedst:** Spotify Wrapped, hvert år i december.
+**Hvad NOIR manglede:** Replay viste kun sidste måned. Det er december nu.
+
+**Hvad jeg lavede:** i december (året indtil nu) og januar (året der lige sluttede) bliver Replay-kortet i Your sound til **2026 · Your year in five cards**: intro med året som varmelinje (12 måneder), årets #1 kunstner og #1 sang, din travleste time, og til sidst "226 days with music · See you in 2027". Kræver mindst 30 lytninger det år, ellers vises måneden som før. "Save image" virker som før.
+
+**Tjekket:** i browseren med et falsk år: kortet siger "2026", alle fem kort bladres igennem med de rigtige tal.

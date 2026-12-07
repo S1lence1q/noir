@@ -10,6 +10,7 @@ import { getListeningEvents, type ListeningEvent } from '../../../services/liste
 import {
   buildListeningClock,
   buildMonthlyReplayCards,
+  buildYearReplayCards,
   formatHourLabel,
   formatListened,
   type ReplayCard,
@@ -82,6 +83,17 @@ function lastSevenDays(events: ReadonlyArray<ListeningEvent>) {
 const CLOCK_MARKS = [0, 6, 12, 18];
 
 /** Minutes listened across a calendar month (0-based, like MonthStats), in ten beats, first first. */
+/** Minutes per month of a year, January first (the year Replay's intro heat). */
+function yearMonthMinutes(events: ReadonlyArray<ListeningEvent>, year: number) {
+  const minutes = Array.from({ length: 12 }, () => 0);
+  for (const e of events) {
+    if (e.source === 'seed') continue;
+    const d = new Date(e.startedAt);
+    if (d.getFullYear() === year) minutes[d.getMonth()] += e.listenedMs / 60_000;
+  }
+  return minutes;
+}
+
 function monthDayMinutes(events: ReadonlyArray<ListeningEvent>, year: number, month: number) {
   const days = new Date(year, month + 1, 0).getDate();
   const minutes = Array.from({ length: days }, () => 0);
@@ -143,7 +155,8 @@ export function NoirStatsView({ favorites = [], recentTracks = [] }: NoirStatsVi
     const clock = buildListeningClock(events, 30);
     // A streak is days with real listens: skips and seeded history don't count.
     const streak = streakDays(played);
-    const replay = buildMonthlyReplayCards(events);
+    // Wrapped season (December, January): the year; otherwise last month.
+    const replay = buildYearReplayCards(events) ?? buildMonthlyReplayCards(events);
     const week = lastSevenDays(events);
     return { weekMs, monthMs, artists, tracks, clock, streak, replay, week, playedCount: played.length };
   }, [events]);
@@ -202,7 +215,10 @@ export function NoirStatsView({ favorites = [], recentTracks = [] }: NoirStatsVi
   const openReplay = () => {
     if (!summary?.replay || !events) return;
     const { month, cards } = summary.replay;
-    const next = { cards, days: monthDayMinutes(events, month.year, month.month) };
+    const next = {
+      cards,
+      days: month.month === -1 ? yearMonthMinutes(events, month.year) : monthDayMinutes(events, month.year, month.month),
+    };
     setReplay(next);
     setReplayOpen(true);
     // Last month's #1s, not this month's: resolve their pictures while the intro card shows.
@@ -309,7 +325,9 @@ export function NoirStatsView({ favorites = [], recentTracks = [] }: NoirStatsVi
             <div className="min-w-0 flex-1">
               <p className="noir-stats-eyebrow">{strings.stats.replayEyebrow}</p>
               <p className="noir-stats-section-title">{summary.replay.month.label}</p>
-              <p className="noir-stats-replay-hint">{strings.stats.replayHint}</p>
+              <p className="noir-stats-replay-hint">
+                {summary.replay.month.month === -1 ? strings.stats.replayYearHint : strings.stats.replayHint}
+              </p>
             </div>
             <button type="button" className="noir-button-primary" onClick={openReplay}>
               {strings.stats.openReplay}
