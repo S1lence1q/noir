@@ -41,6 +41,7 @@ The six-point "Plan 2026-10-06" below records implemented work and verification 
 The **Review 2026-10-06** batches are all built (reasoning archived in `archive/REVIEW_2026-10-06.md`). Open: three small items under **Audit 2026-10-04** below (the fourth, the stream backend, is parked). Next big pass: start from `REVIEW_BRIEF.md`.
 Parked, not scheduled:
 - Pause the old song the moment a new one is tapped — measured 2026-10-05: old song plays ~1.5 s, ~1 s gap, then the new one. A pause would fight the keep-alive watchdog in `usePlaybackCore`; revisit only if stream resolution gets slow again.
+- AutoMix-style transitions (user 2026-12-07: "something to play with one day", not important). Findings: streams play in hidden YouTube iframes, so no raw audio (Piped `/streams` returns 0 audio streams); no beatmatching or EQ swaps on streams. Possible: Deezer 30 s previews are CORS-open (`access-control-allow-origin: *`), so BPM/key/energy can be measured in the browser; Deezer `gain` gives loudness (its `bpm` is 0 for small acts). That allows DJ-style ordering of queue/radio, tempo-length crossfades and level matching (~60% of the feel). Full beatmatched mixing only for local files or if raw audio ever becomes available.
 - Identity: two-name duos not on the `SINGLE_ACTS` list still split ("Andy & Lucas") — resolve against the graph instead of a list.
 Motion vocabulary lives in `utils/motionPresets.ts` (`MOTION.tap/exit/panel/scene/settle` + the doc comment) and `utils/actionMotion.ts` (fly-to-queue, favorite burst).
 
