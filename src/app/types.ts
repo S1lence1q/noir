@@ -20,6 +20,8 @@ export interface SearchResult {
   favoritedAt?: number;
   /** Epoch ms when the track was added to a user playlist (set from 2026-10-06; older entries have none). */
   addedAt?: number;
+  /** The release it is on (Deezer id), when the source said: the artist page's "Appears on". */
+  album?: { id: number; title: string };
 }
 
 export type ArtistConfidence = 'high' | 'medium' | 'low';

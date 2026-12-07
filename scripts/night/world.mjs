@@ -67,7 +67,12 @@ export function deezer(path) {
     return { data: allSongs.filter(({ a, t }) => w.every((x) => fold(`${a.name} ${t}`).includes(x))).map(({ a, i }) => dzTrack(a, i)) };
   }
   if ((m = p.match(/^\/artist\/(\d+)$/))) { const a = byId.get(+m[1]); return a ? { id: a.id, name: a.name, nb_fan: a.fans, picture_xl: portrait(a) } : {}; }
-  if ((m = p.match(/^\/artist\/(\d+)\/top$/))) { const a = byId.get(+m[1]); return { data: a ? a.songs.map((_, i) => dzTrack(a, i)) : [] }; }
+  if ((m = p.match(/^\/artist\/(\d+)\/top$/))) {
+    // Like Deezer: the artist's own songs, then songs by others that credit them (features).
+    const a = byId.get(+m[1]);
+    const features = allSongs.map(({ a: o, i }) => dzTrack(o, i)).filter((t) => t.artist.id !== +m[1] && t.contributors.some((c) => c.id === +m[1]));
+    return { data: a ? [...a.songs.map((_, i) => dzTrack(a, i)), ...features] : [] };
+  }
   if ((m = p.match(/^\/artist\/(\d+)\/albums$/))) { const a = byId.get(+m[1]); return { data: a ? albumsFor(a) : [] }; }
   if ((m = p.match(/^\/artist\/(\d+)\/related$/))) { const a = byId.get(+m[1]); return { data: a && a.fans > 50000 ? ARTISTS.filter((x) => x.id !== a.id && x.genre === a.genre).slice(0, 6).map((x) => ({ id: x.id, name: x.name, nb_fan: x.fans, picture_xl: portrait(x) })) : [] }; }
   if ((m = p.match(/^\/artist\/(\d+)\/radio$/))) return { data: allSongs.slice(0, 25).map(({ a, i }) => dzTrack(a, i)) };

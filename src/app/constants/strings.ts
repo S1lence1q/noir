@@ -166,6 +166,7 @@ export const strings = {
     fansAlsoLike: 'Fans also like',
     /** Artists credited on this artist's songs. */
     workedWith: 'Worked with',
+    appearsOn: 'Appears on',
     workedWithSongs: (n: number, firstTitle: string) => (n === 1 ? firstTitle : `${n} songs together`),
     playSharedSong: (title: string) => `Play ${title}`,
     aboutArtist: (name: string) => `About ${name}`,

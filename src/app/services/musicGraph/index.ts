@@ -49,6 +49,8 @@ export type GraphTrack = {
   listeners?: number;
   /** Seconds, when known (Deezer). */
   durationSec?: number;
+  /** The release the song is on, when the source says (Deezer top lists). */
+  album?: { id: number; title: string };
 };
 
 export type GraphRelease = {

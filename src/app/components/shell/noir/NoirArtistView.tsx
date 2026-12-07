@@ -34,6 +34,7 @@ import { artistPlays, artistTimeline, type ArtistPlays, type ArtistTimeline } fr
 import { formatListened } from '../../../services/listening/statsSummary';
 import { NoirArtistTimeline } from './NoirArtistTimeline';
 import { collaboratorsFromTracks } from '../../../utils/collaborators';
+import { normalizeName } from '../../../services/musicGraph/normalize';
 
 function sinceLabel(at: number): string {
   const d = new Date(at);
@@ -259,6 +260,27 @@ export function NoirArtistView({
     () => (isLoading ? [] : collaboratorsFromTracks(artist.name, tracks, 12)),
     [artist.name, tracks, isLoading]
   );
+
+  // Spotify's "Appears on": other artists' releases this artist is credited on. Proven by the
+  // song's credits (decision 010); their own releases (the discography) are left out.
+  const appearsOn = useMemo(() => {
+    if (isLoading) return [];
+    const self = normalizeName(artist.name);
+    const own = new Set(albums.filter((a) => !a.source).map((a) => a.id));
+    const seen = new Set<number>();
+    const out: Array<{ album: GraphAlbum; song: SearchResult }> = [];
+    for (const track of tracks) {
+      if (!track.album || own.has(track.album.id) || seen.has(track.album.id)) continue;
+      if (normalizeName(track.artist) === self) continue;
+      if (!track.credits?.some((c) => normalizeName(c) === self)) continue;
+      seen.add(track.album.id);
+      out.push({
+        album: { id: track.album.id, title: track.album.title, artist: track.artist, image: track.thumbnail },
+        song: track,
+      });
+    }
+    return out.slice(0, 12);
+  }, [artist.name, tracks, albums, isLoading]);
 
   const latestRelease = useMemo(() => {
     if (albums.length === 0) return null;
@@ -779,6 +801,58 @@ export function NoirArtistView({
                         ? strings.artist.ep
                         : strings.artist.album}
                   </span>
+                </span>
+              </motion.div>
+            ))}
+          </NoirHomeShelf>
+        </section>
+      )}
+
+      {revealed && appearsOn.length > 0 && (
+        <section className="mt-12">
+          <h2 className="noir-section-title mb-4">{strings.artist.appearsOn}</h2>
+          <NoirHomeShelf>
+            {appearsOn.map(({ album, song }, i) => (
+              <motion.div
+                key={album.id}
+                role="button"
+                tabIndex={0}
+                onClick={() => onSelectAlbum?.(album)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelectAlbum?.(album);
+                  }
+                }}
+                className="noir-collection-card noir-home-shelf-card group noir-focus-ring cursor-pointer"
+                initial={reduced ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={withReducedMotion({ ...MOTION.reveal, delay: stagger(i, 0.025) })}
+              >
+                <span className="relative block">
+                  <NoirArtwork
+                    source={album.image}
+                    world={worldForCollection(`album:${album.id}`)}
+                    seed={`album:${album.id}`}
+                    size={168}
+                  />
+                  <motion.button
+                    type="button"
+                    className="noir-discover-release-play noir-play-round !h-10 !w-10 noir-focus-ring"
+                    aria-label={`${strings.playlist.play}: ${song.title}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onSelectSong(song);
+                    }}
+                    whileTap={{ scale: 0.94 }}
+                    transition={MOTION.tap}
+                  >
+                    <Play className="ml-0.5 h-4 w-4 fill-current" />
+                  </motion.button>
+                </span>
+                <span className="min-w-0">
+                  <span className="noir-song-title block truncate">{album.title}</span>
+                  <span className="noir-song-meta mt-0.5 block truncate">{album.artist}</span>
                 </span>
               </motion.div>
             ))}

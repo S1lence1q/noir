@@ -321,6 +321,7 @@ function mapTrack(track: DeezerTrack, fallbackArtist: string): GraphTrack | null
     credits: credits.length > 1 ? credits : undefined,
     image: track.album?.cover_xl || track.album?.cover_big,
     durationSec: track.duration && track.duration > 0 ? track.duration : undefined,
+    ...(track.album?.id && track.album.title ? { album: { id: track.album.id, title: track.album.title } } : {}),
   };
 }
 
@@ -435,7 +436,8 @@ export type GraphAlbum = {
   source?: 'apple';
   title: string;
   artist: string;
-  recordType: 'album' | 'single' | 'ep' | 'compile';
+  /** Unknown for a release only seen through one of its songs (Appears on). */
+  recordType?: 'album' | 'single' | 'ep' | 'compile';
   releaseDate?: string;
   year?: string;
   image?: string;

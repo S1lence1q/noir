@@ -63,6 +63,7 @@ export function graphTrackToSearchResult(track: GraphTrack, prefix: string): Sea
     thumbnail: track.image || '',
     videoId: '',
     duration: track.durationSec,
+    ...(track.album ? { album: track.album } : {}),
   };
 }
 

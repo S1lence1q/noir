@@ -167,3 +167,13 @@ Hele gennemgangen står i `design/audit/AUDIT_2026-12-08.md` (på engelsk, med h
 - Vises først når du har musik på mindst 7 dage.
 
 **Tjekket:** 3 automatiske tests (uger starter mandag, skips tæller ikke, største dag). I browseren med et falsk år (sommerferie i juli, en stor dag): billede set, hover viser den rigtige dag. Rettede en fejl hvor første måned (Dec) manglede over kalenderen.
+
+## 10. "Appears on" på kunstnersiden
+
+**Hvem gør det bedst:** Spotify ("Appears On": udgivelser af andre, hvor kunstneren er med).
+**Hvad NOIR manglede:** var en lille kunstner med på en andens sang, kunne man kun se det, hvis sangen var i Popular.
+
+**Hvad jeg lavede:** ny række **Appears on** efter Discography: udgivelser af andre kunstnere, hvor sangen krediterer kunstneren (beviset er krediteringen, ikke navnet). Kunstnerens egne udgivelser står ikke der. Tryk åbner albummet, play-knappen spiller sangen.
+
+**Tjekket:** i browseren med falske data: Mas er med på Josefs "Kører Rundt" → kortet står under Appears on og åbner albummet.
+**Ikke tjekket:** rigtige Deezer-data (krediteringer i Deezers toplister findes, men hvor mange features der kommer med, kan jeg ikke se herfra).
