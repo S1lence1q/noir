@@ -330,6 +330,7 @@ export async function getDeezerRelatedArtists(
     .slice(0, limit)
     .map((item) => ({
       name: item.name!,
+      deezerId: item.id,
       image: item.picture_xl || item.picture_big || item.picture_medium,
       listeners: item.nb_fan,
     }));

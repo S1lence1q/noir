@@ -28,6 +28,8 @@ import { normalizeName } from './normalize';
 
 export type GraphArtist = {
   name: string;
+  /** Deezer's own id for this artist (related list) — opens the profile without a name lookup. */
+  deezerId?: number;
   mbid?: string;
   image?: string;
   listeners?: number;

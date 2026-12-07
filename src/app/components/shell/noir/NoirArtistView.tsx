@@ -91,6 +91,46 @@ function dedupeTracks(tracks: SearchResult[], artist: string) {
   return out;
 }
 
+/** Titles too common to prove anything when a bio mentions them. */
+const GENERIC_TITLES = new Set(['intro', 'outro', 'interlude', 'love', 'home', 'remix', 'live', 'skit', 'untitled']);
+
+function plainWords(text: string): string {
+  return text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
+function workTitleKey(title: string): string {
+  return plainWords(title.replace(/[([].*?[)\]]/g, ' ').replace(/\s+(feat\.?|ft\.?|featuring)\s.*$/i, ''));
+}
+
+/**
+ * Last.fm and Wikipedia are looked up by name, so a namesake's bio comes back for small artists
+ * (decision 010 step 3). Show it only when it names one of this artist's own songs or releases.
+ */
+function bioNamesOwnWork(text: string, titles: string[]): boolean {
+  const haystack = ` ${plainWords(text)} `;
+  return titles.some((title) => {
+    const key = workTitleKey(title);
+    if (key.length < 4 || GENERIC_TITLES.has(key)) return false;
+    return haystack.includes(` ${key} `);
+  });
+}
+
+/** Deezer and Apple name the same genre differently ("Hip-Hop" / "Hip-Hop/Rap"): keep the first. */
+function dedupeGenres(genres: string[]): string[] {
+  const seen = new Set<string>();
+  const kept: string[] = [];
+  for (const genre of genres) {
+    const parts = genre
+      .split('/')
+      .map((part) => part.toLowerCase().replace(/[^a-z0-9]/g, ''))
+      .filter(Boolean);
+    if (parts.length === 0 || parts.some((part) => seen.has(part))) continue;
+    parts.forEach((part) => seen.add(part));
+    kept.push(genre);
+  }
+  return kept;
+}
+
 function formatCountry(country?: string): string | null {
   if (!country) return null;
   if (country.length === 2) {
@@ -239,16 +279,20 @@ export function NoirArtistView({
         : strings.artist.album
     : '';
 
+  const bioVerified = useMemo(
+    () =>
+      !!artistBio &&
+      bioNamesOwnWork(artistBio.text, [...tracks.map((t) => t.title), ...albums.map((a) => a.title)]),
+    [artistBio, tracks, albums]
+  );
+
   const resolvedTags = useMemo(() => {
-    if (artist.tags && artist.tags.length > 0) return artist.tags;
-    const albumGenres = Array.from(
-      new Set(
-        albums
-          .map((a) => a.genre)
-          .filter((g): g is string => typeof g === 'string' && g.length > 0)
-      )
+    if (artist.tags && artist.tags.length > 0) return dedupeGenres(artist.tags);
+    return dedupeGenres(
+      albums
+        .map((a) => a.genre)
+        .filter((g): g is string => typeof g === 'string' && g.length > 0)
     );
-    return albumGenres;
   }, [artist.tags, albums]);
 
   useEffect(() => {
@@ -734,16 +778,19 @@ export function NoirArtistView({
                     onSelectArtist?.({
                       name: sim.name,
                       thumbnail: sim.image || '',
+                      deezerId: sim.deezerId,
                     })
                   }
                   onMouseEnter={() =>
                     void prefetchArtistProfile({
                       name: sim.name,
+                      deezerId: sim.deezerId,
                     })
                   }
                   onFocus={() =>
                     void prefetchArtistProfile({
                       name: sim.name,
+                      deezerId: sim.deezerId,
                     })
                   }
                   className="noir-home-artist group noir-focus-ring"
@@ -775,7 +822,7 @@ export function NoirArtistView({
         </section>
       )}
 
-      {revealed && artistBio && (
+      {revealed && artistBio && bioVerified && (
         <motion.section
           className="mt-12"
           initial={reduced ? false : { opacity: 0, y: 8 }}
