@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { addRecentSearch, removeRecentSearch, useRecentSearches } from '../../../utils/recentSearches';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronRight, Heart, Plus, X } from 'lucide-react';
@@ -86,15 +87,16 @@ type NoirSearchPaletteProps = {
   recentTracks?: SearchResult[];
 };
 
-type Group = 'recent' | 'library' | 'top' | 'artist' | 'songs' | 'albums';
+type Group = 'searched' | 'recent' | 'library' | 'top' | 'artist' | 'songs' | 'albums';
 
 /** One selectable line: a song (plays, with row actions) or a link (opens a page). */
 type Row =
-  | { group: Group; key: string; kind: 'track'; track: SearchResult }
+  | { group: Group; key: string; kind: 'track'; track: SearchResult; onRemove?: () => void }
   | {
       group: Group;
       key: string;
       kind: 'link';
+      onRemove?: () => void;
       title: string;
       subtitle: string;
       art: ReactNode;
@@ -105,6 +107,7 @@ type Row =
 const SKELETON_ROWS: Array<[number, number]> = [[52, 30], [64, 26], [44, 34], [58, 28], [48, 32]];
 
 const GROUP_LABEL: Record<Group, string> = {
+  searched: strings.search.recentSearches,
   recent: strings.search.recent,
   library: strings.search.inLibrary,
   top: strings.search.topResult,
@@ -229,6 +232,7 @@ export function NoirSearchPalette({
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const requestIdRef = useRef(0);
   const suggestions = recentTracks.slice(0, 3);
+  const recentSearches = useRecentSearches();
   const showingSuggestions = !query.trim() && !isSearching;
   const baseArtistCard = useMemo(
     () => (!showingSuggestions ? artistFromQuery(resultsQuery, results) : null),
@@ -289,7 +293,51 @@ export function NoirSearchPalette({
 
   const rows = useMemo<Row[]>(() => {
     if (showingSuggestions) {
-      return suggestions.map((track) => ({ group: 'recent', key: `recent:${track.id}`, kind: 'track', track }));
+      const out: Row[] = [];
+      const searchedTracks = new Set<string>();
+      for (const item of recentSearches.slice(0, 5)) {
+        const onRemove = () => removeRecentSearch(item.key);
+        if (item.kind === 'track') {
+          searchedTracks.add(item.track.videoId || item.track.id);
+          out.push({ group: 'searched', key: item.key, kind: 'track', track: item.track, onRemove });
+        } else if (item.kind === 'artist' && onViewArtist) {
+          const { artist } = item;
+          out.push({
+            group: 'searched',
+            key: item.key,
+            kind: 'link',
+            title: artist.name,
+            subtitle: item.followed ? strings.search.artistKind : strings.search.artistPlain,
+            art: <RoundArt src={artist.thumbnail} name={artist.name} />,
+            open: openAndClose(() => {
+              addRecentSearch(item);
+              if (item.followed && onOpenFollowedArtist) onOpenFollowedArtist(artist.name, artist.thumbnail || undefined);
+              else onViewArtist(artist);
+            }),
+            onRemove,
+          });
+        } else if (item.kind === 'album' && onOpenAlbum) {
+          const { album } = item;
+          out.push({
+            group: 'searched',
+            key: item.key,
+            kind: 'link',
+            title: album.title,
+            subtitle: strings.search.albumKind(recordKind(album.recordType), album.artist),
+            art: <img src={album.image} alt="" className="noir-search-track-art" />,
+            open: openAndClose(() => {
+              addRecentSearch({ kind: 'album', album });
+              onOpenAlbum(album);
+            }),
+            onRemove,
+          });
+        }
+      }
+      for (const track of suggestions) {
+        if (searchedTracks.has(track.videoId || track.id)) continue;
+        out.push({ group: 'recent', key: `recent:${track.id}`, kind: 'track', track });
+      }
+      return out;
     }
     const out: Row[] = [];
     const shownSongs = new Set<string>();
@@ -344,7 +392,10 @@ export function NoirSearchPalette({
           title: artist.name,
           subtitle: strings.search.artistKind,
           art: <RoundArt src={artist.image} name={artist.name} />,
-          open: openAndClose(() => onOpenFollowedArtist(artist.name, artist.image)),
+          open: openAndClose(() => {
+            addRecentSearch({ kind: 'artist', artist: { name: artist.name, thumbnail: artist.image || '' }, followed: true });
+            onOpenFollowedArtist(artist.name, artist.image);
+          }),
         });
       }
     }
@@ -358,7 +409,10 @@ export function NoirSearchPalette({
         subtitle: strings.artist.goToArtist,
         art: <RoundArt src={artistCard.thumbnail} name={artistCard.name} large />,
         large: true,
-        open: openAndClose(() => onViewArtist(artistCard)),
+        open: openAndClose(() => {
+          addRecentSearch({ kind: 'artist', artist: artistCard });
+          onViewArtist(artistCard);
+        }),
       };
       // Typing an artist's whole name means the artist: it goes first, above your own songs.
       if (sameName(resultsQuery, artistCard.name)) out.unshift(artistRow);
@@ -403,13 +457,16 @@ export function NoirSearchPalette({
           title: album.title,
           subtitle: strings.search.albumKind(recordKind(album.recordType), album.artist),
           art: <img src={album.image} alt="" className="noir-search-track-art" />,
-          open: openAndClose(() => onOpenAlbum(album)),
+          open: openAndClose(() => {
+            addRecentSearch({ kind: 'album', album });
+            onOpenAlbum(album);
+          }),
         });
       }
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showingSuggestions, suggestions.map((t) => t.id).join('|'), libraryHits, artistCard, storefrontPick, results, albums, resultsQuery, query]);
+  }, [showingSuggestions, suggestions.map((t) => t.id).join('|'), recentSearches, libraryHits, artistCard, storefrontPick, results, albums, resultsQuery, query]);
 
   const rowCount = rows.length;
 
@@ -553,8 +610,10 @@ export function NoirSearchPalette({
     }, 250);
   };
 
-  const playRow = (track: SearchResult) => {
-    onSelectSong(track);
+  const playRow = (row: Extract<Row, { kind: 'track' }>) => {
+    // Songs picked from a search are remembered (Recently played rows are already on this screen).
+    if (row.group !== 'recent') addRecentSearch({ kind: 'track', track: row.track });
+    onSelectSong(row.track);
     onClose();
   };
 
@@ -611,7 +670,7 @@ export function NoirSearchPalette({
                     e.preventDefault();
                     const row = rows[focusedIndex];
                     if (row?.kind === 'link') row.open();
-                    else if (row) playRow(row.track);
+                    else if (row) playRow(row);
                     else if (query.trim()) void runSearch(query);
                   }
                 }}
@@ -702,6 +761,37 @@ export function NoirSearchPalette({
                       </p>
                     ) : null;
 
+                  if (row.kind === 'link' && row.onRemove) {
+                    const remove = row.onRemove;
+                    return (
+                      <Fragment key={row.key}>
+                        {label}
+                        <div
+                          data-active={active ? 'true' : 'false'}
+                          className="noir-search-palette-row noir-search-palette-row--link group noir-settle"
+                          onMouseEnter={() => setFocusedIndex(rowIndex)}
+                        >
+                          <button type="button" className="flex min-w-0 flex-1 items-center gap-3 text-left" onClick={row.open}>
+                            {row.art}
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-[14px] font-medium text-[color:var(--noir-text-primary)]">{row.title}</span>
+                              <span className="block truncate text-[13px] text-[color:var(--noir-text-tertiary)]">{row.subtitle}</span>
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={remove}
+                            className="noir-search-row-action opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [[data-active=true]_&]:opacity-100"
+                            aria-label={strings.search.removeRecent}
+                            data-tip={strings.search.removeRecent}
+                          >
+                            <X className="h-3.5 w-3.5" strokeWidth={2} />
+                          </button>
+                        </div>
+                      </Fragment>
+                    );
+                  }
+
                   if (row.kind === 'link') {
                     return (
                       <Fragment key={row.key}>
@@ -749,7 +839,7 @@ export function NoirSearchPalette({
                         className="noir-search-palette-row group"
                         onMouseEnter={() => setFocusedIndex(rowIndex)}
                       >
-                        <PaletteTrackButton track={track} onPlay={() => playRow(track)} />
+                        <PaletteTrackButton track={track} onPlay={() => playRow(row)} />
                         <div
                           className={`flex shrink-0 items-center gap-0.5 transition-opacity ${
                             liked
@@ -789,6 +879,17 @@ export function NoirSearchPalette({
                               data-tip={strings.search.playNext}
                             >
                               <QueueNextIcon />
+                            </button>
+                          )}
+                          {row.onRemove && (
+                            <button
+                              type="button"
+                              onClick={row.onRemove}
+                              className="noir-search-row-action"
+                              aria-label={strings.search.removeRecent}
+                              data-tip={strings.search.removeRecent}
+                            >
+                              <X className="h-3.5 w-3.5" strokeWidth={2} />
                             </button>
                           )}
                         </div>

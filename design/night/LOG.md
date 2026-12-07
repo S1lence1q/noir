@@ -144,3 +144,12 @@ Hele gennemgangen står i `design/audit/AUDIT_2026-12-08.md` (på engelsk, med h
 
 **Tjekket:** 3 automatiske tests. I browseren med 3 ugers falsk historik på Mas-siden (billede set).
 **Måske ikke din smag:** det er en grafik mere på kunstnersiden. Den ligger nederst og er sort/hvid, men kan droppes alene (sin egen commit).
+
+## 8. "Recent searches" i søgningen
+
+**Hvem gør det bedst:** Spotify. Åbner du søgningen, står det du søgte efter sidst, med et kryds til at fjerne det.
+**Hvad NOIR manglede:** den tomme søgning viste kun 3 senest spillede sange.
+
+**Hvad jeg lavede:** det du vælger fra en søgning (kunstner, sang, album) huskes og står øverst under **Recent searches**, nyeste først, op til 5. Krydset (vises når musen er over) fjerner en. "Recently played" står stadig under, uden dubletter.
+
+**Tjekket:** i browseren: søg "kundo" → åbn, søg "gilli lighter" → spil, åbn søgningen igen → begge står der; kryds fjerner Lighter.

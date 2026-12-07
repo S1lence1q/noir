@@ -66,6 +66,8 @@ export const strings = {
     uploadAudio: 'Upload audio',
     file: 'File',
     recent: 'Recently played',
+    recentSearches: 'Recent searches',
+    removeRecent: 'Remove from recent searches',
     inLibrary: 'In your library',
     topResult: 'Top result',
     artist: 'Artist',
@@ -74,6 +76,7 @@ export const strings = {
     playlistKind: (songs: string) => `Playlist · ${songs}`,
     albumKind: (kind: string, artist: string) => `${kind} · ${artist}`,
     artistKind: 'Artist you follow',
+    artistPlain: 'Artist',
     noResults: (q: string) => `No results for “${q}”`,
     link: {
       notSong: "That link isn't a song. Paste a link from YouTube, Apple Music, Deezer or Spotify.",
