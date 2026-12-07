@@ -54,6 +54,7 @@ test('liked songs, follows, playlists and plays come through', () => {
   assert.equal(out.favorites[0].videoId, '');
   assert.ok(out.favorites[1].favoritedAt > out.favorites[0].favoritedAt, 'newest liked is newest');
   assert.deepEqual(out.artists.map((a) => a.name), ['Mas']);
+  assert.deepEqual(out.albums, [{ artist: 'Mas', title: 'Signaler' }]);
   assert.equal(out.playlists.length, 1, 'empty playlist and episodes left out');
   assert.equal(out.playlists[0].tracks.length, 1);
   assert.equal(out.events.length, 3, 'one full play, one skip, one extended play');

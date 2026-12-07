@@ -18,6 +18,8 @@ export type SpotifyImport = {
   favorites: SearchResult[];
   playlists: UserPlaylist[];
   artists: SavedArtist[];
+  /** Saved albums by name only: looked up on Deezer after the import (`importCovers.ts`). */
+  albums: Array<{ artist: string; title: string }>;
   events: ListeningEvent[];
   /** Plays that were too short to count, too old to keep, or podcasts. */
   skipped: number;
@@ -89,6 +91,12 @@ function readLibrary(data: Record<string, unknown>, out: SpotifyImport, now: num
     if (!title || !artist) return;
     out.favorites.push(track(title, artist, str(t.uri), now - (tracks.length - i) * 1000));
   });
+  for (const a of Array.isArray(data.albums) ? data.albums : []) {
+    if (!isRecord(a)) continue;
+    const title = str(a.album);
+    const artist = str(a.artist);
+    if (title && artist) out.albums.push({ artist, title });
+  }
   const artists = Array.isArray(data.artists) ? data.artists : [];
   for (const a of artists) {
     const name = isRecord(a) ? str(a.name) : '';
@@ -152,7 +160,7 @@ function readHistory(rows: unknown[], out: SpotifyImport, now: number) {
 
 /** Reads every file it recognises; throws when none of them is a Spotify export. */
 export function parseSpotifyExport(files: SpotifyFile[], now = Date.now()): SpotifyImport {
-  const out: SpotifyImport = { favorites: [], playlists: [], artists: [], events: [], skipped: 0 };
+  const out: SpotifyImport = { favorites: [], playlists: [], artists: [], albums: [], events: [], skipped: 0 };
   let recognised = 0;
   for (const file of files) {
     const base = file.name.split('/').pop() || file.name;

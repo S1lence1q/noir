@@ -118,6 +118,8 @@ Hele gennemgangen står i `design/audit/AUDIT_2026-12-08.md` (på engelsk, med h
 
 *Rettet bagefter:* en sang du har hørt både på Spotify og i NOIR talte som to sange i Top tracks. Nu er det én sang (test tilføjet).
 
+*Tilføjet bagefter:* gemte album kommer nu også med. Spotify giver kun navnet, så hvert album slås op på Deezer i baggrunden og gemmes kun, når både kunstner og titel passer ("(Deluxe Edition)" o.l. ignoreres). Et album der ikke findes, springes over i stedet for at gætte. Testet med falske data: "Mas LP" og "Kundo LP (Deluxe Edition)" gemt, et ukendt album droppet.
+
 ## 6. Albumsider
 
 **Hvem gør det bedst:** Apple Music. Albummet slutter med dato og pladeselskab, og under det "More by" kunstneren. Spotify gør det samme.

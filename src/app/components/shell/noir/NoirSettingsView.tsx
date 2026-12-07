@@ -13,7 +13,7 @@ import {
   type ImportCounts,
 } from '../../../services/libraryBackup';
 import { parseSpotifyExport, readSpotifyFiles } from '../../../services/spotifyImport';
-import { fillImportedCovers } from '../../../services/importCovers';
+import { drainSpotifyAlbums, fillImportedCovers, queueSpotifyAlbums } from '../../../services/importCovers';
 import { clearListeningEvents } from '../../../services/listening/eventsStore';
 import { strings } from '../../../constants/strings';
 import type { AutoplayPreference } from '../../../hooks/useQueueEndPrompt';
@@ -311,7 +311,9 @@ export function NoirSettingsView() {
     try {
       const data = parseSpotifyExport(await readSpotifyFiles(files));
       showMiniHUD(importSummary(await importSpotifyExport(data)));
+      queueSpotifyAlbums(data.albums);
       void fillImportedCovers();
+      void drainSpotifyAlbums();
     } catch {
       showMiniHUD(strings.settings.spotifyImportFailed);
     } finally {

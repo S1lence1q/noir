@@ -10,7 +10,7 @@ const day = 86_400_000;
 const iso = (t) => new Date(t).toISOString().replace(/\.\d+Z$/, 'Z');
 const songs = [['Mas', 'Signaler'], ['Mas', 'Ik Tænk'], ['Kundo', '24'], ['Gilli', 'Lighter'], ['Noah Carter', 'Brune Øjne'], ['Trim', 'Gucci trøje']];
 const files = {
-  'Spotify Account Data/YourLibrary.json': { tracks: songs.map(([artist, track], i) => ({ artist, track, album: track, uri: `spotify:track:t${i}` })), artists: [{ name: 'Mas' }, { name: 'Kundo' }] },
+  'Spotify Account Data/YourLibrary.json': { tracks: songs.map(([artist, track], i) => ({ artist, track, album: track, uri: `spotify:track:t${i}` })), artists: [{ name: 'Mas' }, { name: 'Kundo' }], albums: [{ artist: 'Mas', album: 'Mas LP' }, { artist: 'Kundo', album: 'Kundo LP (Deluxe Edition)' }, { artist: 'Nobody', album: 'Nothing' }] },
   'Spotify Account Data/Playlist1.json': { playlists: [{ name: 'Natkørsel', items: songs.slice(0, 4).map(([artistName, trackName], i) => ({ track: { trackName, artistName, albumName: trackName, trackUri: `spotify:track:t${i}` }, addedDate: '2026-11-0' + (i + 1) })) }] },
   'Spotify Extended Streaming History/Streaming_History_Audio_2026_0.json': Array.from({ length: 240 }, (_, i) => {
     const [a, t] = songs[(i * 7) % songs.length];
@@ -43,6 +43,9 @@ await page.locator('input[type=file][multiple]').setInputFiles(zipPath);
 const toast = await page.waitForSelector('text=/Imported|No Spotify/', { timeout: 5000 }).then((h) => h.textContent());
 console.log('toast:', toast);
 await shot('after-import');
+await page.waitForTimeout(2500);
+console.log('saved albums:', await page.evaluate(() => JSON.parse(localStorage.getItem('noir_saved_albums') || '[]').map((a) => `${a.title} (${a.tracks.length})`)));
+console.log('queue left:', await page.evaluate(() => localStorage.getItem('noir_spotify_album_queue')));
 await page.reload({ waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(2500);
 await page.getByRole('button', { name: 'Home' }).first().click();

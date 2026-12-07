@@ -17,7 +17,7 @@ import { getPlaybackSongKey } from './utils/playbackSongKey';
 import { ensureFavoritedAt, isTrackFavorite } from './utils/favoriteUtils';
 import { markDetailHandoff } from './components/shell/noir/NoirDetailOverlay';
 import { FAVORITES_IMPORTED_EVENT, RECENTS_IMPORTED_EVENT } from './services/libraryBackup';
-import { fillImportedCovers } from './services/importCovers';
+import { drainSpotifyAlbums, fillImportedCovers } from './services/importCovers';
 import { favoriteBurst, flyToQueue } from './utils/actionMotion';
 import { restoreLocalTrack, saveLocalTrack } from './utils/localTrackStorage';
 import { strings } from './constants/strings';
@@ -173,9 +173,12 @@ export default function App() {
     }
   });
 
-  // Spotify-imported songs without a cover (an import cut short by a reload): finish quietly.
+  // A Spotify import cut short by a reload (covers, saved albums): finish quietly.
   useEffect(() => {
-    const timer = window.setTimeout(() => void fillImportedCovers(), 4000);
+    const timer = window.setTimeout(() => {
+      void fillImportedCovers();
+      void drainSpotifyAlbums();
+    }, 4000);
     return () => window.clearTimeout(timer);
   }, []);
 
