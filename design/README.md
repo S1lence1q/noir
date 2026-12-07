@@ -25,6 +25,7 @@
 | [`01-principles.md`](./01-principles.md) | Reference | Creative north star, graphics hierarchy. |
 | [`06-product-vision.md`](./06-product-vision.md) | Reference | The engine/features vision (largely realized). |
 | [`LYRICS_ENHANCEMENT_PLAN.md`](./LYRICS_ENHANCEMENT_PLAN.md) | Reference | Read **§0 and §0b only**: lyrics sources, what was tried and ruled out, parked ideas. |
+| [`night/`](./night/) | Brief + log | The 2026-12-08 night run: `BRIEF.md` (what an unattended run works on, its rules) and `LOG.md` (what it did, in Danish, for review). |
 | [`REVIEW_BRIEF.md`](./REVIEW_BRIEF.md) | Brief | Kick-off brief for a full design review (what to read, how to review, what to produce). |
 | [`boards/`](./boards/), [`references/`](./references/) | Reference | Direction boards (A+B chosen) and mood references. |
 | [`audit/`](./audit/) | Reference | Screenshots from the 2026-09-27 audit; **old UI**, use only to see what changed. |

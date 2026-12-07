@@ -15,6 +15,8 @@ Browser music app (React 18 + Vite + TypeScript, motion, Tailwind v4). Live: htt
 - **Motion:** `MOTION.*` tokens from `src/app/utils/motionPresets.ts`, wrapped with `withReducedMotion()`.
 - **Visual:** clean black, white-alpha tints, grain/dither only where it represents data. No glassmorphism, opaque greys, editorial type, or decorative gradients. Nothing may jump.
 - **Verify UI in the browser.** Front the pane and check `document.visibilityState` first: a hidden pane throttles animations and gives false "slow/blank" results. Measure motion by sampling in JS; screenshots are too slow for < 600 ms.
+- **Artist identity:** a song proves the Deezer artist id; never resolve an artist (or its Popular/discography/bio) from a name alone. See `design/decisions/010-artist-identity-from-songs.md`.
+- **Ambition:** NOIR is measured against the best app for each thing (Spotify, Apple Music, Tidal, YouTube Music, Plexamp/Roon, SoundCloud), not against a short punch list. Never call it "nearly done".
 - The user speaks Danish → answer in Danish. When something "feels off", assume a real problem and find the cause. When several options are good, decide and say why.
 
 ## Keep the docs true (non-negotiable)
