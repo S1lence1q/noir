@@ -8,9 +8,12 @@ import { showMiniHUD } from '../../../utils/hudUtils';
 import {
   downloadLibraryBackup,
   importLibraryBackup,
+  importSpotifyExport,
   parseLibraryBackup,
   type ImportCounts,
 } from '../../../services/libraryBackup';
+import { parseSpotifyExport, readSpotifyFiles } from '../../../services/spotifyImport';
+import { fillImportedCovers } from '../../../services/importCovers';
 import { clearListeningEvents } from '../../../services/listening/eventsStore';
 import { strings } from '../../../constants/strings';
 import type { AutoplayPreference } from '../../../hooks/useQueueEndPrompt';
@@ -81,10 +84,13 @@ function ActionLink({
   label,
   onClick,
   destructive,
+  hint,
 }: {
   label: string;
   onClick: () => void;
   destructive?: boolean;
+  /** Dim note before the chevron (what the action expects). */
+  hint?: string;
 }) {
   return (
     <button
@@ -93,6 +99,7 @@ function ActionLink({
       className={`noir-settings-action ${destructive ? 'noir-settings-action--destructive' : ''}`}
     >
       <span>{label}</span>
+      {hint && <span className="noir-settings-action-hint">{hint}</span>}
       <ChevronRight className="h-4 w-4 shrink-0 opacity-40" strokeWidth={1.75} />
     </button>
   );
@@ -295,6 +302,23 @@ export function NoirSettingsView() {
     }
   };
 
+  const spotifyInputRef = useRef<HTMLInputElement>(null);
+  const [spotifyBusy, setSpotifyBusy] = useState(false);
+
+  const handleSpotifyFiles = async (files: File[]) => {
+    if (files.length === 0 || spotifyBusy) return;
+    setSpotifyBusy(true);
+    try {
+      const data = parseSpotifyExport(await readSpotifyFiles(files));
+      showMiniHUD(importSummary(await importSpotifyExport(data)));
+      void fillImportedCovers();
+    } catch {
+      showMiniHUD(strings.settings.spotifyImportFailed);
+    } finally {
+      setSpotifyBusy(false);
+    }
+  };
+
   const handleClearCache = () => {
     const count = clearCachedData();
     showMiniHUD(count > 0 ? strings.settings.cacheCleared(count) : strings.settings.cacheEmpty);
@@ -418,6 +442,26 @@ export function NoirSettingsView() {
               const file = e.target.files?.[0];
               e.target.value = '';
               void handleImportFile(file);
+            }}
+          />
+          <div className="noir-settings-divider" />
+          <ActionLink
+            label={spotifyBusy ? t.spotifyImporting : t.importSpotify}
+            hint={t.importSpotifyHint}
+            onClick={() => spotifyInputRef.current?.click()}
+          />
+          <input
+            ref={spotifyInputRef}
+            type="file"
+            multiple
+            accept=".zip,application/zip,application/json,.json"
+            className="hidden"
+            aria-hidden
+            tabIndex={-1}
+            onChange={(e) => {
+              const files = Array.from(e.target.files ?? []);
+              e.target.value = '';
+              void handleSpotifyFiles(files);
             }}
           />
           <div className="noir-settings-divider" />

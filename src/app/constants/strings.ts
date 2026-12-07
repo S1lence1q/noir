@@ -308,6 +308,10 @@ export const strings = {
     importLibrary: 'Import library',
     exported: 'Library exported',
     importFailed: 'Could not read that file',
+    importSpotify: 'Import from Spotify',
+    importSpotifyHint: 'The zip from Download your data',
+    spotifyImporting: 'Reading Spotify export…',
+    spotifyImportFailed: 'No Spotify data in that file',
     importNothing: 'Nothing new to import',
     imported: (parts: string[]) => `Imported ${parts.join(', ')}`,
     importCount: {

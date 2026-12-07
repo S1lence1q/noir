@@ -7,6 +7,7 @@ Skrevet til dig om morgenen. Kort og uden teknik. Alt ligger på grenen `night/2
 1. **Søg "mas signaler"**: sangen står nu øverst som "Top result", over kunstneren (som hos Spotify).
 2. **Søg med stavefejl eller uden æ/ø/å**: "hvil i bass" og "noah carter brune ojne" finder det rigtige.
 3. **Åbn Mas eller en anden lille dansk kunstner**: ny række "Worked with" nederst, og ingen gættede lande/tags i toppen.
+4. **Settings → Import from Spotify**: hent din data hos Spotify (Konto → Privatliv → "Download your data"), og giv NOIR zip-filen. Dine likede sange, playlister, fulgte kunstnere og lyttehistorik kommer med.
 
 ## Droppet
 
@@ -93,3 +94,23 @@ Hele gennemgangen står i `design/audit/AUDIT_2026-12-08.md` (på engelsk, med h
 - Apple tillader ca. 20 opslag i minuttet. Appen holder sig nu under 18; over grænsen bruges Deezer i stedet, så mange søgninger i træk aldrig låser kunstnersiderne.
 - Søgningen spørger nu kun den YouTube-tjeneste, der svarede sidst (før blev alle tre spurgt hver gang, selvom kun én virker).
 - Settings: overskrift og indhold står nu på samme venstrekant.
+
+---
+
+## Anden bølge (fortsat samme nat)
+
+## 5. Import fra Spotify
+
+**Hvem gør det bedst:** Apple Music og Tidal har "flyt dit bibliotek" via betalte tredjeparter (SongShift, TuneMyMusic). Ingen af dem tager din *lyttehistorik* med.
+**Hvad NOIR manglede:** en ny bruger startede helt tomt, selvom de har år af musik hos Spotify.
+
+**Hvad jeg lavede:**
+- Settings → Library → **Import from Spotify**. Du giver den zip-filen, Spotify sender dig ("Download your data"). Alt læses i din browser, intet sendes nogen steder hen, og der skal ingen nøgler eller server til.
+- Likede sange → Favorites (i Spotifys rækkefølge; sange du allerede har, kommer ikke to gange). Playlister med deres sange. Fulgte kunstnere. Lyttehistorikken → statistik, Your sound, Replay, mixes og "Jump back in" på Home.
+- Den lange historik ("Extended streaming history") virker også. Lyt under 5 sekunder springes over, under 30 sekunder tæller som et skip (som hos Spotify).
+- Covers hentes bagefter i baggrunden. Sangene findes på YouTube første gang du spiller dem.
+- Samme fil to gange tilføjer intet.
+- En plan for at forbinde direkte til Spotify og for konti/synkronisering står i `design/night/spotify-import.md`. Kort: direkte forbindelse kræver en Spotify-app og er låst til 25 brugere, så eksporten er den rigtige vej.
+
+**Tjekket:** 4 automatiske tests (bl.a. en rigtig zip-fil). I browseren på en tom "ny computer": zip valgt i Settings → "Imported 6 songs, 1 playlist, 2 artists, 240 plays", Home får "Continue" og "Jump back in", Favorites får covers, Your sound viser ugen, og en importeret sang spiller.
+**Ikke tjekket:** en ægte Spotify-zip (jeg har bygget en efter Spotifys kendte format). Gemte album kommer ikke med endnu (Spotify giver kun navnet).

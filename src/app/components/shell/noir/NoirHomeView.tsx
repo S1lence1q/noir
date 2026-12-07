@@ -17,6 +17,7 @@ import { Compass, Play, Plus, Search } from 'lucide-react';
 import { SearchResult, VerifiedArtist } from '../../../types';
 import { strings } from '../../../constants/strings';
 import { getPlaybackSongKey } from '../../../utils/playbackSongKey';
+import { hasRealArtwork, youtubeThumb } from '../../../utils/artwork';
 import { ThemeColors } from '../../themeUtils';
 import { EASE_PREMIUM, MOTION, prefersReducedMotion, stagger } from '../../../utils/motionPresets';
 import { createPlaylist, usePlaylists } from '../../../utils/playlistStore';
@@ -373,7 +374,13 @@ export function NoirHomeView({
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ ...MOTION.reveal, delay: 0.1 + stagger(i) }}
               >
-                <img src={track.thumbnail} alt="" className="noir-home-tile-art" />
+                {hasRealArtwork(track.thumbnail) || track.videoId ? (
+                  <img src={hasRealArtwork(track.thumbnail) ? track.thumbnail : youtubeThumb(track.videoId, 'mq') || ''} alt="" className="noir-home-tile-art" />
+                ) : (
+                  <span className="noir-home-tile-art" aria-hidden>
+                    <NoirDitherCover world="ink" seed={track.id} size={64} radius={0} />
+                  </span>
+                )}
                 <span className="min-w-0 flex-1">
                   <span className="noir-song-title block truncate">{track.title}</span>
                   <span className="noir-song-meta block truncate">{track.artist}</span>

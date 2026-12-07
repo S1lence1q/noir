@@ -157,6 +157,20 @@ export function patchPlaylistTrackVideoId(trackId: string, oldVideoId: string, v
   if (changed) writePlaylists(next);
 }
 
+/** Apply `patch` to every playlist song (cover fill after an import); writes only on a change. */
+export function patchPlaylistTrackArtwork(patch: (track: SearchResult) => SearchResult) {
+  let changed = false;
+  const next = readPlaylists().map((p) => ({
+    ...p,
+    tracks: p.tracks.map((t) => {
+      const out = patch(t);
+      if (out !== t) changed = true;
+      return out;
+    }),
+  }));
+  if (changed) writePlaylists(next);
+}
+
 export function reorderPlaylist(id: string, orderedTrackIds: string[]) {
   update(id, (p) => {
     const byId = new Map(p.tracks.map((t) => [t.id, t]));

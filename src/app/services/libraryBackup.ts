@@ -9,6 +9,8 @@ import {
 } from '../utils/libraryStore';
 import { NOIR_STORAGE_KEYS, readJsonStorage, writeJsonStorage } from '../utils/noirStorage';
 import { mergePlaylists, readPlaylists, type UserPlaylist } from '../utils/playlistStore';
+import { foldText } from '../utils/api/searchMatch';
+import type { SpotifyImport } from './spotifyImport';
 import { getListeningEvents, mergeListeningEvents, type ListeningEvent } from './listening/eventsStore';
 
 /**
@@ -171,9 +173,11 @@ export async function importLibraryBackup(backup: LibraryBackup): Promise<Import
     const seen = new Set<string>();
     const recent: SearchResult[] = [];
     for (const e of [...backup.events].sort((a, b) => b.startedAt - a.startedAt)) {
-      if (!e.videoId || seen.has(e.songKey)) continue;
+      // Spotify plays have no stream yet; they resolve on YouTube the first time they play.
+      const spotify = e.songKey.startsWith('spotify:');
+      if ((!e.videoId && !spotify) || seen.has(e.songKey)) continue;
       seen.add(e.songKey);
-      recent.push({ id: e.videoId, videoId: e.videoId, title: e.title, artist: e.artist, thumbnail: e.thumbnail || '' });
+      recent.push({ id: e.videoId || e.songKey, videoId: e.videoId || '', title: e.title, artist: e.artist, thumbnail: e.thumbnail || '' });
       if (recent.length >= 20) break;
     }
     if (recent.length > 0) {
@@ -188,4 +192,24 @@ export async function importLibraryBackup(backup: LibraryBackup): Promise<Import
   }
 
   return { songs: freshFavorites.length, playlists, albums: saved.albums, artists: saved.artists, events };
+}
+
+/**
+ * Merges a Spotify data export (see `spotifyImport.ts`). A liked song you already have here
+ * (same title and artist, any source) is not added twice.
+ */
+export async function importSpotifyExport(data: SpotifyImport): Promise<ImportCounts> {
+  const key = (t: { title: string; artist: string }) => `${foldText(t.artist)}::${foldText(t.title)}`;
+  const have = new Set(readJsonStorage<SearchResult[]>(NOIR_STORAGE_KEYS.favorites, []).map(key));
+  return importLibraryBackup({
+    app: 'noir',
+    version: BACKUP_VERSION,
+    exportedAt: '',
+    favorites: data.favorites.filter((t) => !have.has(key(t))),
+    playlists: data.playlists,
+    albums: [],
+    artists: data.artists,
+    events: data.events,
+    settings: {},
+  });
 }

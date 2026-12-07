@@ -2417,6 +2417,13 @@ button.noir-now-playing-source:hover {
   color: var(--noir-text-primary);
 }
 
+.noir-settings-action-hint {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--noir-text-tertiary);
+}
+
 .noir-settings-action--destructive {
   color: rgba(248, 113, 113, 0.75);
 }
