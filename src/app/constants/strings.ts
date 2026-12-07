@@ -129,6 +129,12 @@ export const strings = {
   artist: {
     label: 'Artist',
     /** Your own history with the artist, on the hero: "142 plays since March". */
+    youAnd: (name: string) => `You and ${name}`,
+    youPlays: 'Plays',
+    youListened: 'Listened',
+    youFirst: 'First play',
+    youMost: 'Most played',
+    youNow: 'Now',
     yourPlays: (plays: number, since: string) => `${plays === 1 ? '1 play' : `${plays} plays`} since ${since}`,
     goToArtist: 'Go to artist',
     loading: 'Finding songs…',

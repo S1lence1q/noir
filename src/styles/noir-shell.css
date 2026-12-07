@@ -3895,7 +3895,40 @@ button.noir-now-playing-source:hover {
   font-variant-numeric: tabular-nums;
 }
 
+.noir-artist-you {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  gap: 48px;
+  align-items: end;
+}
+
+.noir-artist-you-strip {
+  display: block;
+  width: 100%;
+  height: 120px;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.noir-artist-you-strip[data-ready] {
+  opacity: 1;
+}
+
+.noir-artist-you-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--noir-text-tertiary);
+}
+
 @media (max-width: 760px) {
+  .noir-artist-you {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
   .noir-artist-about {
     grid-template-columns: minmax(0, 1fr);
   }

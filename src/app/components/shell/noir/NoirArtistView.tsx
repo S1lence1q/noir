@@ -14,7 +14,7 @@ import { NoirArtistDisambiguation } from './NoirArtistDisambiguation';
 import { NoirHomeShelf } from './NoirHomeShelf';
 import { isTrackFavorite } from '../../../utils/favoriteUtils';
 import { worldForCollection } from '../../../utils/ditherCover';
-import { EASE_PREMIUM, MOTION, prefersReducedMotion, stagger } from '../../../utils/motionPresets';
+import { EASE_PREMIUM, MOTION, prefersReducedMotion, stagger, withReducedMotion } from '../../../utils/motionPresets';
 import { strings } from '../../../constants/strings';
 import {
   getArtistAlbums,
@@ -30,7 +30,9 @@ import { toggleFollowArtist, useSavedArtists } from '../../../utils/libraryStore
 import { noirToast } from './NoirToast';
 import type { ArtistIdentity } from '../../../services/artistIdentity';
 import { getListeningEvents } from '../../../services/listening/eventsStore';
-import { artistPlays, type ArtistPlays } from '../../../services/listening/artistPlays';
+import { artistPlays, artistTimeline, type ArtistPlays, type ArtistTimeline } from '../../../services/listening/artistPlays';
+import { formatListened } from '../../../services/listening/statsSummary';
+import { NoirArtistTimeline } from './NoirArtistTimeline';
 import { collaboratorsFromTracks } from '../../../utils/collaborators';
 
 function sinceLabel(at: number): string {
@@ -196,17 +198,31 @@ export function NoirArtistView({
   const [artistBio, setArtistBio] = useState<ArtistBio | null>(null);
   // Keyed by name only: identity resolution can add a deezerId a moment later — same artist, same page.
   const artistKey = artist.name.trim().toLowerCase();
-  const [yourPlays, setYourPlays] = useState<{ key: string; value: ArtistPlays | null } | null>(null);
+  const [yourPlays, setYourPlays] = useState<{
+    key: string;
+    value: ArtistPlays | null;
+    timeline: ArtistTimeline | null;
+  } | null>(null);
 
   useEffect(() => {
     let active = true;
     void getListeningEvents()
-      .then((events) => active && setYourPlays({ key: artistKey, value: artistPlays(events, artist.name) }))
+      .then(
+        (events) =>
+          active &&
+          setYourPlays({
+            key: artistKey,
+            value: artistPlays(events, artist.name),
+            timeline: artistTimeline(events, artist.name),
+          })
+      )
       .catch(() => undefined);
     return () => {
       active = false;
     };
   }, [artistKey, artist.name]);
+  // "You and X" only once there is something to draw: a handful of listens.
+  const timeline = yourPlays?.key === artistKey && (yourPlays.timeline?.plays ?? 0) >= 5 ? yourPlays.timeline : null;
   const playsLine =
     yourPlays?.key === artistKey && yourPlays.value
       ? strings.artist.yourPlays(yourPlays.value.plays, sinceLabel(yourPlays.value.since))
@@ -893,6 +909,51 @@ export function NoirArtistView({
             })}
           </NoirHomeShelf>
         </section>
+      )}
+
+      {revealed && timeline && (
+        <motion.section
+          className="mt-12"
+          initial={reduced ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={withReducedMotion(MOTION.panel)}
+        >
+          <h2 className="noir-section-title mb-4">{strings.artist.youAnd(artist.name)}</h2>
+          <div className="noir-artist-you">
+            <div className="min-w-0">
+              <NoirArtistTimeline
+                weeks={timeline.weeks}
+                peakWeek={timeline.peakWeek}
+                seed={artistKey}
+                className="noir-artist-you-strip"
+              />
+              <div className="noir-artist-you-axis" aria-hidden>
+                <span>{new Date(timeline.from + 7 * 86_400_000).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}</span>
+                <span>{strings.artist.youNow}</span>
+              </div>
+            </div>
+            <dl className="noir-artist-about-facts">
+              <div>
+                <dt>{strings.artist.youPlays}</dt>
+                <dd>{timeline.plays}</dd>
+              </div>
+              <div>
+                <dt>{strings.artist.youListened}</dt>
+                <dd>{formatListened(timeline.listenedMs)}</dd>
+              </div>
+              <div>
+                <dt>{strings.artist.youFirst}</dt>
+                <dd>{new Date(timeline.firstAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</dd>
+              </div>
+              {timeline.topTrack && (
+                <div>
+                  <dt>{strings.artist.youMost}</dt>
+                  <dd className="truncate">{timeline.topTrack.title}</dd>
+                </div>
+              )}
+            </dl>
+          </div>
+        </motion.section>
       )}
 
       {revealed && artistBio && bioVerified && (

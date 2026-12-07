@@ -130,3 +130,17 @@ Hele gennemgangen står i `design/audit/AUDIT_2026-12-08.md` (på engelsk, med h
 
 **Tjekket:** i browseren med falske data: album fra kunstnerside og fra søgning, "More by" → andet album → kunstnernavn → kunstnersiden åbner rigtigt.
 **Ikke tjekket:** rigtige Deezer/Apple-svar (label kommer fra Deezer, ophavsretslinjen fra Apple).
+
+## 7. "You and …" på kunstnersiden
+
+**Hvem gør det bedst:** ingen rigtigt. Last.fm har tallene (lytninger pr. kunstner), men som en tabel. Spotify viser intet om *din* historie med en kunstner.
+**Hvad NOIR manglede:** kunstnersiden sagde kun "71 plays since November" i toppen.
+
+**Hvad jeg lavede:**
+- Ny sektion nederst (over About), når du har lyttet til kunstneren mindst 5 gange: **You and Mas**.
+- En trykt stribe af prikker: én søjle pr. uge fra din første lytning (mindst 12 uger, højst et år). Jo mere du lyttede den uge, jo højere søjle. Prikkerne bliver mindre mod toppen som blæk der slipper op, din travleste uge er orange (ember), og tomme uger er en svag prikket linje, så pauserne kan ses.
+- Ved siden af: antal lytninger, samlet tid, første lytning, og din mest spillede sang.
+- Ingen farveflade og intet nyt "pynt": sort baggrund, kun data. Den er lavet som et eget lille objekt, ikke lånt fra Your sound.
+
+**Tjekket:** 3 automatiske tests. I browseren med 3 ugers falsk historik på Mas-siden (billede set).
+**Måske ikke din smag:** det er en grafik mere på kunstnersiden. Den ligger nederst og er sort/hvid, men kan droppes alene (sin egen commit).
