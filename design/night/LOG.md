@@ -4,15 +4,16 @@ Skrevet til dig om morgenen. Kort og uden teknik. Alt ligger på grenen `night/2
 
 ## Kig på det her først
 
-1. **Søg "mas signaler"**: sangen står nu øverst som "Top result", over kunstneren (som hos Spotify).
-2. **Søg med stavefejl eller uden æ/ø/å**: "hvil i bass" og "noah carter brune ojne" finder det rigtige.
-3. **Åbn Mas eller en anden lille dansk kunstner**: ny række "Worked with" nederst, og ingen gættede lande/tags i toppen.
-4. **Settings → Import from Spotify**: hent din data hos Spotify (Konto → Privatliv → "Download your data"), og giv NOIR zip-filen. Dine likede sange, playlister, fulgte kunstnere og lyttehistorik kommer med.
-5. **Åbn et album** (fx fra søgning): nu med samlet spilletid, tid pr. sang, dato og label nederst, og "More by …".
+1. **Settings → Import from Spotify**: hent din data hos Spotify (Konto → Privatliv → "Download your data") og giv NOIR zip-filen. Likede sange, playlister, gemte album, fulgte kunstnere og hele lyttehistorikken kommer med (afsnit 5).
+2. **Library → Your sound**: nederst **Your year** (hver dag i året som en prik, hold musen over), og Replay-kortet er nu **2026** i fem kort (afsnit 9 og 14).
+3. **Søg "mas signaler"** eller med stavefejl/uden æ/ø/å ("hvil i bass"): sangen står øverst som Top result. Tom søgning viser nu **Recent searches** (afsnit 1 og 8).
+4. **Åbn Mas**: nederst Appears on, Worked with og **You and Mas** (dine uger med kunstneren som trykte prikker). Ingen gættede lande/tags (afsnit 2, 7, 10).
+5. **Åbn et album**: spilletid, tid pr. sang, dato og pladeselskab nederst, kunstnernavnet kan trykkes, og "More by …" (afsnit 6).
 
 ## Droppet
 
-- (intet endnu)
+- **Sove-timer**: Spotify og Apple Music har den kun på telefonen, ikke på computeren, og telefon er uden for rammen. Ikke bygget.
+- **Direkte Spotify-forbindelse (login)**: kræver en registreret Spotify-app og er låst til 25 brugere; eksport-zip'en giver mere (hele historikken). Kun beskrevet i `design/night/spotify-import.md`.
 
 ## Vigtigt at vide om natten
 
