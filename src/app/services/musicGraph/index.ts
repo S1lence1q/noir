@@ -134,7 +134,7 @@ export function getSimilarArtists(
   deezerId?: number
 ): Promise<GraphArtist[]> {
   const idPart = deezerId ? `:id:${deezerId}` : '';
-  const key = `similar-artists:${artistKey(artist)}${idPart}:${limit}`;
+  const key = `similar-artists-v2:${artistKey(artist)}${idPart}:${limit}`;
   return requestCached(key, TTL.similar, async () => {
     const deezerRelated = await getDeezerRelatedArtists(artist, limit, deezerId);
     if (deezerRelated.length >= 3) {

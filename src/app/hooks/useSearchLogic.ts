@@ -742,7 +742,9 @@ export function useSearchLogic({
     channelId?: string,
     thumbnail?: string,
     /** A song by this artist (the row or player it was opened from) — proves who they are. */
-    songTitle?: string
+    songTitle?: string,
+    /** Deezer's own id (related artists): opens that artist, not whoever owns the name. */
+    deezerId?: number
   ) => {
     const nameTrimmed = displayArtistName(artistName);
     const wasTopic = /\btopic\b/i.test(artistName);
@@ -756,8 +758,15 @@ export function useSearchLogic({
     const evidenceTitles = [songTitle, playingByThisArtist ? songData?.title : undefined].filter(
       (title): title is string => !!title?.trim()
     );
-    const withEvidence = (artist: VerifiedArtist): VerifiedArtist =>
-      evidenceTitles.length
+    const withEvidence = (base: VerifiedArtist): VerifiedArtist => {
+      // A different id than the remembered one is a different artist: drop its Apple id too.
+      const artist =
+        deezerId == null
+          ? base
+          : base.deezerId != null && base.deezerId !== deezerId
+            ? { ...base, deezerId, appleId: undefined }
+            : { ...base, deezerId };
+      return evidenceTitles.length
         ? {
             ...artist,
             evidenceTitles: [...evidenceTitles, ...(artist.evidenceTitles ?? [])].filter(
@@ -765,6 +774,7 @@ export function useSearchLogic({
             ),
           }
         : artist;
+    };
 
     // Compact bar / NP artist link while already on that profile — no-op.
     if (

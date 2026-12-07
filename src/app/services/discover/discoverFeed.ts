@@ -31,6 +31,8 @@ export type DiscoverReleaseCard = GraphRelease & {
 export type DiscoverArtistCard = GraphArtist & {
   id: string;
   seedArtist: string;
+  /** A song by this artist (chart cards): proves who they are when the card opens (decision 010). */
+  evidenceTitle?: string;
 };
 
 export type DiscoverTagShelf = {
@@ -233,7 +235,10 @@ async function buildArtistsLike(
     cards.push({
       ...candidate.artist,
       name: match.name,
-      image: match.image ?? candidate.artist.image,
+      // Deezer's related list carries the id: its own picture is that artist's, the name match may not be.
+      image: candidate.artist.deezerId != null
+        ? candidate.artist.image ?? match.image
+        : match.image ?? candidate.artist.image,
       id: `like:${key}`,
       seedArtist: candidate.seed,
     });

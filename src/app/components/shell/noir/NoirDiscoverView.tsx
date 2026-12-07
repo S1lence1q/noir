@@ -36,7 +36,13 @@ export type NoirDiscoverViewProps = {
   onToggleFavorite?: (song: SearchResult) => void;
   favorites?: SearchResult[];
   onSelectPlaylist: (playlist: Playlist) => void;
-  onViewArtist?: (name: string, channelId?: string, thumbnail?: string) => void;
+  onViewArtist?: (
+    name: string,
+    channelId?: string,
+    thumbnail?: string,
+    songTitle?: string,
+    deezerId?: number
+  ) => void;
 };
 
 function readCacheSync(country: string): SearchResult[] {
@@ -206,6 +212,7 @@ export function NoirDiscoverView({
         id: `chart-artist:${key}`,
         name,
         seedArtist: name,
+        evidenceTitle: track.title,
       });
       if (artists.length >= 12) break;
     }
@@ -479,7 +486,9 @@ export function NoirDiscoverView({
                 artist={artist}
                 index={i}
                 reduced={reduced}
-                onOpen={() => onViewArtist?.(artist.name, undefined, artist.image)}
+                onOpen={() =>
+                  onViewArtist?.(artist.name, undefined, artist.image, artist.evidenceTitle, artist.deezerId)
+                }
               />
             ))}
           </NoirHomeShelf>
@@ -515,7 +524,7 @@ function ArtistCard({
     let cancelled = false;
     setLooking(true);
     const timeout = new Promise<undefined>((resolve) => window.setTimeout(() => resolve(undefined), 2500));
-    void Promise.race([getArtistImage(artist.name).catch(() => undefined), timeout]).then((url) => {
+    void Promise.race([getArtistImage(artist.name, artist.deezerId).catch(() => undefined), timeout]).then((url) => {
       if (cancelled) return;
       setImage(url);
       setLooking(false);
@@ -523,7 +532,7 @@ function ArtistCard({
     return () => {
       cancelled = true;
     };
-  }, [artist.name, artist.image]);
+  }, [artist.name, artist.image, artist.deezerId]);
   return (
     <motion.button
       type="button"
