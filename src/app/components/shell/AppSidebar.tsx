@@ -55,17 +55,25 @@ export function AppSidebar({
   return (
     <aside className="noir-shell-sidebar noir-sidebar relative flex h-full shrink-0 flex-col overflow-hidden select-none py-5">
       <div className="noir-sidebar-brand-row">
-        <button
-          type="button"
-          className="noir-sidebar-wordmark noir-sidebar-wordmark--cycle noir-focus-ring"
-          onClick={cycle}
-          data-tip={`Nav icons: ${label} — click to compare`}
-          aria-label={`Nav icon set ${label}. Click to try the next set.`}
-        >
-          <span className="noir-sidebar-wordmark-text text-[13px] font-bold tracking-[0.34em]">NOIR</span>
-          <NoirMark size={11} className="text-[color:var(--noir-text-primary)]" />
-          <span className="noir-sidebar-brand-hint">{label}</span>
-        </button>
+        {/* Comparing nav icon sets is a dev tool: on the live site the wordmark is only the wordmark. */}
+        {import.meta.env.DEV ? (
+          <button
+            type="button"
+            className="noir-sidebar-wordmark noir-sidebar-wordmark--cycle noir-focus-ring"
+            onClick={cycle}
+            data-tip={`Nav icons: ${label} — click to compare`}
+            aria-label={`Nav icon set ${label}. Click to try the next set.`}
+          >
+            <span className="noir-sidebar-wordmark-text text-[13px] font-bold tracking-[0.34em]">NOIR</span>
+            <NoirMark size={11} className="text-[color:var(--noir-text-primary)]" />
+            <span className="noir-sidebar-brand-hint">{label}</span>
+          </button>
+        ) : (
+          <div className="noir-sidebar-wordmark">
+            <span className="noir-sidebar-wordmark-text text-[13px] font-bold tracking-[0.34em]">NOIR</span>
+            <NoirMark size={11} className="text-[color:var(--noir-text-primary)]" />
+          </div>
+        )}
       </div>
 
       <nav className="relative z-[1] flex flex-col gap-1" aria-label={strings.nav.mainNav}>

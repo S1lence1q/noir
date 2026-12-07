@@ -411,7 +411,7 @@ export function CompactPlayerBar({
             <button
               type="button"
               onClick={onStartRadio}
-              className="noir-compact-ctrl shrink-0"
+              className="noir-compact-ctrl noir-compact-radio shrink-0"
               aria-label={strings.songMenu.startRadio}
               data-tip={strings.songMenu.startRadio}
             >

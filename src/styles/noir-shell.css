@@ -425,6 +425,18 @@
   height: 5px;
 }
 
+/* 1024 px with the full sidebar: the bar is ~780 px, and equal thirds left the title 21 px wide.
+   A narrower transport and no radio button here (it stays in Now Playing and the song menu). */
+@media (min-width: 721px) and (max-width: 1199px) {
+  .noir-compact {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 1.15fr) minmax(0, 1fr);
+  }
+
+  .noir-compact-radio {
+    display: none;
+  }
+}
+
 @media (max-width: 900px) {
   .noir-compact-volume-seek {
     display: none;
