@@ -17,7 +17,7 @@ type DeezerTrack = {
   id?: number;
   title?: string;
   artist?: { id?: number; name?: string };
-  album?: { title?: string; cover_xl?: string; cover_big?: string };
+  album?: { id?: number; title?: string; cover_xl?: string; cover_big?: string };
   /** Every credited artist (main first). Only some endpoints send it, e.g. /artist/{id}/top. */
   contributors?: Array<{ id?: number; name?: string }>;
   rank?: number;
@@ -426,7 +426,7 @@ export async function getDeezerArtistAlbums(
     }>;
   }>(`/artist/${match.id}/albums?limit=100`);
 
-  return (response?.data ?? [])
+  const albums: GraphAlbum[] = (response?.data ?? [])
     .filter((a): a is typeof a & { id: number; title: string } => !!a.id && !!a.title)
     .map((a) => ({
       id: a.id,
@@ -443,8 +443,68 @@ export async function getDeezerArtistAlbums(
       const dateA = a.releaseDate || a.year || '';
       const dateB = b.releaseDate || b.year || '';
       return dateB.localeCompare(dateA);
-    })
-    .slice(0, Math.max(1, limit));
+    });
+  // Only a known id can be checked against its own songs; a name match stays as Deezer lists it.
+  const own = deezerId != null ? await dropMergedNamesakes(match.id, albums) : albums;
+  return own.slice(0, Math.max(1, limit));
+}
+
+const albumLabels = new Map<number, Promise<string>>();
+function getDeezerAlbumLabel(albumId: number): Promise<string> {
+  let request = albumLabels.get(albumId);
+  if (!request) {
+    request = deezerGet<{ label?: string }>(`/album/${albumId}`).then((album) =>
+      (album?.label ?? '').trim().toLowerCase()
+    );
+    albumLabels.set(albumId, request);
+  }
+  return request;
+}
+
+/**
+ * Deezer sometimes files several real artists under one id (Michael Williams 603678: a Danish
+ * rapper's "Jack" EP next to a namesake's ambient and pop releases). The artist's own top songs
+ * name the releases that are really theirs ("anchors"). The list counts as merged only when
+ * almost nothing else shares the anchors' genre AND the newest other releases are all on other
+ * labels; then only the anchors and same-genre releases on an anchor label stay. Conservative on
+ * purpose: Thor Farlov (one label, mixed genres) and TopGunn (label changes) are left untouched.
+ */
+async function dropMergedNamesakes(artistId: number, albums: GraphAlbum[]): Promise<GraphAlbum[]> {
+  if (albums.length < 6) return albums;
+  const top = await deezerGet<{ data?: DeezerTrack[] }>(`/artist/${artistId}/top?limit=10`);
+  const counts = new Map<number, number>();
+  for (const track of top?.data ?? []) {
+    const albumId = track.album?.id;
+    if (albumId) counts.set(albumId, (counts.get(albumId) ?? 0) + 1);
+  }
+  if (counts.size === 0) return albums;
+  const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  const anchors = new Set(ranked.filter(([, n]) => n >= 2).map(([id]) => id));
+  if (anchors.size === 0) anchors.add(ranked[0][0]);
+
+  const anchorGenres = new Set(
+    albums
+      .filter((a) => anchors.has(a.id) && a.genreId != null && a.genreId > 0)
+      .map((a) => a.genreId!)
+  );
+  const sameGenre = (a: GraphAlbum) => anchors.has(a.id) || (a.genreId != null && anchorGenres.has(a.genreId));
+  const matching = albums.filter(sameGenre);
+  if (matching.length / albums.length >= 0.25) return albums;
+
+  const anchorLabels = new Set(
+    (await Promise.all([...anchors].map(getDeezerAlbumLabel))).filter((label) => label.length > 0)
+  );
+  if (anchorLabels.size === 0) return albums;
+  const otherLabels = await Promise.all(
+    albums.filter((a) => !sameGenre(a)).slice(0, 4).map((a) => getDeezerAlbumLabel(a.id))
+  );
+  if (otherLabels.some((label) => !label || anchorLabels.has(label))) return albums;
+
+  const kept: GraphAlbum[] = [];
+  for (const album of matching) {
+    if (anchors.has(album.id) || anchorLabels.has(await getDeezerAlbumLabel(album.id))) kept.push(album);
+  }
+  return kept.length > 0 ? kept : albums;
 }
 
 /** Albums matching a free-text query (search palette). Deezer's album search has no date. */

@@ -288,7 +288,7 @@ export function getArtistAlbums(
     return requestCached(`apple-artist-albums-v1:${appleId}:${limit}`, TTL.releases, () => getAppleArtistAlbums(appleId, limit), []);
   }
   const idPart = deezerId ? `:id:${deezerId}` : '';
-  const key = `artist-albums-v3:${artistKey(artist)}${idPart}:${limit}`;
+  const key = `artist-albums-v4:${artistKey(artist)}${idPart}:${limit}`;
   return requestCached(
     key,
     TTL.releases,
