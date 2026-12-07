@@ -5,7 +5,7 @@ type NavIconProps = SVGProps<SVGSVGElement> & {
   strokeWidth?: number;
 };
 
-const NAV_ICON_SETS = ['stage', 'signal', 'glyph', 'pulse'] as const;
+const NAV_ICON_SETS = ['stage', 'signal', 'glyph', 'pulse', 'halftone'] as const;
 export type NavIconSet = (typeof NAV_ICON_SETS)[number];
 
 const NAV_ICON_SET_LABELS: Record<NavIconSet, string> = {
@@ -13,6 +13,7 @@ const NAV_ICON_SET_LABELS: Record<NavIconSet, string> = {
   signal: '2 · Portal / burst / spines',
   glyph: '3 · Frame / orbit / discs',
   pulse: '4 · Beam / scan / bars',
+  halftone: '5 · Halftone house / spark / spines',
 };
 
 const STORAGE_KEY = 'noir_nav_icons_v2';
@@ -186,6 +187,58 @@ function LibraryBars(props: NavIconProps) {
   );
 }
 
+/* ─── Set 5: halftone (night run 2026-12-08) ──────────────────────
+ * NOIR's own material at 18 px: shapes printed as dots. Dot sizes carry the form (the spark's
+ * arms thin out like a halftone falloff), so they stay legible without hairlines. */
+
+type Dot = [x: number, y: number, r: number];
+
+function Dots({ dots, ...props }: NavIconProps & { dots: Dot[] }) {
+  return (
+    <svg {...baseProps(props)} stroke="none" fill="currentColor">
+      {dots.map(([cx, cy, r]) => (
+        <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} />
+      ))}
+    </svg>
+  );
+}
+
+const HOUSE: Dot[] = [
+  [12, 4, 1.65],
+  [8.2, 7.6, 1.65],
+  [15.8, 7.6, 1.65],
+  [4.6, 11.2, 1.65],
+  [19.4, 11.2, 1.65],
+  [4.6, 15.2, 1.65],
+  [19.4, 15.2, 1.65],
+  [4.6, 19.2, 1.65],
+  [8.4, 19.2, 1.65],
+  [12, 19.2, 1.65],
+  [15.6, 19.2, 1.65],
+  [19.4, 19.2, 1.65],
+  [12, 14.4, 2.4],
+];
+
+const SPARK: Dot[] = [
+  [12, 12, 3.1],
+  [12, 6.9, 1.9],
+  [12, 17.1, 1.9],
+  [6.9, 12, 1.9],
+  [17.1, 12, 1.9],
+  [12, 2.9, 1.15],
+  [12, 21.1, 1.15],
+  [2.9, 12, 1.15],
+  [21.1, 12, 1.15],
+];
+
+/** Album spines on one shelf: columns of dots, different heights, a shared baseline. */
+const spine = (x: number, count: number): Dot[] => Array.from({ length: count }, (_, i): Dot => [x, 19.4 - i * 3.7, 1.6]);
+const SPINES: Dot[] = [...spine(4.8, 4), ...spine(9.6, 5), ...spine(14.4, 3), ...spine(19.2, 4)];
+
+const HomeHalftone = (props: NavIconProps) => <Dots dots={HOUSE} {...props} />;
+const DiscoverHalftone = (props: NavIconProps) => <Dots dots={SPARK} {...props} />;
+const LibraryHalftone = (props: NavIconProps) => <Dots dots={SPINES} {...props} />;
+
 type IconComp = (props: NavIconProps) => ReactElement;
 
 const SETS: Record<NavIconSet, { Home: IconComp; Discover: IconComp; Library: IconComp }> = {
@@ -193,6 +246,7 @@ const SETS: Record<NavIconSet, { Home: IconComp; Discover: IconComp; Library: Ic
   signal: { Home: HomePortal, Discover: DiscoverBurst, Library: LibrarySpines },
   glyph: { Home: HomeFrame, Discover: DiscoverOrbit, Library: LibraryDiscs },
   pulse: { Home: HomeBeam, Discover: DiscoverScan, Library: LibraryBars },
+  halftone: { Home: HomeHalftone, Discover: DiscoverHalftone, Library: LibraryHalftone },
 };
 
 export function useNavIconSet() {

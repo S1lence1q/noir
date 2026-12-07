@@ -179,3 +179,8 @@ Hele gennemgangen står i `design/audit/AUDIT_2026-12-08.md` (på engelsk, med h
 
 **Tjekket:** i browseren med falske data: Mas er med på Josefs "Kører Rundt" → kortet står under Appears on og åbner albummet.
 **Ikke tjekket:** rigtige Deezer-data (krediteringer i Deezers toplister findes, men hvor mange features der kommer med, kan jeg ikke se herfra).
+
+## 11. Nyt sæt nav-ikoner (kun til at prøve)
+
+**Hvad jeg lavede:** et 5. sæt i den eksisterende ikon-skifter (klik på NOIR-logoet i dev): **Halftone**. Home er et hus, Discover en gnist og Library album-rygge på en hylde, alle tegnet af prikker, NOIRs eget materiale. Gnistens arme bliver mindre udad som et rastertryk. Det nuværende sæt er stadig standard; intet er erstattet.
+**Tjekket:** tegnet i 18 og 72 px ved siden af en "Home"-tekst; første forsøg var for let ved 18 px, så prikkerne blev større, og ryggene står nu på samme bundlinje.
