@@ -229,8 +229,8 @@ Written by Opus after the user's report. **The user verifies in the browser**; y
 - [x] 🟡 (audit #7) After restoring a backup on a new device Home had no hero and no Jump back in. *Done: the import seeds recently played from the newest plays that carry a video id (only when this device has none) and App reloads it.*
 - [x] 🟡 (audit #8) Player bar title cut at 1440 px ("JORDEN KALD…"). *Done: side columns 1.4fr (was 1fr), transport still centred (measured offset 0).*
 - [ ] 🟡 (audit #9) "Maximum update depth exceeded" logged once after a backup import + reload; not reproduced in five more runs. The headless harness (`scripts/night/mock-app.mjs`) now captures React's component stack.
-- [ ] 🟡 (audit #10) The bare-name Apple check in the search palette runs per debounced query (Apple ~20 calls/min).
-- [ ] ⚪ (audit #11) Every search races all three Piped instances though one answers. (#12) Settings title and sections have two left edges.
+- [x] 🟡 (audit #10) The bare-name Apple check in the search palette runs per debounced query (Apple ~20 calls/min). *Done: Apple calls share a budget of 18 a minute; past it a new question is skipped and callers fall back to Deezer, so a burst of searches can't get the profile pages refused.*
+- [x] ⚪ (audit #11) Every search raced all three Piped instances though one answers. *Done: the instance that answered is asked alone first; the race only runs when it fails.* (#12) Settings title and sections had two left edges. *Done: the settings column sits under the title (all at 316 px at 1440).*
 
 ## Definition of Done (per surface)
 All 6 states · nothing jumps · enter **and** exit motion · reduced motion · keyboard · copy in `strings.ts` · works at 1024 px wide · no fallback flash. (Phone width is out of scope.)

@@ -96,6 +96,8 @@ export const fetchPaginatedPipedSearch = async (
   return collected;
 };
 
+let preferredPipedInstance: string | null = null;
+
 const executeRawSearchAPI = async (
   query: string,
   limit: number = 8,
@@ -103,10 +105,30 @@ const executeRawSearchAPI = async (
 ): Promise<SearchResult[]> => {
   if (!query.trim()) return [];
 
+  // The instance that answered last time is asked alone first: today only one of the three
+  // answers, and racing all three doubled every search's requests.
+  if (preferredPipedInstance) {
+    const instance = preferredPipedInstance;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+    try {
+      const results = await fetchPipedSearchOnInstance(instance, query, controller.signal);
+      return results.slice(0, limit);
+    } catch {
+      if (preferredPipedInstance === instance) preferredPipedInstance = null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   try {
     const results = await fetchFromFirstSuccessfulInstance(
       PIPED_INSTANCES,
-      (instance, signal) => fetchPipedSearchOnInstance(instance, query, signal),
+      async (instance, signal) => {
+        const found = await fetchPipedSearchOnInstance(instance, query, signal);
+        preferredPipedInstance = instance;
+        return found;
+      },
       4000
     );
     return results.slice(0, limit);

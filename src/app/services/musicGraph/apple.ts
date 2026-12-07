@@ -42,10 +42,27 @@ type AppleRow = AppleArtistRow | AppleTrackRow | AppleCollectionRow;
 
 const memo = new Map<string, Promise<AppleRow[] | null>>();
 
+// Apple allows about 20 calls a minute per IP; past that it answers 403 for a while. Keep under it:
+// beyond 18 in the last minute a new question is skipped (callers treat null as "Apple can't say"
+// and fall back to Deezer), so a burst of searches never locks the profile pages out.
+const BUDGET_PER_MINUTE = 18;
+const recentCalls: number[] = [];
+function withinBudget(): boolean {
+  const now = Date.now();
+  while (recentCalls.length > 0 && now - recentCalls[0] > 60_000) recentCalls.shift();
+  if (recentCalls.length >= BUDGET_PER_MINUTE) return false;
+  recentCalls.push(now);
+  return true;
+}
+
 function appleGet(path: string, params: Record<string, string>): Promise<AppleRow[] | null> {
   const url = `${BASE}/${path}?${new URLSearchParams({ ...params, country: COUNTRY })}`;
   const hit = memo.get(url);
   if (hit) return hit;
+  if (!withinBudget()) {
+    console.warn('[apple] over the per-minute budget, skipped', path);
+    return Promise.resolve(null);
+  }
   const request = (async () => {
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), TIMEOUT_MS);

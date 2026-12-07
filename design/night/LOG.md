@@ -88,3 +88,8 @@ Hele gennemgangen står i `design/audit/AUDIT_2026-12-08.md` (på engelsk, med h
 - **Afspillerbjælken** klippede titler for tidligt ved almindelig skærmbredde ("JORDEN KALD…"). Sangen har nu mere plads; knapperne står stadig præcis i midten.
 
 **Fundet, ikke rettet endnu:** en advarsel om en løkke i appen, som jeg kun så én gang; Apple-tjekket ved søgning kan bruge for mange kald; søgning spørger tre tjenester, hvor kun én svarer; to venstrekanter på Settings.
+
+**Rettet bagefter:**
+- Apple tillader ca. 20 opslag i minuttet. Appen holder sig nu under 18; over grænsen bruges Deezer i stedet, så mange søgninger i træk aldrig låser kunstnersiderne.
+- Søgningen spørger nu kun den YouTube-tjeneste, der svarede sidst (før blev alle tre spurgt hver gang, selvom kun én virker).
+- Settings: overskrift og indhold står nu på samme venstrekant.

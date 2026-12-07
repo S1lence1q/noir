@@ -2142,7 +2142,8 @@ button.noir-now-playing-source:hover {
   flex-direction: column;
   gap: 40px;
   max-width: 720px;
-  margin-inline: auto;
+  /* Under the page title, not centred: one left edge for the whole page (audit 2026-12-08 #12). */
+  margin-inline: 0;
 }
 .noir-settings-side {
   display: contents;
