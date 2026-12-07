@@ -225,6 +225,13 @@ Written by Opus after the user's report. **The user verifies in the browser**; y
 
 - [x] 🟡 Speed (measured with fake services: Deezer 250 ms, Apple 300 ms, Piped 500 ms per call). Search → artist: the palette never prefetched the card's artist, identity was six calls in a row, and one open asked `/search/artist` three times and `/artist/{id}` four. *Done: the palette prefetches the card's identity, Popular, releases and Fans also like once results settle (same question as the open, so `resolveArtistIdentity` answers it from a one-minute memo); Deezer GETs are shared per path for two minutes; the plain identity runs alongside Apple's namesake check, the Deezer name search and portrait alongside the song proof. Click → Popular on screen: **1660 ms → ~210 ms**; identity ready after results: ~1400 ms → ~500 ms. A song row without a video (Deezer/Apple rows) resolves its stream after 150 ms of hover or when it is the palette's focused row, and resolves are memoised for ten minutes, so the click plays at once (before: two to three searches, ~0.6–1 s, after the click). Search debounce 320 → 250 ms.*
 
+- [x] 🔴 (audit 2026-12-08 #1) A search with no results showed the failure state ("Search didn't go through · Retry") after trying Invidious and Piped again. *Done: a Piped instance that answers empty is the answer; "No results" in ~1.2 s (measured with a 400 ms fake Piped).*
+- [x] 🟡 (audit #7) After restoring a backup on a new device Home had no hero and no Jump back in. *Done: the import seeds recently played from the newest plays that carry a video id (only when this device has none) and App reloads it.*
+- [x] 🟡 (audit #8) Player bar title cut at 1440 px ("JORDEN KALD…"). *Done: side columns 1.4fr (was 1fr), transport still centred (measured offset 0).*
+- [ ] 🟡 (audit #9) "Maximum update depth exceeded" logged once after a backup import + reload; not reproduced in five more runs. The headless harness (`scripts/night/mock-app.mjs`) now captures React's component stack.
+- [ ] 🟡 (audit #10) The bare-name Apple check in the search palette runs per debounced query (Apple ~20 calls/min).
+- [ ] ⚪ (audit #11) Every search races all three Piped instances though one answers. (#12) Settings title and sections have two left edges.
+
 ## Definition of Done (per surface)
 All 6 states · nothing jumps · enter **and** exit motion · reduced motion · keyboard · copy in `strings.ts` · works at 1024 px wide · no fallback flash. (Phone width is out of scope.)
 

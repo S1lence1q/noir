@@ -45,8 +45,9 @@
 /* Compact playback chrome — Spotify-inspired 3-zone stack */
 .noir-compact {
   display: grid;
-  /* Equal side columns keep the transport dead-centre on the bar (and under the toast). */
-  grid-template-columns: minmax(0, 1fr) minmax(280px, 2fr) minmax(0, 1fr);
+  /* Equal side columns keep the transport dead-centre on the bar (and under the toast). Sides at
+     1.4fr (Spotify gives the song ~30 %): at 1440 px 1fr left "JORDEN KALDER" cut to "JORDEN KALD…". */
+  grid-template-columns: minmax(0, 1.4fr) minmax(280px, 2fr) minmax(0, 1.4fr);
   align-items: center;
   gap: 16px;
   height: 96px;

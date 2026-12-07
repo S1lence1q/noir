@@ -16,7 +16,7 @@ import { parseLocalMetadata } from './utils/metadataParser';
 import { getPlaybackSongKey } from './utils/playbackSongKey';
 import { ensureFavoritedAt, isTrackFavorite } from './utils/favoriteUtils';
 import { markDetailHandoff } from './components/shell/noir/NoirDetailOverlay';
-import { FAVORITES_IMPORTED_EVENT } from './services/libraryBackup';
+import { FAVORITES_IMPORTED_EVENT, RECENTS_IMPORTED_EVENT } from './services/libraryBackup';
 import { favoriteBurst, flyToQueue } from './utils/actionMotion';
 import { restoreLocalTrack, saveLocalTrack } from './utils/localTrackStorage';
 import { strings } from './constants/strings';
@@ -459,8 +459,19 @@ export default function App() {
 
   useEffect(() => {
     const handleRecentlyPlayedCleared = () => setRecentlyPlayed([]);
+    const handleRecentsImported = () => {
+      try {
+        setRecentlyPlayed(dedupeRecentlyPlayed(JSON.parse(localStorage.getItem('noir_recently_played') || '[]')));
+      } catch {
+        // Keep what is on screen.
+      }
+    };
     window.addEventListener('noir-recently-played-cleared', handleRecentlyPlayedCleared);
-    return () => window.removeEventListener('noir-recently-played-cleared', handleRecentlyPlayedCleared);
+    window.addEventListener(RECENTS_IMPORTED_EVENT, handleRecentsImported);
+    return () => {
+      window.removeEventListener('noir-recently-played-cleared', handleRecentlyPlayedCleared);
+      window.removeEventListener(RECENTS_IMPORTED_EVENT, handleRecentsImported);
+    };
   }, []);
 
   useEffect(() => {

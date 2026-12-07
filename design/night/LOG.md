@@ -77,3 +77,14 @@ Skrevet til dig om morgenen. Kort og uden teknik. Alt ligger på grenen `night/2
 - Når musen hviler 0,15 s på en sang uden video, finder appen den på YouTube i forvejen. Den markerede række i søgningen (den Enter spiller) bliver også gjort klar.
 
 **Tjekket:** i browseren med forsinkede falske svar, tal i tabellen. **Ikke tjekket:** rigtige netværkstider og selve afspilningen (YouTube kan ikke nås herfra).
+
+## 4. Fuld gennemgang (audit) og de første rettelser
+
+Hele gennemgangen står i `design/audit/AUDIT_2026-12-08.md` (på engelsk, med hvem der gør det bedst). Jeg byggede en lille falsk musikverden (12 kunstnere, hitlister, covers, en falsk YouTube-afspiller og et bibliotek med 3 ugers lytning), så jeg kunne klikke mig gennem alle skærme herfra.
+
+**Rettet i denne omgang:**
+- **Søgning uden resultater** sagde "Search didn't go through · Retry", som om nettet var nede, og først efter flere sekunder. Nu: "No results for …" på ca. 1 sekund.
+- **Gendannet backup på en ny computer**: startsiden havde ingen "Continue" eller "Jump back in", selvom hele historikken kom med. Nu fyldes "senest spillet" fra historikken.
+- **Afspillerbjælken** klippede titler for tidligt ved almindelig skærmbredde ("JORDEN KALD…"). Sangen har nu mere plads; knapperne står stadig præcis i midten.
+
+**Fundet, ikke rettet endnu:** en advarsel om en løkke i appen, som jeg kun så én gang; Apple-tjekket ved søgning kan bruge for mange kald; søgning spørger tre tjenester, hvor kun én svarer; to venstrekanter på Settings.

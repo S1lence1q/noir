@@ -15,16 +15,21 @@ const fetchPipedSearchOnInstance = async (
   query: string,
   signal: AbortSignal
 ): Promise<SearchResult[]> => {
+  let answered = false;
   for (const filter of PIPED_SEARCH_FILTERS) {
     const targetUrl = `${instance}/search?q=${encodeURIComponent(query)}&filter=${filter}`;
     const response = await robustFetch(targetUrl, signal, false);
     if (!response.ok) continue;
     const data = await response.json();
+    answered = true;
     const items = data?.items && Array.isArray(data.items) ? data.items : [];
     const strictMusicFilter = filter !== 'music_songs';
     const mapped = mapPipedSearchItems(items, query, strictMusicFilter);
     if (mapped.length > 0) return mapped;
   }
+  // The instance answered and found nothing: that is the answer ("No results"), not a failure to
+  // retry on Invidious and again on Piped (which kept "No results" waiting for every fallback).
+  if (answered) return [];
   throw new Error('Empty search items');
 };
 

@@ -68,6 +68,7 @@ export type ImportCounts = {
 };
 
 export const FAVORITES_IMPORTED_EVENT = 'noir-favorites-imported';
+export const RECENTS_IMPORTED_EVENT = 'noir-recents-imported';
 
 /** A song stored on this device only has no stream anywhere else. */
 const isDeviceLocal = (track: SearchResult) => track.id.startsWith('local_') || !!track.audioUrl?.startsWith('blob:');
@@ -162,6 +163,24 @@ export async function importLibraryBackup(backup: LibraryBackup): Promise<Import
   const playlists = mergePlaylists(backup.playlists);
   const saved = mergeSavedLibrary(backup.artists, backup.albums);
   const events = await mergeListeningEvents(backup.events);
+
+  // A fresh device has no "recently played" yet, so Home had no hero or Jump back in although the
+  // history came along. Seed it from the newest plays that can stream (they carry a video id).
+  const haveRecent = readJsonStorage<SearchResult[]>(NOIR_STORAGE_KEYS.recentlyPlayed, []);
+  if (haveRecent.length === 0 && backup.events.length > 0) {
+    const seen = new Set<string>();
+    const recent: SearchResult[] = [];
+    for (const e of [...backup.events].sort((a, b) => b.startedAt - a.startedAt)) {
+      if (!e.videoId || seen.has(e.songKey)) continue;
+      seen.add(e.songKey);
+      recent.push({ id: e.videoId, videoId: e.videoId, title: e.title, artist: e.artist, thumbnail: e.thumbnail || '' });
+      if (recent.length >= 20) break;
+    }
+    if (recent.length > 0) {
+      writeJsonStorage(NOIR_STORAGE_KEYS.recentlyPlayed, recent);
+      window.dispatchEvent(new CustomEvent(RECENTS_IMPORTED_EVENT));
+    }
+  }
 
   // Preferences fill gaps only: a setting you already chose here stays.
   for (const [key, value] of Object.entries(backup.settings)) {

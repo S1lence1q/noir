@@ -60,13 +60,25 @@ export async function openApp(fixtures = {}, { url = 'http://localhost:5173/', s
       const results = fixtures.apple?.(u.pathname, params) ?? [];
       return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ results }) });
     }
+    if (u.hostname === 'www.youtube.com' && u.pathname === '/iframe_api') {
+      const { readFileSync } = await import('node:fs');
+      return route.fulfill({ status: 200, contentType: 'text/javascript', body: readFileSync(new URL('./fake-youtube.js', import.meta.url), 'utf8') });
+    }
     if (req.resourceType() === 'image') return route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL });
     calls.push(`blocked ${u.hostname}${u.pathname}`);
     return route.fulfill({ status: 503, headers: { 'access-control-allow-origin': '*' }, body: '' });
   });
 
   const page = await context.newPage();
-  page.on('console', (m) => { if (m.type() === 'error') log.push(m.text()); });
+  page.on('console', async (m) => {
+    if (m.type() !== 'error' && m.type() !== 'warning') return;
+    let text = m.text();
+    // React puts the component stack in a separate argument.
+    if (/Maximum update depth|Cannot update a component/.test(text)) {
+      try { text += ' ' + (await Promise.all(m.args().map((a) => a.jsonValue().catch(() => '')))).join(' '); } catch {}
+    }
+    if (m.type() === 'error' || /Maximum update depth/.test(text)) log.push(text);
+  });
   page.on('pageerror', (e) => log.push(`pageerror ${e.message}`));
   await page.goto(url, { waitUntil: 'domcontentloaded' });
   return { browser, context, page, log, calls, t0, mark: (label) => calls.push(`${String(Date.now() - t0).padStart(6)}ms ---- ${label}`) };

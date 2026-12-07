@@ -28,7 +28,8 @@
 | [`night/`](./night/) | Brief + log | The 2026-12-08 night run: `BRIEF.md` (what an unattended run works on, its rules) and `LOG.md` (what it did, in Danish, for review). |
 | [`REVIEW_BRIEF.md`](./REVIEW_BRIEF.md) | Brief | Kick-off brief for a full design review (what to read, how to review, what to produce). |
 | [`boards/`](./boards/), [`references/`](./references/) | Reference | Direction boards (A+B chosen) and mood references. |
-| [`audit/`](./audit/) | Reference | Screenshots from the 2026-09-27 audit; **old UI**, use only to see what changed. |
+| [`audit/`](./audit/) | Reference | Screenshots from the 2026-09-27 audit (**old UI**); `AUDIT_2026-12-07.md`; [`AUDIT_2026-12-08.md`](./audit/AUDIT_2026-12-08.md) (night run: findings, fixed and open; open ones also in `POLISH.md`). |
+| [`night/`](./night/) | Brief + log | `BRIEF.md` (the night run's task) and `LOG.md` (Danish, for the user's morning review). |
 
 ## Archive (do not use as current)
 
