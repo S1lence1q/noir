@@ -21,7 +21,8 @@ import { NoirPlaylistCover } from './NoirPlaylistCover';
 import { NoirFavoritesCover } from './NoirFavoritesCover';
 import { searchAlbums, type GraphAlbum } from '../../../services/musicGraph';
 import { normalizeName } from '../../../services/musicGraph/normalize';
-import { getAppleNamesakes } from '../../../services/musicGraph/apple';
+import { getAppleArtistAlbums, getAppleArtistSongs, getAppleNamesakes } from '../../../services/musicGraph/apple';
+import { graphTrackToSearchResult } from '../../../services/discover/discoverFeed';
 import { foldForSearch, searchLibrary, songKey } from '../../../utils/librarySearch';
 import { usePlaylists } from '../../../utils/playlistStore';
 import { useSavedAlbums, useSavedArtists, type SavedAlbum } from '../../../utils/libraryStore';
@@ -139,6 +140,29 @@ function artistFromQuery(query: string, results: SearchResult[]): VerifiedArtist
   };
 }
 
+type StorefrontPick = { name: string; image?: string; songs: SearchResult[]; albums: GraphAlbum[] };
+
+/**
+ * A bare name several artists share (Trim, Fed, Mas): the stream source's results lean on its own
+ * region, so Apple's Danish catalog picks the artist instead, the same one the profile opens
+ * (`byNameSearch` in resolveArtistIdentity). Null when Apple has one or no artist by that name.
+ */
+async function loadStorefrontPick(name: string): Promise<StorefrontPick | null> {
+  const namesakes = await getAppleNamesakes(name);
+  if (namesakes.length < 2) return null;
+  const top = namesakes[0];
+  const [songs, releases] = await Promise.all([
+    getAppleArtistSongs(top.id, name, 6).catch(() => []),
+    getAppleArtistAlbums(top.id, 4).catch(() => []),
+  ]);
+  return {
+    name,
+    image: top.image,
+    songs: songs.map((track) => graphTrackToSearchResult(track, `apple:${top.id}`)),
+    albums: releases,
+  };
+}
+
 function QueueNextIcon({ className }: { className?: string }) {
   return (
     <svg
@@ -205,21 +229,9 @@ export function NoirSearchPalette({
   );
   // A bare name several artists share: the results may show a namesake (US Trim), so the card shows
   // the artist Apple's Danish catalog ranks first, the one the profile opens (resolveArtistIdentity).
-  const [storefrontPick, setStorefrontPick] = useState<{ name: string; image?: string } | null>(null);
-  useEffect(() => {
-    const name = baseArtistCard?.byNameSearch ? baseArtistCard.name : null;
-    if (!name) return;
-    let live = true;
-    void getAppleNamesakes(name)
-      .then((namesakes) => {
-        if (!live || namesakes.length < 2) return;
-        setStorefrontPick({ name, image: namesakes[0].image });
-      })
-      .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [baseArtistCard?.name, baseArtistCard?.byNameSearch]);
+  // Its songs and releases replace the namesake's rows under the card. Set in the same commit as
+  // the results, so the namesake's rows never show first.
+  const [storefrontPick, setStorefrontPick] = useState<StorefrontPick | null>(null);
   const artistCard = useMemo(() => {
     if (!baseArtistCard || storefrontPick?.name !== baseArtistCard.name) return baseArtistCard;
     // Only the picture changes: opening still resolves through byNameSearch, where the person's
@@ -331,13 +343,23 @@ export function NoirSearchPalette({
       else out.push(artistRow);
     }
 
-    for (const track of results) {
+    // A bare name Apple's Danish catalog decided: that artist's songs first; the results' rows under
+    // the same name are a namesake's (the stream source's region), the rest (other artists) stay.
+    const pick = artistCard && storefrontPick?.name === artistCard.name ? storefrontPick : null;
+    const pickedName = pick ? normalizeName(pick.name) : '';
+    const songRows = pick
+      ? [...pick.songs, ...results.filter((r) => normalizeName(r.artist) !== pickedName)].slice(0, results.length || 8)
+      : results;
+    for (const track of songRows) {
       if (shownSongs.has(songKey(track)) || (track.videoId && shownSongs.has(track.videoId))) continue;
       out.push({ group: 'songs', key: `song:${track.id}`, kind: 'track', track });
     }
 
     if (onOpenAlbum) {
-      for (const album of albums) {
+      const albumRows = pick
+        ? [...pick.albums, ...albums.filter((a) => normalizeName(a.artist) !== pickedName)].slice(0, 4)
+        : albums;
+      for (const album of albumRows) {
         if (shownAlbums.has(`album:${album.id}`)) continue;
         out.push({
           group: 'albums',
@@ -352,7 +374,7 @@ export function NoirSearchPalette({
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showingSuggestions, suggestions.map((t) => t.id).join('|'), libraryHits, artistCard, results, albums, resultsQuery, query]);
+  }, [showingSuggestions, suggestions.map((t) => t.id).join('|'), libraryHits, artistCard, storefrontPick, results, albums, resultsQuery, query]);
 
   const rowCount = rows.length;
 
@@ -447,9 +469,19 @@ export function NoirSearchPalette({
     setSearchFailed(false);
     // Albums come from the music graph; they never hold up the songs and fail quietly.
     const albumsPromise = onOpenAlbum ? searchAlbums(query, 4).catch(() => [] as GraphAlbum[]) : Promise.resolve([]);
+    // Asked alongside the search (Apple answers are memoised); only used if the card is the bare name.
+    const pickPromise =
+      shouldShowArtistCard(query) && query.length >= 3 ? loadStorefrontPick(query).catch(() => null) : null;
     try {
       const [next, nextAlbums] = await Promise.all([executeSearchAPI(query, 8, { throwOnFail: true }), albumsPromise]);
       if (req !== requestIdRef.current) return;
+      const card = artistFromQuery(q, next);
+      const pick =
+        card?.byNameSearch && pickPromise
+          ? await Promise.race([pickPromise, new Promise<null>((r) => setTimeout(() => r(null), 2500))])
+          : null;
+      if (req !== requestIdRef.current) return;
+      setStorefrontPick(pick && card ? { ...pick, name: card.name } : null);
       setResults(next);
       setResultsQuery(q);
       setAlbums(nextAlbums);
