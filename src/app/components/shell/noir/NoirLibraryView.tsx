@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { useProgressiveList } from '../../../hooks/useProgressiveList';
 import { ArrowLeft, ListMusic, Plus, Shuffle, AudioLines, Settings, History } from 'lucide-react';
 import { SearchResult } from '../../../types';
 import { strings } from '../../../constants/strings';
@@ -100,6 +101,7 @@ export function NoirLibraryView({
     () => sortCollection(favorites, favoritesSort, (t) => t.favoritedAt).map((t) => withKnownDuration(t, durations)),
     [favorites, favoritesSort, durations]
   );
+  const favoritesSlice = useProgressiveList(sortedFavorites.length);
 
   useEffect(() => {
     if (!focus) return;
@@ -246,7 +248,7 @@ export function NoirLibraryView({
                     options={['recent', 'title', 'artist']}
                     onSort={setFavoritesSort}
                   />
-                  {sortedFavorites.map((track, index) => (
+                  {sortedFavorites.slice(0, favoritesSlice.count).map((track, index) => (
                     <NoirSongRow
                       key={track.id}
                       track={track}
@@ -260,6 +262,7 @@ export function NoirLibraryView({
                       onToggleFavorite={onToggleFavorite}
                     />
                   ))}
+                  <div ref={favoritesSlice.spacerRef} style={{ height: favoritesSlice.spacerHeight }} aria-hidden />
                 </div>
               ) : (
                 <div className="mt-6 py-6">

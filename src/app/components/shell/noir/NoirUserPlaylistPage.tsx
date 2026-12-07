@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { AnimatePresence, motion, Reorder } from 'motion/react';
+import { useProgressiveList } from '../../../hooks/useProgressiveList';
 import { ArrowLeft, Check, MoreHorizontal, Pencil, Plus, Search, Shuffle, Trash2, X } from 'lucide-react';
 import { SearchResult } from '../../../types';
 import { strings } from '../../../constants/strings';
@@ -147,6 +148,8 @@ export function NoirUserPlaylistPage({
   const hasTracks = orderedTracks.length > 0;
   // Custom is your drag order; any other sort is a view of it (nothing is rewritten, no dragging).
   const shownTracks = sortCollection(orderedTracks, sort, (t) => t.addedAt).map((t) => withKnownDuration(t, durations));
+  const slice = useProgressiveList(shownTracks.length);
+  const drawnTracks = shownTracks.slice(0, slice.count);
 
   const commitTitle = () => {
     renamePlaylist(playlist.id, draft);
@@ -320,12 +323,13 @@ export function NoirUserPlaylistPage({
           <Reorder.Group
             ref={listRef}
             axis="y"
-            values={order}
-            onReorder={setOrder}
+            values={order.slice(0, slice.count)}
+            // Only the drawn slice can be dragged; the rest keeps its place after it.
+            onReorder={(head) => setOrder([...head, ...orderRef.current.slice(head.length)])}
             className={`flex flex-col gap-0.5 ${hasTracks ? '' : 'mt-10'}`}
           >
             <AnimatePresence initial={false}>
-              {shownTracks.map((track, i) => (
+              {drawnTracks.map((track, i) => (
                 <PlaylistTrackItem
                   key={track.id}
                   track={track}
@@ -342,7 +346,7 @@ export function NoirUserPlaylistPage({
           </Reorder.Group>
         ) : (
           <ul ref={listRef} className="flex flex-col gap-0.5">
-            {shownTracks.map((track, i) => (
+            {drawnTracks.map((track, i) => (
               <li key={track.id}>
                 <PlaylistTrackRow
                   track={track}
@@ -358,6 +362,7 @@ export function NoirUserPlaylistPage({
             ))}
           </ul>
         )}
+        <div ref={slice.spacerRef} style={{ height: slice.spacerHeight }} aria-hidden />
 
         {!hasTracks && (
           <motion.div className="noir-playlist-empty" {...enter(0.32)}>

@@ -207,3 +207,11 @@ Hele gennemgangen står i `design/audit/AUDIT_2026-12-08.md` (på engelsk, med h
 **Hvad jeg lavede:** i december (året indtil nu) og januar (året der lige sluttede) bliver Replay-kortet i Your sound til **2026 · Your year in five cards**: intro med året som varmelinje (12 måneder), årets #1 kunstner og #1 sang, din travleste time, og til sidst "226 days with music · See you in 2027". Kræver mindst 30 lytninger det år, ellers vises måneden som før. "Save image" virker som før.
 
 **Tjekket:** i browseren med et falsk år: kortet siger "2026", alle fem kort bladres igennem med de rigtige tal.
+
+## 15. Store biblioteker: Favorites med 3000 sange
+
+**Hvorfor:** efter Spotify-importen kan du have tusindvis af likede sange. Jeg testede 3000: Favorites tegnede alle rækker på én gang.
+**Målt før:** 2,3 s før listen stod der, appen frøs ca. 1 s, 10 scroll-hjul tog 11 s.
+**Hvad jeg lavede:** listen tegnes i bidder: de første 120 sange med det samme, flere i god tid før du når bunden. Siden har stadig fuld højde, så scroll-baren hopper ikke. Gælder Favorites og playlister.
+**Målt efter:** 0,55 s, fastfrysning 0,3 s, 10 scroll-hjul 7,5 s, og alle 3000 sange kan nås.
+**Ikke helt godt nok endnu:** helt nede i en kæmpe liste bliver det stadig tungt. Næste skridt ville være at kun tegne de rækker, der er på skærmen.
