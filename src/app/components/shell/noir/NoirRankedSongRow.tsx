@@ -1,4 +1,5 @@
 import { motion } from 'motion/react';
+import { warmTrackStream } from '../../../utils/chartPlaybackUtils';
 import { strings } from '../../../constants/strings';
 import { Heart, Play, Plus } from 'lucide-react';
 import { SearchResult } from '../../../types';
@@ -68,6 +69,8 @@ export function NoirRankedSongRow({
       tabIndex={0}
       draggable
       onClick={onPlay}
+      onPointerEnter={() => warmTrackStream(track)}
+      onPointerLeave={() => warmTrackStream(undefined)}
       onContextMenu={(event) =>
         openSongMenu(track, event, {
           onPlayNext,

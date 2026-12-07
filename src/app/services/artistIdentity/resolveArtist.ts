@@ -46,7 +46,38 @@ function candidateFromDeezer(
  * pick → the user's own songs by that name → titles in the search results. The first song that
  * proves an Apple id decides Popular and releases; the same titles prove the Deezer id.
  */
-export async function resolveArtistIdentity(input: ResolveArtistInput): Promise<ArtistIdentity> {
+export function resolveArtistIdentity(input: ResolveArtistInput): Promise<ArtistIdentity> {
+  // The search card prefetches the profile; the click then asks the same question. One answer per
+  // question for a minute (the person's pick is part of the question, so "Not this artist?" re-asks).
+  const name = input.name.replace(/\s*-\s*Topic\s*$/i, '').trim();
+  const key = JSON.stringify([
+    name.toLowerCase(),
+    input.channelId ?? null,
+    input.deezerId ?? null,
+    input.appleId ?? null,
+    input.mbid ?? null,
+    input.evidenceTitles ?? [],
+    input.hintTitles ?? [],
+    !!input.byNameSearch,
+    !!input.isTopic,
+    getArtistPick(name),
+  ]);
+  const hit = identityMemo.get(key);
+  if (hit && Date.now() - hit.at < IDENTITY_MEMO_MS) return hit.value;
+  const value = resolveArtistIdentityOnce(input);
+  identityMemo.set(key, { at: Date.now(), value });
+  value.catch(() => identityMemo.delete(key));
+  if (identityMemo.size > 60) {
+    const oldest = identityMemo.keys().next().value;
+    if (oldest !== undefined) identityMemo.delete(oldest);
+  }
+  return value;
+}
+
+const IDENTITY_MEMO_MS = 60 * 1000;
+const identityMemo = new Map<string, { at: number; value: Promise<ArtistIdentity> }>();
+
+async function resolveArtistIdentityOnce(input: ResolveArtistInput): Promise<ArtistIdentity> {
   const name = input.name.replace(/\s*-\s*Topic\s*$/i, '').trim();
   const strong = (input.evidenceTitles ?? []).filter((t) => t?.trim());
   const pick = strong.length === 0 && input.appleId == null ? getArtistPick(name) : null;
@@ -60,12 +91,20 @@ export async function resolveArtistIdentity(input: ResolveArtistInput): Promise<
   // Typing a bare name that several artists share (Trim, Fed, Mas): search results lean on the
   // stream source's region (US Trim). Apple's Danish catalog ranks the local one first, and its own
   // songs then prove the Deezer id too, so card, Popular and releases all mean the same artist.
-  const storefront =
-    input.byNameSearch && knownApple == null && strong.length + own.length === 0 && name
-      ? await getAppleNamesakes(name)
-          .then((namesakes) => (namesakes.length > 1 ? namesakes[0] : null))
-          .catch(() => null)
-      : null;
+  const askStorefront = !!input.byNameSearch && knownApple == null && strong.length + own.length === 0 && !!name;
+  // The ordinary answer is started alongside Apple's, not after it: most names have one artist on
+  // Apple, and then this is the answer (it is dropped when Apple has namesakes).
+  const plainCore = resolveCore({
+    ...input,
+    deezerId: input.deezerId ?? pick?.deezerId,
+    evidenceTitles: titles,
+  });
+  plainCore.catch(() => {});
+  const storefront = askStorefront
+    ? await getAppleNamesakes(name)
+        .then((namesakes) => (namesakes.length > 1 ? namesakes[0] : null))
+        .catch(() => null)
+    : null;
   if (storefront) {
     const identity = await resolveCore({
       ...input,
@@ -95,11 +134,7 @@ export async function resolveArtistIdentity(input: ResolveArtistInput): Promise<
   };
   const [appleProven, identity] = await Promise.all([
     proveApple().catch(() => null),
-    resolveCore({
-      ...input,
-      deezerId: input.deezerId ?? pick?.deezerId,
-      evidenceTitles: titles,
-    }),
+    plainCore,
   ]);
   let appleId = knownApple ?? appleProven?.id;
   // Weak proof (search results only) must agree with Deezer: Apple may hold only a namesake
@@ -130,6 +165,10 @@ async function resolveCore(rawInput: ResolveArtistInput): Promise<ArtistIdentity
   if (!name) {
     return { canonicalName: '', confidence: 'low' };
   }
+
+  // Asked now, read below: the name search doesn't depend on the song proof (Deezer answers are memoised).
+  void searchDeezerArtists(name, 5).catch(() => []);
+  if (rawInput.deezerId != null) void getDeezerArtistPortraitById(rawInput.deezerId).catch(() => undefined);
 
   // Decision 010: a song we know is by this artist proves the Deezer id. Evidence beats a stored
   // id (recent artists, earlier guesses), so one wrong guess can't stick to a namesake.

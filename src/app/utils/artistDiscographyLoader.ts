@@ -6,7 +6,9 @@ import {
   type ArtistIdentity,
 } from '../services/artistIdentity';
 import {
+  getArtistAlbums,
   getArtistTopTracks,
+  getSimilarArtists,
   getTrackImage,
   type GraphTrack,
 } from '../services/musicGraph';
@@ -269,9 +271,15 @@ export async function prefetchArtistProfile(input: {
       evidenceTitles: input.evidenceTitles,
       hintTitles: input.hintTitles,
       byNameSearch: input.byNameSearch,
+      // Same question the profile asks on open, so the open reuses this answer (resolveArtistIdentity memo).
+      skipChannelResolve: true,
     });
+    const profileName = identity.canonicalName || input.name;
     await Promise.all([
-      loadArtistPopularTracks(identity.canonicalName || input.name, 10, identity.deezerId, identity.appleId),
+      // What the page asks for on open (same keys as NoirArtistView): releases and Fans also like.
+      getArtistAlbums(displayArtistName(profileName), identity.deezerId, 50, identity.appleId).catch(() => []),
+      getSimilarArtists(displayArtistName(profileName), 10, identity.deezerId).catch(() => []),
+      loadArtistPopularTracks(profileName, 10, identity.deezerId, identity.appleId),
       loadArtistDiscographyWithCache(identity.canonicalName || input.name, {
         limit: 40,
         channelId: identity.channelId || input.channelId,

@@ -175,7 +175,56 @@ function toResolvedFromCandidate(candidate: SearchResult): ResolvedYouTubePlayba
  * Resolve a chart/local track to YouTube audio (Topic / official audio preferred).
  * Parallel searches + fast path for high-confidence matches; verify at most 2 candidates in parallel.
  */
-export async function resolveYouTubeForChartTrack(
+// Answers per song for ten minutes (only without an exclude list, which is a deliberate re-pick):
+// a hover warms it, the click then plays from memory.
+const RESOLVE_TTL_MS = 10 * 60 * 1000;
+const resolveMemo = new Map<string, { at: number; value: Promise<ResolvedYouTubePlayback | null> }>();
+const resolveKey = (t: SearchResult) =>
+  `${getPrimaryArtist(t.artist).toLowerCase().trim()}::${t.title.toLowerCase().trim()}`;
+
+export function resolveYouTubeForChartTrack(
+  expected: SearchResult,
+  excludeVideoIds?: ReadonlySet<string>
+): Promise<ResolvedYouTubePlayback | null> {
+  if (excludeVideoIds && excludeVideoIds.size > 0) return resolveOnce(expected, excludeVideoIds);
+  const key = resolveKey(expected);
+  const hit = resolveMemo.get(key);
+  if (hit && Date.now() - hit.at < RESOLVE_TTL_MS) return hit.value;
+  const value = resolveOnce(expected);
+  resolveMemo.set(key, { at: Date.now(), value });
+  void value.then(
+    (v) => {
+      if (!v && resolveMemo.get(key)?.value === value) resolveMemo.delete(key);
+    },
+    () => resolveMemo.delete(key)
+  );
+  return value;
+}
+
+let warmInFlight = 0;
+let warmTimer: ReturnType<typeof setTimeout> | null = null;
+
+/**
+ * Hover intent on a song that has no video yet (Deezer/Apple rows): resolve it after a short rest so
+ * the click starts at once. Sweeping over a list warms only where the pointer stops; at most two at a time.
+ */
+export function warmTrackStream(track: SearchResult | undefined): void {
+  if (warmTimer) clearTimeout(warmTimer);
+  warmTimer = null;
+  if (!track || track.videoId?.length === 11 || track.audioUrl || track.id?.startsWith('local_')) return;
+  warmTimer = setTimeout(() => {
+    warmTimer = null;
+    if (warmInFlight >= 2) return;
+    warmInFlight += 1;
+    void resolveYouTubeForChartTrack(track)
+      .catch(() => null)
+      .finally(() => {
+        warmInFlight -= 1;
+      });
+  }, 150);
+}
+
+async function resolveOnce(
   expected: SearchResult,
   excludeVideoIds?: ReadonlySet<string>
 ): Promise<ResolvedYouTubePlayback | null> {

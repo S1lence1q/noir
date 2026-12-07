@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { motion } from 'motion/react';
+import { warmTrackStream } from '../../../utils/chartPlaybackUtils';
 import { Heart, Plus } from 'lucide-react';
 import { SearchResult } from '../../../types';
 import { strings } from '../../../constants/strings';
@@ -92,6 +93,8 @@ export function NoirSongRow({
       onClick={() => {
         if (!isLoading) onPlay();
       }}
+      onPointerEnter={() => warmTrackStream(track)}
+      onPointerLeave={() => warmTrackStream(undefined)}
       onContextMenu={(event) =>
         openSongMenu(track, event, {
           onPlayNext,

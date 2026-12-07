@@ -28,6 +28,8 @@ import { rowCoverage, sameName } from '../../../utils/api/searchMatch';
 import { cleanArtistName } from '../../../utils/api/musicStreamFilters';
 import { usePlaylists } from '../../../utils/playlistStore';
 import { useSavedAlbums, useSavedArtists, type SavedAlbum } from '../../../utils/libraryStore';
+import { prefetchArtistProfile } from '../../../utils/artistDiscographyLoader';
+import { warmTrackStream } from '../../../utils/chartPlaybackUtils';
 
 /** The song part of a result row: marked (bars over the cover) when it is the loaded song. */
 function PaletteTrackButton({ track, onPlay }: { track: SearchResult; onPlay: () => void }) {
@@ -38,6 +40,8 @@ function PaletteTrackButton({ track, onPlay }: { track: SearchResult; onPlay: ()
       className="flex min-w-0 flex-1 items-center gap-3 text-left"
       data-playing={active ? 'true' : 'false'}
       onClick={onPlay}
+      onPointerEnter={() => warmTrackStream(track)}
+      onPointerLeave={() => warmTrackStream(undefined)}
     >
       <span className="noir-search-track-art-wrap">
         <img src={track.thumbnail} alt="" className="noir-search-track-art" />
@@ -244,6 +248,21 @@ export function NoirSearchPalette({
       thumbnail: getHandPickedImage(baseArtistCard.name) || storefrontPick.image || baseArtistCard.thumbnail,
     };
   }, [baseArtistCard, storefrontPick]);
+  // The card is the likeliest next tap: resolve its identity and Popular while the person reads, so
+  // the profile opens from memory (Spotify opens an artist from search in one frame).
+  useEffect(() => {
+    if (!artistCard || isSearching) return;
+    const t = window.setTimeout(() => {
+      void prefetchArtistProfile({
+        name: artistCard.name,
+        channelId: artistCard.channelId,
+        isTopic: artistCard.isTopic || /\btopic\b/i.test(artistCard.name),
+        hintTitles: artistCard.hintTitles,
+        byNameSearch: artistCard.byNameSearch,
+      });
+    }, 150);
+    return () => window.clearTimeout(t);
+  }, [artistCard, isSearching]);
   // Nothing remote for this query yet: the places where Artist / Songs will land hold exact-shape skeletons.
   const showSkeleton = !showingSuggestions && isSearching && results.length === 0 && !!query.trim();
   const skeletonArtist = showSkeleton && shouldShowArtistCard(query);
@@ -413,6 +432,13 @@ export function NoirSearchPalette({
     setFocusedIndex(0);
   }, [rowCount, showingSuggestions]);
 
+  // Enter plays the focused row: have its stream ready (rows from Apple carry no video yet).
+  const focusedRow = rows[focusedIndex];
+  const focusedTrack = focusedRow?.kind === 'track' ? focusedRow.track : undefined;
+  useEffect(() => {
+    if (open && focusedTrack && !isSearching) warmTrackStream(focusedTrack);
+  }, [open, focusedTrack, isSearching]);
+
   useLayoutEffect(() => {
     if (!open) return;
     const el = bodyInnerRef.current;
@@ -524,7 +550,7 @@ export function NoirSearchPalette({
     setIsSearching(true);
     debounceRef.current = setTimeout(() => {
       void runSearch(val);
-    }, 320);
+    }, 250);
   };
 
   const playRow = (track: SearchResult) => {

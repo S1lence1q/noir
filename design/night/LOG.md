@@ -57,3 +57,23 @@ Skrevet til dig om morgenen. Kort og uden teknik. Alt ligger på grenen `night/2
 
 **Tjekket:** test med en kopi af Michael Williams' blandede Deezer-side: "Right Here Waiting" er væk, features bliver. I browseren med falske svar: Mas-siden viser Popular, Latest release, Discography og Worked with.
 **Ikke tjekket:** mod de rigtige Deezer-data (blokeret herfra). Prøv Michael Williams og en lille kunstner.
+
+## 3. Hastighed
+
+**Hvem gør det bedst:** Spotify. En kunstner fra søgning åbner næsten med det samme, og en sang starter i samme øjeblik du trykker.
+**Målt** (med kunstige forsinkelser, så det ligner rigtigt net: Deezer 250 ms, Apple 300 ms, YouTube-søgning 500 ms pr. kald):
+
+| Hvad | Før | Efter |
+|---|---|---|
+| Klik på kunstner i søgning → Popular på skærmen | 1,66 s | 0,21 s |
+| Kunstnerens identitet klar efter søgeresultater | ~1,4 s | ~0,5 s |
+| Klik på en sang fra kunstnersiden → afspilning kan starte | 0,6–1 s ekstra opslag | intet ekstra, hvis musen har hvilet på den |
+| Fra du stopper med at skrive → søgning sendes | 0,32 s | 0,25 s |
+
+**Hvad jeg lavede:**
+- Søgepaletten henter kunstneren i baggrunden, så snart kortet står der. Når du klikker, ligger siden klar.
+- Samme spørgsmål til Deezer sendes kun én gang (før blev samme kunstner slået op 3–4 gange ved hver åbning).
+- Opslag, der ikke afhænger af hinanden, kører nu samtidig i stedet for i kø.
+- Når musen hviler 0,15 s på en sang uden video, finder appen den på YouTube i forvejen. Den markerede række i søgningen (den Enter spiller) bliver også gjort klar.
+
+**Tjekket:** i browseren med forsinkede falske svar, tal i tabellen. **Ikke tjekket:** rigtige netværkstider og selve afspilningen (YouTube kan ikke nås herfra).

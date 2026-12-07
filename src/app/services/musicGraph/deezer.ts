@@ -71,7 +71,28 @@ function deezerJsonp<T>(path: string, timeoutMs = 5000): Promise<T> {
   });
 }
 
-async function deezerGet<T>(path: string): Promise<T | null> {
+// One request per path at a time, and its answer kept for two minutes: opening a profile asked for
+// /search/artist three times and /artist/{id} four times (identity, portrait, Popular, releases).
+const GET_TTL_MS = 2 * 60 * 1000;
+const getMemo = new Map<string, { at: number; value: Promise<unknown> }>();
+
+function deezerGet<T>(path: string): Promise<T | null> {
+  const hit = getMemo.get(path);
+  if (hit && Date.now() - hit.at < GET_TTL_MS) return hit.value as Promise<T | null>;
+  const value = deezerGetOnce<T>(path);
+  getMemo.set(path, { at: Date.now(), value });
+  // A failure is not an answer: the next caller asks again.
+  void value.then((v) => {
+    if (v == null && getMemo.get(path)?.value === value) getMemo.delete(path);
+  });
+  if (getMemo.size > 300) {
+    const oldest = getMemo.keys().next().value;
+    if (oldest !== undefined) getMemo.delete(oldest);
+  }
+  return value;
+}
+
+async function deezerGetOnce<T>(path: string): Promise<T | null> {
   try {
     if (import.meta.env.DEV) {
       const controller = new AbortController();
@@ -280,6 +301,8 @@ async function resolvePortraitAgainstTopTracks(artist: DeezerArtist): Promise<st
 }
 
 export async function getDeezerArtistPortraitById(deezerId: number): Promise<string | undefined> {
+  // The top list is only needed to vet the portrait; ask for both at once (the memo shares it).
+  void deezerGet(`/artist/${deezerId}/top?limit=12`);
   const artist = await deezerGet<DeezerArtist>(`/artist/${deezerId}`);
   if (!artist?.name && !artist?.picture_xl && !artist?.picture_big) return undefined;
   return resolvePortraitAgainstTopTracks({ ...artist, id: deezerId });

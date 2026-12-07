@@ -25,13 +25,17 @@ export async function openApp(fixtures = {}, { url = 'http://localhost:5173/', s
     for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
   }, storage);
 
+  const t0 = Date.now();
+  const delay = (ms) => (ms ? new Promise((r) => setTimeout(r, ms)) : null);
   await context.route('**/*', async (route) => {
     const req = route.request();
     const u = new URL(req.url());
+    const stamp = () => `${String(Date.now() - t0).padStart(6)}ms`;
     if (u.hostname === 'localhost') {
       if (u.pathname.startsWith('/deezer/')) {
         const path = u.pathname.replace(/^\/deezer/, '') + u.search;
-        calls.push(`deezer ${path}`);
+        calls.push(`${stamp()} deezer ${path}`);
+        await delay(fixtures.deezerDelayMs);
         const body = fixtures.deezer?.(path, u) ?? { data: [] };
         return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
       }
@@ -41,7 +45,7 @@ export async function openApp(fixtures = {}, { url = 'http://localhost:5173/', s
       if (u.pathname === '/search') {
         const q = u.searchParams.get('q') || '';
         const filter = u.searchParams.get('filter');
-        calls.push(`piped ${filter} ${q}`);
+        calls.push(`${stamp()} piped ${filter} ${q}`);
         const items = fixtures.piped?.[q.toLowerCase()] ?? fixtures.pipedFallback?.(q) ?? [];
         if (fixtures.pipedDelayMs) await new Promise((r) => setTimeout(r, fixtures.pipedDelayMs));
         return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ items, nextpage: null }) });
@@ -51,7 +55,8 @@ export async function openApp(fixtures = {}, { url = 'http://localhost:5173/', s
     }
     if (u.hostname === 'itunes.apple.com') {
       const params = Object.fromEntries(u.searchParams);
-      calls.push(`apple ${u.pathname} ${params.term || params.id || ''}`);
+      calls.push(`${stamp()} apple ${u.pathname} ${params.term || params.id || ''}`);
+      await delay(fixtures.appleDelayMs);
       const results = fixtures.apple?.(u.pathname, params) ?? [];
       return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ results }) });
     }
@@ -64,7 +69,7 @@ export async function openApp(fixtures = {}, { url = 'http://localhost:5173/', s
   page.on('console', (m) => { if (m.type() === 'error') log.push(m.text()); });
   page.on('pageerror', (e) => log.push(`pageerror ${e.message}`));
   await page.goto(url, { waitUntil: 'domcontentloaded' });
-  return { browser, context, page, log, calls };
+  return { browser, context, page, log, calls, t0, mark: (label) => calls.push(`${String(Date.now() - t0).padStart(6)}ms ---- ${label}`) };
 }
 
 /** A Piped search item. */
