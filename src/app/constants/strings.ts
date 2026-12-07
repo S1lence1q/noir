@@ -67,6 +67,7 @@ export const strings = {
     file: 'File',
     recent: 'Recently played',
     inLibrary: 'In your library',
+    topResult: 'Top result',
     artist: 'Artist',
     songs: 'Songs',
     albums: 'Albums',

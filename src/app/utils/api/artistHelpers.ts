@@ -1,6 +1,7 @@
 import { SearchResult } from '../../types';
 import { getPrimaryArtist } from '../stringUtils';
 import { cleanArtistName } from './musicStreamFilters';
+import { foldText, sameName } from './searchMatch';
 
 const MIN_ARTIST_CARD_TRACKS = 2;
 
@@ -12,6 +13,7 @@ function scoreArtistChannelForCard(artistName: string, queryLower: string): numb
   const artistLower = artistName.trim().toLowerCase();
   let score = 0;
   if (artistLower === queryLower) score += 200;
+  else if (sameName(queryLower, cleanArtistName(artistName))) score += 150;
   if (artistLower === `${queryLower} - topic`) score += 180;
   if (artistLower === `${queryLower}vevo`) score += 120;
   if (artistLower.includes('topic')) score += 90;
@@ -34,7 +36,10 @@ export function artistIdentityMatchesSearchQuery(query: string, artistName: stri
     artistLower === `${queryLower} - topic` ||
     artistLower === `${queryLower}vevo` ||
     artistLower === `${queryLower} official` ||
-    normalizeArtistKey(artistName) === queryLower;
+    normalizeArtistKey(artistName) === queryLower ||
+    // Typos and missing Danish letters: "hvil i bass" is Hvil i bas, "smogmaend" is Smøgmænd.
+    sameName(query, cleanArtistName(artistName)) ||
+    sameName(query, primary);
 
   if (isExactChannel) return true;
 
@@ -46,6 +51,7 @@ export function artistIdentityMatchesSearchQuery(query: string, artistName: stri
   }
 
   if (artistLower.includes(queryLower) || primary.includes(queryLower)) return true;
+  if (foldText(artistName).includes(foldText(query))) return true;
 
   const isOfficialEntity =
     artistLower.includes('topic') ||
@@ -57,6 +63,8 @@ export function artistIdentityMatchesSearchQuery(query: string, artistName: stri
 }
 
 function getArtistCardCanonicalKey(query: string, artistName: string): string {
+  // One key per artist however the channel spells it ("Smøgmænd", "Smogmaend - Topic").
+  if (sameName(query, cleanArtistName(artistName))) return `=${foldText(query)}`;
   const queryWords = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (queryWords.length === 1) {
     return getPrimaryArtist(artistName).toLowerCase() || normalizeArtistKey(artistName);
@@ -134,7 +142,8 @@ export function pickArtistCardFromSearchResults(
     best.count === 1 &&
     (best.isTopic ||
       best.displayName.toLowerCase().includes('vevo') ||
-      normalizeArtistKey(best.displayName) === queryLower);
+      normalizeArtistKey(best.displayName) === queryLower ||
+      sameName(query, best.displayName));
 
   if (best.count < MIN_ARTIST_CARD_TRACKS && !isOfficialSingleton) {
     return null;
@@ -261,7 +270,9 @@ export const shouldShowArtistCard = (query: string) => {
     'ft.',
   ];
 
-  return !blocklist.some((word) => trimmed.includes(word));
+  // Whole words: "live" must not hide Oliver Tree, "song" not Songhoy Blues.
+  const padded = ` ${trimmed.replace(/[^\p{L}\p{N}.]+/gu, ' ')} `;
+  return !blocklist.some((word) => padded.includes(` ${word} `));
 };
 
 /** @deprecated Use pickArtistCardFromSearchResults — kept as alias for callers */

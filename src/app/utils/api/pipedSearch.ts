@@ -170,14 +170,41 @@ const executeRawSearchAPI = async (
   return [];
 };
 
+// Results per query for five minutes, and one request per query in flight: typing "mas", deleting and
+// typing it again, or the palette and the search page asking at once, cost one round trip.
+const SEARCH_TTL_MS = 5 * 60 * 1000;
+const SEARCH_MAX = 40;
+const searchMemo = new Map<string, { at: number; results: SearchResult[] }>();
+const searchInFlight = new Map<string, Promise<SearchResult[]>>();
+
 export const executeSearchAPI = async (
   query: string,
   limit: number = 8,
   options?: { throwOnFail?: boolean }
 ): Promise<SearchResult[]> => {
-  const rawResults = await executeRawSearchAPI(query, limit * 4, options?.throwOnFail);
-  const ranked = rankAndSortSearchResults(rawResults, query);
-  return ranked
-    .filter((r) => !isLikelyNonMusicStream(r.title, undefined, query))
-    .slice(0, limit);
+  const key = `${query.trim().toLowerCase()}::${limit}`;
+  const hit = searchMemo.get(key);
+  if (hit && Date.now() - hit.at < SEARCH_TTL_MS) return hit.results;
+  const pending = searchInFlight.get(key);
+  if (pending) return pending;
+
+  const run = (async () => {
+    const rawResults = await executeRawSearchAPI(query, limit * 4, options?.throwOnFail);
+    const ranked = rankAndSortSearchResults(rawResults, query);
+    const results = ranked.filter((r) => !isLikelyNonMusicStream(r.title, undefined, query)).slice(0, limit);
+    if (results.length > 0) {
+      if (searchMemo.size >= SEARCH_MAX) {
+        const oldest = searchMemo.keys().next().value;
+        if (oldest !== undefined) searchMemo.delete(oldest);
+      }
+      searchMemo.set(key, { at: Date.now(), results });
+    }
+    return results;
+  })();
+  searchInFlight.set(key, run);
+  try {
+    return await run;
+  } finally {
+    searchInFlight.delete(key);
+  }
 };

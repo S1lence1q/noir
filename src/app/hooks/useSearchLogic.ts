@@ -30,6 +30,7 @@ import {
 import { artistPortraitUrl, hasRealArtwork } from '../utils/artwork';
 import '../services/musicGraph';
 import { getAppleNamesakes } from '../services/musicGraph/apple';
+import { sameName } from '../utils/api/searchMatch';
 
 /** Titles in the results credited to this artist: they prove which namesake the card means. */
 function evidenceFromResults(name: string, results: SearchResult[]): string[] {
@@ -42,7 +43,7 @@ function evidenceFromResults(name: string, results: SearchResult[]): string[] {
 
 /** The query is just this artist's name (not "trim coconut water"). */
 function isBareName(name: string, query: string): boolean {
-  return displayArtistName(name).trim().toLowerCase() === query.trim().toLowerCase();
+  return sameName(query, displayArtistName(name));
 }
 
 function artistCardFromQuery(query: string, results: SearchResult[]): VerifiedArtist | null {

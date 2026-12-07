@@ -1,114 +1,84 @@
 import { SearchResult } from '../../types';
-import { isLikelyNonMusicStream } from './musicStreamFilters';
+import { isLikelyNonMusicStream, cleanArtistName } from './musicStreamFilters';
+import { foldText, rowCoverage, sameName } from './searchMatch';
 
+/** Whole words only: "live" must not hit "Oliver" or "Alive", "cover" not "Discover", "edit" not "Credit". */
+const word = (pattern: string) => new RegExp(`(?:^|[^\\p{L}\\p{N}])(?:${pattern})(?:$|[^\\p{L}\\p{N}])`, 'iu');
+
+const RX = {
+  live: word('live|concert|performance|live session|unplugged'),
+  cover: word('cover|tribute|karaoke'),
+  remix: word('remix|bootleg|sped up|slowed|nightcore|8d audio|reverb'),
+  lyrics: word('lyrics|lyric video|lyric'),
+  loop: word('10 hours|10h|1 hour|hour loop|hours loop|loop'),
+  junk: word('reaction|reacts|review|vlog|behind the scenes|bts|interview|podcast|tutorial|how to'),
+  officialAudio: word('official audio|original mix'),
+  audio: word('audio'),
+  musicVideo: word('official music video|music video'),
+  officialVideo: word('official video'),
+};
+
+/** The words a person adds when they want that version: then it is not penalised. */
+function asked(queryFolded: string, rx: RegExp): boolean {
+  return rx.test(queryFolded);
+}
+
+/**
+ * Rank stream results for a query. Relevance first (how much of the query the artist + title cover,
+ * typos and Danish letters folded, see `searchMatch.ts`), then the version: the official audio of a
+ * song over its video, live take, cover, remix or lyric upload, unless the query asks for one.
+ */
 export const rankAndSortSearchResults = (results: SearchResult[], query: string): SearchResult[] => {
-  const queryLower = query.trim().toLowerCase();
-  const queryWords = queryLower.split(/\s+/).filter((w) => w.length > 2);
+  const queryFolded = foldText(query);
+  const queryWords = queryFolded.split(' ').filter(Boolean);
+  const multiWord = queryWords.length >= 2;
 
   return results
-    .map((r) => {
+    .map((r, index) => {
       let score = 0;
-      const titleLower = r.title.toLowerCase();
-      const artistLower = r.artist.toLowerCase();
+      const title = r.title;
+      const artistRaw = r.artist;
+      const artistLower = artistRaw.toLowerCase();
+      const artistClean = cleanArtistName(artistRaw);
 
-      if (artistLower.includes('topic')) score += 220;
-      if (artistLower.includes('vevo') && !queryLower.includes('video')) score -= 60;
-      if (artistLower.includes('official')) score += 80;
-      if (artistLower.includes('records') || artistLower.includes('music') || artistLower.includes('band')) {
-        score += 40;
-      }
+      const isTopic = /\s-\s*topic\s*$/i.test(artistRaw) || artistLower.endsWith('topic');
+      if (isTopic) score += 160;
+      if (/vevo\s*$/i.test(artistRaw) && !asked(queryFolded, word('video'))) score -= 60;
+      if (/\bofficial\s*$/i.test(artistRaw)) score += 60;
 
-      queryWords.forEach((word) => {
-        if (artistLower.includes(word)) score += 35;
-        if (titleLower.includes(word)) score += 20;
-      });
+      // Relevance: how much of the query this row explains.
+      const cov = rowCoverage(query, artistClean, title);
+      score += Math.round(cov.all * 240);
+      // "trim gucci trøje": the artist and the song both named, everything accounted for.
+      if (multiWord && cov.all >= 0.95 && cov.artist > 0 && cov.title > 0) score += 140;
+      // A bare artist name: that artist's own uploads first.
+      if (sameName(query, artistClean)) score += 120;
 
-      if (titleLower.includes('official audio') || titleLower.includes('original mix')) {
-        score += 90;
-      } else if (titleLower.includes('audio') && !titleLower.includes('lyric')) {
-        score += 45;
-      }
+      if (RX.officialAudio.test(title)) score += 90;
+      else if (RX.audio.test(title) && !RX.lyrics.test(title)) score += 45;
 
-      if (titleLower.includes('official music video') || titleLower.includes('music video')) {
-        score -= 200;
-      } else if (titleLower.includes('official video') && !titleLower.includes('audio')) {
-        score -= 140;
-      }
-
-      const isExplicitLive = queryLower.includes('live');
-      const isExplicitCover = queryLower.includes('cover');
-      const isExplicitRemix = queryLower.includes('remix');
-      const isExplicitLyrics = queryLower.includes('lyric');
-
-      if (
-        !isExplicitLive &&
-        (titleLower.includes('live') ||
-          titleLower.includes('concert') ||
-          titleLower.includes('performance') ||
-          artistLower.includes('live') ||
-          artistLower.includes('concert'))
-      ) {
-        score -= 200;
-      }
-      if (
-        !isExplicitCover &&
-        (titleLower.includes('cover') ||
-          titleLower.includes('tribute') ||
-          titleLower.includes('acoustic cover') ||
-          artistLower.includes('cover') ||
-          artistLower.includes('tribute'))
-      ) {
-        score -= 250;
-      }
-      if (
-        !isExplicitRemix &&
-        (titleLower.includes('remix') ||
-          titleLower.includes('bootleg') ||
-          titleLower.includes('edit') ||
-          artistLower.includes('remix') ||
-          artistLower.includes('bootleg'))
-      ) {
-        score -= 150;
-      }
-      if (
-        !isExplicitLyrics &&
-        (titleLower.includes('lyrics') ||
-          titleLower.includes('lyric video') ||
-          artistLower.includes('lyrics') ||
-          artistLower.includes('lyric'))
-      ) {
-        score -= 200;
+      if (!asked(queryFolded, word('video'))) {
+        if (RX.musicVideo.test(title)) score -= 120;
+        else if (RX.officialVideo.test(title) && !RX.audio.test(title)) score -= 90;
       }
 
-      if (
-        titleLower.includes('10 hours') ||
-        titleLower.includes('10h') ||
-        titleLower.includes('loop') ||
-        titleLower.includes('hour loop') ||
-        titleLower.includes('hours loop') ||
-        artistLower.includes('loop')
-      ) {
-        score -= 500;
-      }
-      if (
-        titleLower.includes('reaction') ||
-        titleLower.includes('review') ||
-        titleLower.includes('vlog') ||
-        titleLower.includes('bts') ||
-        titleLower.includes('behind the scenes') ||
-        artistLower.includes('reaction') ||
-        artistLower.includes('vlog')
-      ) {
-        score -= 500;
-      }
+      if (!asked(queryFolded, RX.live) && (RX.live.test(title) || RX.live.test(artistRaw))) score -= 200;
+      if (!asked(queryFolded, RX.cover) && (RX.cover.test(title) || RX.cover.test(artistRaw))) score -= 250;
+      if (!asked(queryFolded, RX.remix) && (RX.remix.test(title) || RX.remix.test(artistRaw))) score -= 150;
+      if (!asked(queryFolded, RX.lyrics) && (RX.lyrics.test(title) || RX.lyrics.test(artistRaw))) score -= 160;
+      if (RX.loop.test(title) || RX.loop.test(artistRaw)) score -= 500;
+      if (!asked(queryFolded, RX.junk) && (RX.junk.test(title) || RX.junk.test(artistRaw))) score -= 500;
 
-      if (isLikelyNonMusicStream(r.title, undefined, query)) {
-        score -= 800;
-      }
+      if (isLikelyNonMusicStream(title, r.duration, query)) score -= 800;
 
-      return { result: r, score };
+      // The source's own order breaks ties (it already knows popularity).
+      score -= index * 4;
+
+      return { result: r, score, relevance: cov.all };
     })
-    .filter((x) => x.score > -200)
+    // A row that matches nothing of the query and is a bad version anyway is noise.
+    .filter((x) => x.score > -300 || x.relevance >= 0.5)
+    .filter((x) => x.score > -600)
     .sort((a, b) => b.score - a.score)
     .map((x) => x.result);
 };

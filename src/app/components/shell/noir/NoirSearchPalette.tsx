@@ -24,6 +24,8 @@ import { normalizeName } from '../../../services/musicGraph/normalize';
 import { getAppleArtistAlbums, getAppleArtistSongs, getAppleNamesakes } from '../../../services/musicGraph/apple';
 import { graphTrackToSearchResult } from '../../../services/discover/discoverFeed';
 import { foldForSearch, searchLibrary, songKey } from '../../../utils/librarySearch';
+import { rowCoverage, sameName } from '../../../utils/api/searchMatch';
+import { cleanArtistName } from '../../../utils/api/musicStreamFilters';
 import { usePlaylists } from '../../../utils/playlistStore';
 import { useSavedAlbums, useSavedArtists, type SavedAlbum } from '../../../utils/libraryStore';
 
@@ -54,7 +56,7 @@ function PaletteTrackButton({ track, onPlay }: { track: SearchResult; onPlay: ()
           {track.title}
         </span>
         <span className="block truncate text-[13px] text-[color:var(--noir-text-tertiary)]">
-          {track.artist}
+          {cleanArtistName(track.artist)}
         </span>
       </span>
     </button>
@@ -80,7 +82,7 @@ type NoirSearchPaletteProps = {
   recentTracks?: SearchResult[];
 };
 
-type Group = 'recent' | 'library' | 'artist' | 'songs' | 'albums';
+type Group = 'recent' | 'library' | 'top' | 'artist' | 'songs' | 'albums';
 
 /** One selectable line: a song (plays, with row actions) or a link (opens a page). */
 type Row =
@@ -101,6 +103,7 @@ const SKELETON_ROWS: Array<[number, number]> = [[52, 30], [64, 26], [44, 34], [5
 const GROUP_LABEL: Record<Group, string> = {
   recent: strings.search.recent,
   library: strings.search.inLibrary,
+  top: strings.search.topResult,
   artist: strings.search.artist,
   songs: strings.search.songs,
   albums: strings.search.albums,
@@ -136,7 +139,7 @@ function artistFromQuery(query: string, results: SearchResult[]): VerifiedArtist
       .filter((r) => normalizeName(r.artist) === normalizeName(candidate.name))
       .map((r) => r.title)
       .slice(0, 3),
-    byNameSearch: normalizeName(candidate.name) === normalizeName(query),
+    byNameSearch: sameName(query, candidate.name),
   };
 }
 
@@ -339,7 +342,7 @@ export function NoirSearchPalette({
         open: openAndClose(() => onViewArtist(artistCard)),
       };
       // Typing an artist's whole name means the artist: it goes first, above your own songs.
-      if (foldForSearch(artistCard.name) === foldForSearch(resultsQuery)) out.unshift(artistRow);
+      if (sameName(resultsQuery, artistCard.name)) out.unshift(artistRow);
       else out.push(artistRow);
     }
 
@@ -350,8 +353,21 @@ export function NoirSearchPalette({
     const songRows = pick
       ? [...pick.songs, ...results.filter((r) => normalizeName(r.artist) !== pickedName)].slice(0, results.length || 8)
       : results;
-    for (const track of songRows) {
-      if (shownSongs.has(songKey(track)) || (track.videoId && shownSongs.has(track.videoId))) continue;
+    const freshSongs = songRows.filter(
+      (track) => !(shownSongs.has(songKey(track)) || (track.videoId && shownSongs.has(track.videoId)))
+    );
+    // "mas signaler": the query names an artist and one of their songs. That song is the answer, so it
+    // leads as the top result (Spotify's pattern), above the artist it belongs to.
+    const lead = freshSongs[0];
+    const leadCov = lead && !pick ? rowCoverage(resultsQuery, cleanArtistName(lead.artist), lead.title) : null;
+    const songIsAnswer = !!leadCov && leadCov.all >= 0.95 && leadCov.artist > 0 && leadCov.title > 0;
+    if (songIsAnswer && lead) {
+      const at = out.findIndex((r) => r.group === 'artist');
+      const topRow: Row = { group: 'top', key: `song:${lead.id}`, kind: 'track', track: lead };
+      if (at >= 0) out.splice(at, 0, topRow);
+      else out.push(topRow);
+    }
+    for (const track of songIsAnswer ? freshSongs.slice(1) : freshSongs) {
       out.push({ group: 'songs', key: `song:${track.id}`, kind: 'track', track });
     }
 
@@ -484,7 +500,8 @@ export function NoirSearchPalette({
       setStorefrontPick(pick && card ? { ...pick, name: card.name } : null);
       setResults(next);
       setResultsQuery(q);
-      setAlbums(nextAlbums);
+      // Deezer's album search returns something for almost any text; keep the ones the query names.
+      setAlbums(nextAlbums.filter((a) => rowCoverage(query, a.artist, a.title).all >= 0.5));
     } catch {
       if (req !== requestIdRef.current) return;
       setResults([]);
@@ -651,7 +668,7 @@ export function NoirSearchPalette({
               >
                 {rows.map((row, rowIndex) => {
                   const active = rowIndex === focusedIndex;
-                  const stale = isSearching && (row.group === 'artist' || row.group === 'songs' || row.group === 'albums');
+                  const stale = isSearching && (row.group === 'top' || row.group === 'artist' || row.group === 'songs' || row.group === 'albums');
                   const label =
                     rowIndex === 0 || rows[rowIndex - 1].group !== row.group ? (
                       <p className="noir-search-palette-label" data-stale={stale ? 'true' : undefined}>

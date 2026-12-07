@@ -217,6 +217,10 @@ Written by Opus after the user's report. **The user verifies in the browser**; y
 - Not reproduced: empty "Latest from artists you play" heading (shelves reveal in ~50 ms; likely a screenshot artefact). (The fan this referred to is gone: decision 008.)
 - Dropped by the user: phone/iOS checks and lyrics coverage.
 
+### Night run 2026-12-08 (log for the user: `design/night/LOG.md`)
+
+- [x] 🟡 Search ranking counted raw words: "troje" missed "trøje", one typo missed everything, and substrings were penalised ("live" in Oliver/Alive, "cover" in Discover, "edit" in Credit), which also hid the artist card for "oliver tree". *Done: `utils/api/searchMatch.ts` folds case/accents/Danish letters and allows one typo in 4+ letter words (two in 8+); ranking scores how much of the query artist + title cover, version penalties are whole words; the card and bare-name check use the same matching ("hvil i bass" → Hvil i bas). A query naming an artist and their song shows that song as **Top result** above the artist. Albums are kept only when the query names them. Rows show the clean artist name. Search results are memoised 5 min with one request per query in flight. Tests: `npm run test:search`.*
+
 ## Definition of Done (per surface)
 All 6 states · nothing jumps · enter **and** exit motion · reduced motion · keyboard · copy in `strings.ts` · works at 1024 px wide · no fallback flash. (Phone width is out of scope.)
 
