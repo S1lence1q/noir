@@ -149,7 +149,7 @@ export function NoirRankedSongRow({
         <p className="noir-song-title truncate">
           {displayTitle(track.title)}
         </p>
-        <p className="noir-song-meta mt-0.5 truncate">{displayArtistName(track.artist)}</p>
+        <p className="noir-song-meta mt-0.5 truncate">{track.credits?.length ? track.credits.map(displayArtistName).join(', ') : displayArtistName(track.artist)}</p>
       </div>
 
       {showDuration && (

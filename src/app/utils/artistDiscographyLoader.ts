@@ -116,6 +116,20 @@ export const loadArtistDiscographyWithCache = async (
     return cached.tracks;
   }
 
+  // With a proven Deezer id the whole list comes from that exact artist (decision 010, step 4).
+  // A YouTube search by name mixes in namesakes and uploaders; YouTube only finds audio at play time.
+  const deezerId = options.identity?.deezerId;
+  if (deezerId != null) {
+    const lookupName = displayArtistName(artistName);
+    const graph = await loadDeezerIdPopular(lookupName, Math.min(limit, 100), deezerId);
+    const tracks = graph.map((track) => graphTrackToSearchResult(track, `deezer:${deezerId}`));
+    if (tracks.length > 0) {
+      setDiscographyCache(identityKey, tracks, options.identity?.channelId || '', 'provided', artistName);
+      return tracks;
+    }
+    return cached?.tracks || [];
+  }
+
   const { tracks, topicResult } = await fetchArtistDiscography(artistName, limit, {
     channelId: options.channelId || options.identity?.channelId,
     channelType: options.channelType,
@@ -232,7 +246,7 @@ export async function prefetchArtistProfile(input: {
       evidenceTitles: input.evidenceTitles,
     });
     await Promise.all([
-      loadArtistPopularTracks(identity.canonicalName || input.name, 10),
+      loadArtistPopularTracks(identity.canonicalName || input.name, 10, identity.deezerId),
       loadArtistDiscographyWithCache(identity.canonicalName || input.name, {
         limit: 40,
         channelId: identity.channelId || input.channelId,

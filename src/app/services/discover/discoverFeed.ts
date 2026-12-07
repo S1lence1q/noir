@@ -57,6 +57,7 @@ export function graphTrackToSearchResult(track: GraphTrack, prefix: string): Sea
     id: `${prefix}:${artistKey}:${titleKey}`,
     title: track.title,
     artist: track.artist,
+    ...(track.credits ? { credits: track.credits } : {}),
     thumbnail: track.image || '',
     videoId: '',
     duration: track.durationSec,

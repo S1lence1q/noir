@@ -614,10 +614,14 @@ export function useSearchLogic({
     };
 
     // Shell opens immediately — warm discography from cache by name so revisit isn't empty skeletons.
-    const warm = peekCachedDiscographyEntry(cleanedName, {
-      allowStale: true,
-      artistName: cleanedName,
-    });
+    // A known Deezer id reads only its own list; a bare name may hit a namesake's.
+    const warm = peekCachedDiscographyEntry(
+      artistClean.deezerId != null ? `deezer:${artistClean.deezerId}` : cleanedName,
+      {
+        allowStale: true,
+        artistName: cleanedName,
+      }
+    );
     const keepInMemory = sameArtistAlreadyOpen(cleanedName) && artistTracks.length > 0;
     setSelectedArtist({
       ...artistClean,

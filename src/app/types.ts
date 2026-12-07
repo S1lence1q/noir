@@ -5,6 +5,8 @@ export interface SearchResult {
   id: string;
   title: string;
   artist: string;
+  /** All credited artists, main first, when there is more than one (features). `artist` stays the main one. */
+  credits?: string[];
   thumbnail: string;
   videoId: string;
   channelId?: string;

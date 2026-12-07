@@ -36,6 +36,8 @@ export type GraphArtist = {
 export type GraphTrack = {
   title: string;
   artist: string;
+  /** All credited artists, main first, when there is more than one (features). */
+  credits?: string[];
   mbid?: string;
   artistMbid?: string;
   image?: string;

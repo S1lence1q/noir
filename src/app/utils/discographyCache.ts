@@ -3,10 +3,8 @@ import { SearchResult } from '../types';
 const FRESH_TTL_MS = 48 * 60 * 60 * 1000; // 48h fresh
 const STALE_TTL_MS = 14 * 24 * 60 * 60 * 1000; // keep stale up to 14d for SWR
 const MAX_CACHED_ARTISTS = 200;
-const CACHE_KEY_PREFIX = 'noir_discography_v4_';
-const CACHE_INDEX_KEY = 'noir_discography_index_v4';
-/** Legacy name-only keys from v2 — still readable for migration. */
-const LEGACY_PREFIX = 'noir_discography_v2_';
+const CACHE_KEY_PREFIX = 'noir_discography_v5_';
+const CACHE_INDEX_KEY = 'noir_discography_index_v5';
 
 export type DiscographyChannelType = 'topic' | 'vevo' | 'official' | 'provided';
 
@@ -41,9 +39,6 @@ const saveIndex = (index: string[]) => {
 const storageKey = (identityKey: string) =>
   CACHE_KEY_PREFIX + identityKey.trim().toLowerCase();
 
-const legacyNameKey = (artistName: string) =>
-  LEGACY_PREFIX + artistName.trim().toLowerCase();
-
 function readEntry(key: string): DiscographyEntry | null {
   try {
     const raw = localStorage.getItem(key);
@@ -63,14 +58,19 @@ export const getDiscographyCache = (
   options?: { allowStale?: boolean; artistName?: string }
 ): DiscographyCacheHit | null => {
   const allowStale = options?.allowStale ?? false;
-  const keys = [
-    storageKey(identityOrName),
-    options?.artistName ? storageKey(`name:${options.artistName.trim().toLowerCase()}`) : null,
-    options?.artistName ? legacyNameKey(options.artistName) : null,
-    // If caller passed a plain name without prefix
-    !identityOrName.includes(':') ? storageKey(`name:${identityOrName.trim().toLowerCase()}`) : null,
-    !identityOrName.includes(':') ? legacyNameKey(identityOrName) : null,
-  ].filter(Boolean) as string[];
+  // An id key (deezer:/mbid:/channel:) is proof of who the artist is: never fall back to a list
+  // cached under the same name, which may belong to a namesake (decision 010).
+  const isIdKey = /^(deezer|mbid|channel):/.test(identityOrName.trim());
+  const keys = (
+    isIdKey
+      ? [storageKey(identityOrName)]
+      : [
+          storageKey(identityOrName),
+          options?.artistName ? storageKey(`name:${options.artistName.trim().toLowerCase()}`) : null,
+          // If caller passed a plain name without prefix
+          !identityOrName.includes(':') ? storageKey(`name:${identityOrName.trim().toLowerCase()}`) : null,
+        ]
+  ).filter(Boolean) as string[];
 
   for (const key of keys) {
     const entry = readEntry(key);

@@ -18,6 +18,8 @@ type DeezerTrack = {
   title?: string;
   artist?: { id?: number; name?: string };
   album?: { title?: string; cover_xl?: string; cover_big?: string };
+  /** Every credited artist (main first). Only some endpoints send it, e.g. /artist/{id}/top. */
+  contributors?: Array<{ id?: number; name?: string }>;
   rank?: number;
   duration?: number;
 };
@@ -285,9 +287,15 @@ export async function getDeezerArtistPortraitById(deezerId: number): Promise<str
 
 function mapTrack(track: DeezerTrack, fallbackArtist: string): GraphTrack | null {
   if (!track.title) return null;
+  const artist = track.artist?.name || fallbackArtist;
+  // A feature ("Hver Eneste Gang" by Thor Farlov with Mas) is the main artist's song: credit everyone.
+  const credits = Array.from(
+    new Set([artist, ...(track.contributors ?? []).map((c) => c.name?.trim() || '')].filter(Boolean))
+  );
   return {
     title: track.title,
-    artist: track.artist?.name || fallbackArtist,
+    artist,
+    credits: credits.length > 1 ? credits : undefined,
     image: track.album?.cover_xl || track.album?.cover_big,
     durationSec: track.duration && track.duration > 0 ? track.duration : undefined,
   };
