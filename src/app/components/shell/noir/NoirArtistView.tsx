@@ -31,6 +31,7 @@ import { noirToast } from './NoirToast';
 import type { ArtistIdentity } from '../../../services/artistIdentity';
 import { getListeningEvents } from '../../../services/listening/eventsStore';
 import { artistPlays, type ArtistPlays } from '../../../services/listening/artistPlays';
+import { collaboratorsFromTracks } from '../../../utils/collaborators';
 
 function sinceLabel(at: number): string {
   const d = new Date(at);
@@ -237,6 +238,11 @@ export function NoirArtistView({
   const palette = { field: heroField(world), mark: heroInk(world) };
   const unique = useMemo(() => dedupeTracks(tracks, artist.name), [tracks, artist.name]);
   const visible = showAll ? unique : unique.slice(0, POPULAR_COUNT);
+  // Who is credited on these songs: proven by the songs themselves, so small acts get a full page too.
+  const workedWith = useMemo(
+    () => (isLoading ? [] : collaboratorsFromTracks(artist.name, tracks, 12)),
+    [artist.name, tracks, isLoading]
+  );
 
   const latestRelease = useMemo(() => {
     if (albums.length === 0) return null;
@@ -760,6 +766,73 @@ export function NoirArtistView({
                 </span>
               </motion.div>
             ))}
+          </NoirHomeShelf>
+        </section>
+      )}
+
+      {revealed && workedWith.length >= 2 && (
+        <section className="mt-12">
+          <h2 className="noir-section-title mb-4">{strings.artist.workedWith}</h2>
+          <NoirHomeShelf>
+            {workedWith.map((collab, i) => {
+              const song = collab.songs[0];
+              const open = () =>
+                onSelectArtist?.({
+                  name: collab.name,
+                  thumbnail: '',
+                  // The shared song proves which artist this is (decision 010).
+                  evidenceTitles: collab.songs.slice(0, 3).map((s) => s.title),
+                });
+              return (
+                <motion.div
+                  key={collab.name}
+                  role="button"
+                  tabIndex={0}
+                  onClick={open}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open();
+                    }
+                  }}
+                  onMouseEnter={() =>
+                    void prefetchArtistProfile({ name: collab.name, hintTitles: collab.songs.map((s) => s.title) })
+                  }
+                  className="noir-collection-card noir-home-shelf-card group noir-focus-ring cursor-pointer"
+                  initial={reduced ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ ...MOTION.reveal, delay: stagger(i, 0.025) }}
+                >
+                  <span className="relative block">
+                    <NoirArtwork
+                      source={song.thumbnail}
+                      world={worldForCollection(`artist:${collab.name.toLowerCase()}`)}
+                      seed={`artist:${collab.name}`}
+                      size={168}
+                    />
+                    <motion.button
+                      type="button"
+                      className="noir-discover-release-play noir-play-round !h-10 !w-10 noir-focus-ring"
+                      aria-label={strings.artist.playSharedSong(song.title)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onSelectSong(song);
+                      }}
+                      whileTap={{ scale: 0.94 }}
+                      transition={MOTION.tap}
+                    >
+                      <Play className="ml-0.5 h-4 w-4 fill-current" />
+                    </motion.button>
+                  </span>
+                  <span className="min-w-0">
+                    <span className="noir-song-title block truncate">{collab.name}</span>
+                    <span className="noir-song-meta mt-0.5 block truncate">
+                      {strings.artist.workedWithSongs(collab.songs.length, song.title)}
+                    </span>
+                  </span>
+                </motion.div>
+              );
+            })}
           </NoirHomeShelf>
         </section>
       )}

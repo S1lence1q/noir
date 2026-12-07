@@ -308,10 +308,24 @@ export async function getDeezerArtistTopTracks(
 ): Promise<GraphTrack[]> {
   const match = await findArtist(artist, deezerId);
   if (!match) return [];
+  // Asked side by side with the top list (the profile's release grid shares the same request).
+  const splitPromise = deezerId != null ? loadAlbumSplit(match, artist, true).catch(() => null) : null;
   const response = await deezerGet<{ data?: DeezerTrack[] }>(
     `/artist/${match.id}/top?limit=${Math.min(100, Math.max(1, limit))}`
   );
-  return (response?.data ?? [])
+  let tracks = response?.data ?? [];
+  if (splitPromise) {
+    // A merged id (Michael Williams 603678) puts a namesake's hit in its top list ("Right Here
+    // Waiting"). A song on a release this id lists but that isn't the artist's own goes; features
+    // on other artists' releases aren't in the list at all, so they stay.
+    const split = await splitPromise;
+    if (split && split.own.length < split.all.length) {
+      const own = new Set(split.own.map((a) => a.id));
+      const namesakes = new Set(split.all.filter((a) => !own.has(a.id)).map((a) => a.id));
+      tracks = tracks.filter((track) => !(track.album?.id && namesakes.has(track.album.id)));
+    }
+  }
+  return tracks
     .map((track) => mapTrack(track, cleanName(artist)))
     .filter((track): track is GraphTrack => !!track)
     .slice(0, limit);
@@ -406,6 +420,9 @@ export type GraphAlbum = {
   genre?: string;
 };
 
+type AlbumSplit = { all: GraphAlbum[]; own: GraphAlbum[] };
+const albumSplits = new Map<string, Promise<AlbumSplit>>();
+
 export async function getDeezerArtistAlbums(
   artist: string,
   deezerId?: number,
@@ -413,6 +430,23 @@ export async function getDeezerArtistAlbums(
 ): Promise<GraphAlbum[]> {
   const match = await findArtist(artist, deezerId);
   if (!match) return [];
+  const split = await loadAlbumSplit(match, artist, deezerId != null);
+  return split.own.slice(0, Math.max(1, limit));
+}
+
+/** One fetch of an artist's releases, and which of them are really theirs (merged ids, see below). */
+function loadAlbumSplit(match: { id: number; name?: string }, artist: string, knownId: boolean): Promise<AlbumSplit> {
+  const key = `${match.id}:${knownId ? 'id' : 'name'}`;
+  let request = albumSplits.get(key);
+  if (!request) {
+    request = fetchAlbumSplit(match, artist, knownId);
+    albumSplits.set(key, request);
+    request.catch(() => albumSplits.delete(key));
+  }
+  return request;
+}
+
+async function fetchAlbumSplit(match: { id: number; name?: string }, artist: string, knownId: boolean): Promise<AlbumSplit> {
   const response = await deezerGet<{
     data?: Array<{
       id: number;
@@ -445,8 +479,8 @@ export async function getDeezerArtistAlbums(
       return dateB.localeCompare(dateA);
     });
   // Only a known id can be checked against its own songs; a name match stays as Deezer lists it.
-  const own = deezerId != null ? await dropMergedNamesakes(match.id, albums) : albums;
-  return own.slice(0, Math.max(1, limit));
+  const own = knownId ? await dropMergedNamesakes(match.id, albums) : albums;
+  return { all: albums, own };
 }
 
 const albumLabels = new Map<number, Promise<string>>();

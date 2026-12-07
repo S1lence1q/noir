@@ -9,7 +9,6 @@ import {
   getArtistName,
   getHandPickedImage,
   executeSearchAPI,
-  fetchWithTimeout,
 } from '../utils/apiUtils';
 import {
   peekCachedDiscographyEntry,
@@ -149,36 +148,6 @@ function isPlaceholderOrEmpty(url?: string) {
   return url.includes('unsplash.com') || url === '';
 }
 
-type MusicBrainzArtist = {
-  name?: string;
-  score?: number;
-  id?: string;
-  disambiguation?: string;
-  country?: string;
-  tags?: Array<{ name: string; count?: number }>;
-};
-
-/**
- * MusicBrainz is searched by name, so namesakes come back side by side (MAS: a German beatmaker at 86,
- * a Danish rapper at 84). Take a match only when it clearly stands out; otherwise show no country/tags
- * rather than another artist's.
- */
-function pickMusicBrainzArtist<T extends MusicBrainzArtist>(artists: T[], name: string, allowFuzzy: boolean): T | undefined {
-  const wanted = name.trim().toLowerCase();
-  const byScore = (a: T, b: T) => (b.score ?? 0) - (a.score ?? 0);
-  const exact = artists.filter((a) => (a.name || '').toLowerCase().trim() === wanted && (a.score ?? 0) >= 85).sort(byScore);
-  if (exact.length > 0) {
-    const [top, next] = exact;
-    return !next || (top.score ?? 0) - (next.score ?? 0) >= 8 ? top : undefined;
-  }
-  if (!allowFuzzy) return undefined;
-  const fuzzy = artists.filter((a) => {
-    const n = (a.name || '').toLowerCase();
-    return (a.score ?? 0) >= 85 && (n.includes(wanted) || wanted.includes(n));
-  });
-  return fuzzy.length === 1 ? fuzzy[0] : undefined;
-}
-
 export function useSearchLogic({
   setAppState,
   setSongData,
@@ -207,7 +176,15 @@ export function useSearchLogic({
   const [recentArtists, setRecentArtists] = useState<VerifiedArtist[]>(() => {
     try {
       const saved = localStorage.getItem('noir_recent_artists');
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        // Older entries carry a country/tags/description guessed from a MusicBrainz name search;
+        // only the hand-checked shortcuts keep theirs (decision 010 rule 5).
+        const shortcut = new Map(SHORTCUT_ARTISTS.map((a) => [a.name.toLowerCase(), a]));
+        return (JSON.parse(saved) as VerifiedArtist[]).map((a) => {
+          const known = shortcut.get(a.name.toLowerCase());
+          return { ...a, country: known?.country, tags: known?.tags, disambiguation: known?.disambiguation };
+        });
+      }
     } catch {}
     return SHORTCUT_ARTISTS;
   });
@@ -239,7 +216,8 @@ export function useSearchLogic({
     } catch {}
   }, []);
 
-  // Verify artist via MusicBrainz API in background to enrich metadata
+  // Resolve the card's artist identity in the background (ids only: no country/tags from a name
+  // search, decision 010 rule 5: MusicBrainz by name gave Mas a German beatmaker's country).
   useEffect(() => {
     let active = true;
 
@@ -313,49 +291,8 @@ export function useSearchLogic({
           }
         }
 
-        const response = await fetchWithTimeout(
-          `https://musicbrainz.org/ws/2/artist/?query=artist:${encodeURIComponent(queryVal)}&fmt=json`,
-          {
-            headers: {
-              'User-Agent': 'NoirMusicApp/1.0',
-            },
-          },
-          2500
-        );
-
-        if (!response.ok) {
-          throw new Error(`MusicBrainz HTTP error: ${response.status}`);
-        }
-
-        const data = await response.json();
-        if (!active) return;
-
-        const artists = data.artists || [];
-        const queryLower = queryVal.toLowerCase();
-
-        const matchedArtist = pickMusicBrainzArtist(artists, queryVal, false);
-
-        if (matchedArtist && active) {
-          const tagsList = (matchedArtist.tags || [])
-            .filter((t: any) => (t.count || 0) > 0)
-            .sort((a: any, b: any) => (b.count || 0) - (a.count || 0))
-            .map((t: any) => t.name)
-            .slice(0, 3);
-
-          setVerifiedArtist((prev) =>
-            prev
-              ? {
-                  ...prev,
-                  mbid: matchedArtist.id || prev.mbid,
-                  disambiguation: matchedArtist.disambiguation || undefined,
-                  country: matchedArtist.country || undefined,
-                  tags: tagsList.length > 0 ? tagsList : undefined,
-                }
-              : null
-          );
-        }
       } catch (error) {
-        console.warn('Background MusicBrainz metadata enrichment failed:', error);
+        console.warn('Background artist identity failed:', error);
       } finally {
         if (active) setIsVerifyingArtist(false);
       }
@@ -560,36 +497,6 @@ export function useSearchLogic({
         setIsLoadingArtist(false);
       }
     }
-
-    // MusicBrainz tags (non-blocking)
-    fetchWithTimeout(
-      `https://musicbrainz.org/ws/2/artist/?query=artist:${encodeURIComponent(displayArtist.name)}&fmt=json`,
-      { headers: { 'User-Agent': 'NoirMusicApp/1.0' } },
-      2500
-    )
-      .then(async (mbRes) => {
-        if (!mbRes.ok || generation !== profileGenRef.current) return;
-        const mbData = await mbRes.json();
-        const matchedArtist = pickMusicBrainzArtist(mbData.artists || [], displayArtist.name, true);
-        if (!matchedArtist) return;
-        const tagsList = (matchedArtist.tags || [])
-          .filter((t: any) => (t.count || 0) > 0)
-          .sort((a: any, b: any) => (b.count || 0) - (a.count || 0))
-          .map((t: any) => t.name)
-          .slice(0, 3);
-        setSelectedArtist((prev) =>
-          prev
-            ? {
-                ...prev,
-                mbid: matchedArtist.id || prev.mbid,
-                disambiguation: matchedArtist.disambiguation || prev.disambiguation,
-                country: matchedArtist.country || prev.country,
-                tags: tagsList.length > 0 ? tagsList : prev.tags,
-              }
-            : null
-        );
-      })
-      .catch(() => {});
   };
 
   const sameArtistAlreadyOpen = (name: string) => {

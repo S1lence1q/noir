@@ -134,10 +134,12 @@ export function getSimilarArtists(
   deezerId?: number
 ): Promise<GraphArtist[]> {
   const idPart = deezerId ? `:id:${deezerId}` : '';
-  const key = `similar-artists-v2:${artistKey(artist)}${idPart}:${limit}`;
+  const key = `similar-artists-v3:${artistKey(artist)}${idPart}:${limit}`;
   return requestCached(key, TTL.similar, async () => {
     const deezerRelated = await getDeezerRelatedArtists(artist, limit, deezerId);
-    if (deezerRelated.length >= 3) {
+    // With a proven id, Last.fm (searched by name) would list a namesake's neighbours (Mas → ambient
+    // acts). A small act then shows "Worked with" from its own songs instead.
+    if (deezerRelated.length >= 3 || deezerId != null) {
       return deezerRelated;
     }
     const lastFmResult = await getLastFmSimilarArtists(artist, limit);

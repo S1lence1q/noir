@@ -1,4 +1,4 @@
-import { getArtistInfo, getArtistImage } from '../musicGraph';
+import { getArtistImage } from '../musicGraph';
 import {
   getDeezerArtistPortraitById,
   getDeezerArtistTopTracks,
@@ -195,9 +195,9 @@ async function resolveCore(rawInput: ResolveArtistInput): Promise<ArtistIdentity
     return next;
   }
 
-  const [deezerMatches, lastFmInfo, channel] = await Promise.all([
+  // No Last.fm here: its mbid and picture come from a name search, so a namesake's (decision 010).
+  const [deezerMatches, channel] = await Promise.all([
     searchDeezerArtists(name, 5).catch(() => []),
-    getArtistInfo(name).catch(() => undefined),
     input.channelId
       ? Promise.resolve({
           channelId: input.channelId,
@@ -227,7 +227,6 @@ async function resolveCore(rawInput: ResolveArtistInput): Promise<ArtistIdentity
   let image =
     artistPortraitUrl(portraitFromKnownId) ||
     artistPortraitUrl(exactDeezer?.image) ||
-    artistPortraitUrl(lastFmInfo?.image) ||
     seedThumb;
 
   const multiExact =
@@ -242,7 +241,7 @@ async function resolveCore(rawInput: ResolveArtistInput): Promise<ArtistIdentity
       (deezerMatches[1]?.fans ?? 0) > 0 &&
       (deezerMatches[1]!.fans! / Math.max(1, deezerMatches[0]!.fans!)) > 0.35);
 
-  if (ambiguous && !lastFmInfo?.mbid && !input.deezerId) {
+  if (ambiguous && !input.deezerId) {
     const pool = multiExact ? exactMatches : deezerMatches;
     const candidates = pool.slice(0, 3).map((m) =>
       candidateFromDeezer(m, {
@@ -257,7 +256,6 @@ async function resolveCore(rawInput: ResolveArtistInput): Promise<ArtistIdentity
       image: seedThumb || image,
       channelId: channel?.channelId,
       channelType: channel?.type,
-      mbid: lastFmInfo?.mbid,
       confidence: 'low',
       candidates,
     };
@@ -267,10 +265,11 @@ async function resolveCore(rawInput: ResolveArtistInput): Promise<ArtistIdentity
   if (proven) {
     confidence = 'high';
   } else if (input.channelId || channel?.type === 'topic') {
-    confidence = exactDeezer || lastFmInfo?.mbid ? 'high' : 'medium';
-  } else if (exactDeezer && lastFmInfo?.mbid) {
+    confidence = exactDeezer ? 'high' : 'medium';
+  } else if (exactDeezer && exactMatches.length === 1) {
+    // The only Deezer artist with this exact name (namesakes would have taken the picker above).
     confidence = 'high';
-  } else if (exactDeezer || lastFmInfo?.mbid || channel?.channelId) {
+  } else if (exactDeezer || channel?.channelId) {
     confidence = 'medium';
   } else if (topDeezer) {
     confidence = 'low';
@@ -282,8 +281,8 @@ async function resolveCore(rawInput: ResolveArtistInput): Promise<ArtistIdentity
   }
 
   const identity: ArtistIdentity = {
-    canonicalName: proven?.name || lastFmInfo?.name || exactDeezer?.name || name,
-    mbid: input.mbid || lastFmInfo?.mbid,
+    canonicalName: proven?.name || exactDeezer?.name || name,
+    mbid: input.mbid,
     deezerId: resolvedDeezerId,
     channelId: input.channelId || channel?.channelId,
     channelType:

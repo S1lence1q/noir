@@ -155,6 +155,10 @@ export const strings = {
     ep: 'EP',
     playAlbum: 'Play release',
     fansAlsoLike: 'Fans also like',
+    /** Artists credited on this artist's songs. */
+    workedWith: 'Worked with',
+    workedWithSongs: (n: number, firstTitle: string) => (n === 1 ? firstTitle : `${n} songs together`),
+    playSharedSong: (title: string) => `Play ${title}`,
     aboutArtist: (name: string) => `About ${name}`,
     readMore: 'Read more',
     readLess: 'Read less',
