@@ -135,10 +135,11 @@ export function NoirStatsView({ favorites = [], recentTracks = [] }: NoirStatsVi
     const artists = byPlays(topArtists(played, 30));
     const tracks = byPlays(topTracks(played, 30));
     const clock = buildListeningClock(events, 30);
-    const streak = streakDays(events);
+    // A streak is days with real listens: skips and seeded history don't count.
+    const streak = streakDays(played);
     const replay = buildMonthlyReplayCards(events);
     const week = lastSevenDays(events);
-    return { weekMs, monthMs, artists, tracks, clock, streak, replay, week };
+    return { weekMs, monthMs, artists, tracks, clock, streak, replay, week, playedCount: played.length };
   }, [events]);
 
   useEffect(() => {
@@ -219,7 +220,8 @@ export function NoirStatsView({ favorites = [], recentTracks = [] }: NoirStatsVi
     );
   }
 
-  if (!summary || events.length === 0) {
+  // Only skips or seeded history: nothing has been listened to yet, so no "0 min" or streak.
+  if (!summary || summary.playedCount === 0) {
     const emptyWeek = lastSevenDays([]);
     return (
       <div className="noir-stats noir-stats--empty">
